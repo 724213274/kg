@@ -2,6 +2,7 @@
 import "@/assets/css/app.less";
 import "@/assets/theme/index.less";
 import "@/assets/theme/mobile.less";
+import "@/assets/css/tailwind.css";
 import FullscreenLayout from "@/layout/fullscreen-layout.vue";
 import Layout from "@/layout/index.vue";
 import { ElConfigProvider } from "element-plus";
