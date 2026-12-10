@@ -79,4 +79,10 @@ const emit = defineEmits(["update:modelValue"]);
 const handleChange = (editor: IDomEditor) => {
   emit("update:modelValue", editor.getHtml());
 };
+
+defineExpose({
+  insertHTML(html: string) {
+    (editorRef.value as any)?.dangerouslyInsertHtml(html);
+  }
+});
 </script>

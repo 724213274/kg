@@ -21,7 +21,7 @@
         </template>
       </el-table-column>
     </el-table>
-    <el-pagination :current-page="state.page" :page-sizes="[10, 20, 50, 100]" :page-size="state.limit" :total="state.total" layout="total, sizes, prev, pager, next, jumper" @size-change="state.pageSizeChangeHandle" @current-change="state.pageCurrentChangeHandle"> </el-pagination>
+    <Pagination :page="state.page" :limit="state.limit" :total="state.total" @size-change="state.pageSizeChangeHandle" @current-change="state.pageCurrentChangeHandle" />
     <!-- 弹窗, 云存储配置 -->
     <config v-if="state.configVisible" ref="configRef"></config>
     <!-- 弹窗, 上传文件 -->
@@ -31,6 +31,7 @@
 
 <script lang="ts" setup>
 import useView from "@/hooks/useView";
+import Pagination from "@/components/pagination/index.vue";
 import { nextTick, reactive, ref, toRefs } from "vue";
 import Config from "./oss-config.vue";
 import Upload from "./oss-upload.vue";

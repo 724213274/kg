@@ -59,6 +59,29 @@ $env:JAVA_HOME = "D:\Java\jdk-17.0.21.1"
 D:\project\gk\.tools\apache-maven-3.9.11\bin\mvn.cmd test
 ```
 
+## 文件上传
+
+- 当前上传文件保存到本地 `D:\localfile`
+- 访问地址：`http://localhost:8080/renren-admin/localfile/yyyyMMdd/uuid.后缀`
+- 配置项：`renren.oss.local-path`、`renren.oss.local-domain`（`application.yml`）
+- 原七牛/阿里云/腾讯云实现已在 `OSSFactory.java` 中注释保留
+- `/localfile/**` 已在 `ShiroConfig` 中放行，便于浏览器直接访问图片
+
+## 笔记模块
+
+- 建表与菜单初始化：在项目根目录执行 `mysql -uroot -p123456 renren_security < renren-admin/db/note.sql`
+- 前端入口：`renren-ui/src/views/note/index.vue`
+- 新增/编辑弹窗：`renren-ui/src/views/note/add-or-update.vue`
+- 通用分页组件：`renren-ui/src/components/pagination/index.vue`
+- 后端模块：`io.renren.modules.note`（controller/service/dao/entity/dto）
+- 菜单路径：`note/index`，权限标识：`note:all`
+- 如果通过「菜单管理」手动创建笔记菜单，必须把权限标识填为 `note:all`，否则接口会返回 403
+
+## 前端公共组件
+
+- 通用分页：`renren-ui/src/components/pagination/index.vue`
+- 所有列表页统一通过该组件传入 `page / limit / total`，并监听 `size-change / current-change`
+
 ## 常见问题
 
 1. `java` / `mvn` 不是内部命令：使用上面的完整路径，或把 JDK、Maven 的 `bin` 加入 PATH。

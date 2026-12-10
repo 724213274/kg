@@ -96,6 +96,8 @@ public class SysOssController {
 
     @PostMapping("upload")
     @Operation(summary = "上传文件")
+    // 当前 OSSFactory 已切换为本地磁盘存储（D:/localfile），
+    // 原七牛/阿里云/腾讯云实现保留在 OSSFactory 中并已注释。
     @RequiresPermissions("sys:oss:all")
     public Result<Map<String, Object>> upload(@RequestParam("file") MultipartFile file) throws Exception {
         if (file.isEmpty()) {

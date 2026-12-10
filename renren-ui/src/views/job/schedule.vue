@@ -48,7 +48,7 @@
         </template>
       </el-table-column>
     </el-table>
-    <el-pagination :current-page="state.page" :page-sizes="[10, 20, 50, 100]" :page-size="state.limit" :total="state.total" layout="total, sizes, prev, pager, next, jumper" @size-change="state.pageSizeChangeHandle" @current-change="state.pageCurrentChangeHandle"> </el-pagination>
+    <Pagination :page="state.page" :limit="state.limit" :total="state.total" @size-change="state.pageSizeChangeHandle" @current-change="state.pageCurrentChangeHandle" />
     <!-- 弹窗, 新增 / 修改 -->
     <add-or-update ref="addOrUpdateRef" @refreshDataList="state.getDataList"></add-or-update>
     <!-- 弹窗, 日志列表 -->
@@ -58,6 +58,7 @@
 
 <script lang="ts" setup>
 import useView from "@/hooks/useView";
+import Pagination from "@/components/pagination/index.vue";
 import { reactive, ref, toRefs } from "vue";
 import baseService from "@/service/baseService";
 import { IObject } from "@/types/interface";

@@ -26,8 +26,17 @@ public class XssFilter implements Filter {
 	@Override
 	public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
             throws IOException, ServletException {
-		XssHttpServletRequestWrapper xssRequest = new XssHttpServletRequestWrapper(
-				(HttpServletRequest) request);
+		HttpServletRequest httpRequest = (HttpServletRequest) request;
+		String path = httpRequest.getRequestURI().substring(httpRequest.getContextPath().length());
+
+		// 笔记模块包含富文本 HTML，不能把整个 JSON 请求体交给 Jsoup 处理，
+		// 否则 JSON 会被当成 HTML 重排导致解析失败；富文本在 NoteServiceImpl 中单独过滤。
+		if (path.startsWith("/note")) {
+			chain.doFilter(request, response);
+			return;
+		}
+
+		XssHttpServletRequestWrapper xssRequest = new XssHttpServletRequestWrapper(httpRequest);
 		chain.doFilter(xssRequest, response);
 	}
 

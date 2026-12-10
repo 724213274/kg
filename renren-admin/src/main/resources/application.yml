@@ -55,6 +55,12 @@ spring:
 renren:
   redis:
     open: false
+  # 文件存储配置（当前使用本地磁盘存储）
+  oss:
+    # 本地文件存储根目录
+    local-path: D:/localfile
+    # 文件访问域名，留空时按当前请求自动生成
+    local-domain:
 
 #mybatis
 mybatis-plus:

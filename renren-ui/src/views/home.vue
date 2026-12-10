@@ -22,7 +22,7 @@ import poster from "@/assets/images/exam-poster.png";
 
 .mod-home__poster {
   display: block;
-  width: 100%;
+  width: 80%;
   /* max-width: 1600px; */
   height: auto;
   box-shadow: 0 18px 40px rgba(23, 63, 82, 0.14);

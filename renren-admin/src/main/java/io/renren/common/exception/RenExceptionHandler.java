@@ -22,6 +22,7 @@ import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.apache.shiro.authz.AuthorizationException;
 
 import java.util.Map;
 
@@ -54,6 +55,16 @@ public class RenExceptionHandler {
         Result result = new Result();
         result.error(ErrorCode.DB_RECORD_EXISTS);
 
+        return result;
+    }
+
+    /**
+     * 无权限访问：返回业务 403，避免被统一处理成“服务器内部异常”
+     */
+    @ExceptionHandler(AuthorizationException.class)
+    public Result handleAuthorizationException(AuthorizationException ex) {
+        Result result = new Result();
+        result.error(403, "无权限访问该功能");
         return result;
     }
 

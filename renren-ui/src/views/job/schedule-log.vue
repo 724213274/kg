@@ -21,12 +21,13 @@
       <el-table-column prop="times" label="耗时(单位: 毫秒)" header-align="center" align="center"></el-table-column>
       <el-table-column prop="createDate" label="执行时间" header-align="center" align="center" width="180"></el-table-column>
     </el-table>
-    <el-pagination :current-page="state.page" :page-sizes="[10, 20, 50, 100]" :page-size="state.limit" :total="state.total" layout="total, sizes, prev, pager, next, jumper" @size-change="state.pageSizeChangeHandle" @current-change="state.pageCurrentChangeHandle"> </el-pagination>
+    <Pagination :page="state.page" :limit="state.limit" :total="state.total" @size-change="state.pageSizeChangeHandle" @current-change="state.pageCurrentChangeHandle" />
   </el-dialog>
 </template>
 
 <script lang="ts" setup>
 import useView from "@/hooks/useView";
+import Pagination from "@/components/pagination/index.vue";
 import { reactive, ref, toRefs } from "vue";
 import baseService from "@/service/baseService";
 import { ElMessageBox } from "element-plus";

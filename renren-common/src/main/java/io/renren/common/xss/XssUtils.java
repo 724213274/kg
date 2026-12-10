@@ -35,7 +35,7 @@ public class XssUtils extends Safelist {
             .addTags("a", "b", "blockquote", "br", "caption", "cite", "code", "col", "colgroup", "dd", "div", "dl",
                     "dt", "em", "h1", "h2", "h3", "h4", "h5", "h6", "i", "img", "li", "ol", "p", "pre", "q", "small",
                     "strike", "strong","sub", "sup", "table", "tbody", "td","tfoot", "th", "thead", "tr", "u","ul",
-                    "embed","object","param","span")
+                    "embed","object","param","span","video","source")
 
             //支持的标签属性
             .addAttributes("a", "href", "class", "style", "target", "rel", "nofollow")
@@ -58,6 +58,9 @@ public class XssUtils extends Safelist {
             .addAttributes("object", "type", "id", "name", "data", "width", "height", "style", "classid", "codebase")
             .addAttributes("param", "name", "value")
             .addAttributes("span", "class", "style")
+            .addAttributes("video", "src", "controls", "width", "height", "poster", "class", "style",
+                "preload", "autoplay", "loop", "muted")
+            .addAttributes("source", "src", "type")
 
             //标签属性对应的协议
             .addProtocols("a", "href", "ftp", "http", "https", "mailto")
@@ -65,7 +68,9 @@ public class XssUtils extends Safelist {
             .addProtocols("blockquote", "cite", "http", "https")
             .addProtocols("cite", "cite", "http", "https")
             .addProtocols("q", "cite", "http", "https")
-            .addProtocols("embed", "src", "http", "https");
+            .addProtocols("embed", "src", "http", "https")
+            .addProtocols("video", "src", "http", "https")
+            .addProtocols("source", "src", "http", "https");
     }
 
     public static void main(String[] args) {

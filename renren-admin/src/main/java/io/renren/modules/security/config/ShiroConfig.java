@@ -71,6 +71,8 @@ public class ShiroConfig {
         filterMap.put("/captcha", "anon");
         filterMap.put("/favicon.ico", "anon");
         filterMap.put("/", "anon");
+        // 本地文件静态资源放行，避免 <img> 无法携带 token 导致图片 401
+        filterMap.put("/localfile/**", "anon");
         filterMap.put("/**", "oauth2");
         shiroFilter.setFilterChainDefinitionMap(filterMap);
 
