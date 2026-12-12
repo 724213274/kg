@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="600" viewBox="0 0 960 600">
+  <rect width="960" height="600" fill="#2f4f45"/>
+  <rect x="120" y="66" width="720" height="468" rx="14" fill="#f5f1e8"/>
+  <path d="M206 66v468" stroke="#c55a46" stroke-opacity=".35" stroke-width="2"/>
+  <text x="270" y="196" fill="#1c2722" font-family="Microsoft YaHei, sans-serif" font-size="50" font-weight="600">削弱题不是先比选项</text>
+  <text x="270" y="262" fill="#1c2722" font-family="Microsoft YaHei, sans-serif" font-size="50" font-weight="600">而是先站住结论</text>
+  <path d="M270 292h420" stroke="#c55a46" stroke-width="6" stroke-linecap="round"/>
+  <text x="270" y="352" fill="#647068" font-family="Microsoft YaHei, sans-serif" font-size="24">论据是否存在缺口，决定削弱选项的强弱。</text>
+  <g stroke="#c55a46" stroke-width="4" fill="none" stroke-linecap="round">
+    <path d="M275 408c118 20 254 19 365-3"/>
+    <path d="M715 383c20 1 28 14 26 34"/>
+  </g>
+  <text x="728" y="450" fill="#b44834" font-family="Microsoft YaHei, sans-serif" font-size="21" text-anchor="middle" transform="rotate(-5 728 450)">今天重做</text>
+</svg>

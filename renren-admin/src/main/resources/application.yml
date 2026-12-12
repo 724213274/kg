@@ -61,6 +61,8 @@ renren:
     local-path: D:/localfile
     # 文件访问域名，留空时按当前请求自动生成
     local-domain:
+    # 浏览器兼容视频转码工具
+    ffmpeg-path: D:/project/gk/.tools/ffmpeg-node/node_modules/ffmpeg-static/ffmpeg.exe
 
 #mybatis
 mybatis-plus:

@@ -5,7 +5,7 @@
         <div class="text-xl font-semibold text-[#303133]">笔记内容管理</div>
         <div class="mt-1 text-sm text-[#909399]">管理笔记内容与图片/视频素材，支持新增、查看、编辑、发布和删除。</div>
       </div>
-      <el-button type="primary" @click="openCreate">新增内容</el-button>
+      <el-button type="primary" @click="openCreate">新增笔记</el-button>
     </div>
 
     <div class="mb-4 grid grid-cols-1 gap-4 md:grid-cols-3">
@@ -96,6 +96,22 @@
               <el-tag :type="row.status === '已发布' ? 'success' : 'warning'" effect="light" round>{{ row.status }}</el-tag>
             </template>
           </el-table-column>
+
+<!-- creatorName -->
+<el-table-column label="创建人" width="100">
+            <template #default="{ row }">
+              {{row.creatorName}}
+            </template>
+          </el-table-column>
+
+
+          <!-- <el-table-column label="创建人ID" width="100">
+            <template #default="{ row }">
+              {{row.creatorNameID}}
+            </template>
+          </el-table-column> -->
+
+
           <el-table-column label="更新时间" width="170">
             <template #default="{ row }">{{ formatDateTime(row.updateDate) }}</template>
           </el-table-column>

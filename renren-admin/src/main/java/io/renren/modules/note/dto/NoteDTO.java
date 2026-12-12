@@ -41,6 +41,12 @@ public class NoteDTO implements Serializable {
     private List<NoteMediaDTO> media;
 
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    private String creatorName;
+
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    private Long creatorNameID;
+
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private Date createDate;
 
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)

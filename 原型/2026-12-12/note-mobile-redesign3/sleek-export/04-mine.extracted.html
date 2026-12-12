@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>我的</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@100;200;300;400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@100;200;300;400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@100;200;300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+      @theme inline {
+        --color-background: var(--background);
+        --color-foreground: var(--foreground);
+        --color-primary: var(--primary);
+        --color-primary-foreground: var(--primary-foreground);
+        --color-secondary: var(--secondary);
+        --color-secondary-foreground: var(--secondary-foreground);
+        --color-muted: var(--muted);
+        --color-muted-foreground: var(--muted-foreground);
+        --color-accent: var(--accent);
+        --color-accent-foreground: var(--accent-foreground);
+        --color-destructive: var(--destructive);
+        --color-destructive-foreground: var(--destructive-foreground);
+        --color-card: var(--card);
+        --color-card-foreground: var(--card-foreground);
+        --color-popover: var(--popover);
+        --color-popover-foreground: var(--popover-foreground);
+        --color-border: var(--border);
+        --color-input: var(--input);
+        --color-ring: var(--ring);
+        --color-chart-1: var(--chart-1);
+        --color-chart-2: var(--chart-2);
+        --color-chart-3: var(--chart-3);
+        --color-chart-4: var(--chart-4);
+        --color-chart-5: var(--chart-5);
+
+        --font-sans: var(--font-sans);
+        --font-heading: var(--font-heading, var(--font-sans));
+        --font-serif: var(--font-serif);
+        --font-mono: var(--font-mono);
+      }
+
+      @theme {
+        --radius-xs: calc(var(--radius) - 8px);
+        --radius-sm: calc(var(--radius) - 4px);
+        --radius-md: calc(var(--radius) - 2px);
+        --radius-lg: var(--radius);
+        --radius-xl: calc(var(--radius) + 4px);
+        --radius-2xl: calc(var(--radius) + 8px);
+        --radius-3xl: calc(var(--radius) + 16px);
+        --radius-4xl: calc(var(--radius) + 24px);
+      }
+
+      * {
+        corner-shape: var(--shape, round);
+      }
+
+      .rounded-full,
+      .rounded-none,
+      .rounded-t-full,
+      .rounded-t-none,
+      .rounded-r-full,
+      .rounded-r-none,
+      .rounded-b-full,
+      .rounded-b-none,
+      .rounded-l-full,
+      .rounded-l-none,
+      .rounded-s-full,
+      .rounded-s-none,
+      .rounded-e-full,
+      .rounded-e-none,
+      .rounded-tl-full,
+      .rounded-tl-none,
+      .rounded-tr-full,
+      .rounded-tr-none,
+      .rounded-bl-full,
+      .rounded-bl-none,
+      .rounded-br-full,
+      .rounded-br-none,
+      .rounded-ss-full,
+      .rounded-ss-none,
+      .rounded-se-full,
+      .rounded-se-none,
+      .rounded-es-full,
+      .rounded-es-none,
+      .rounded-ee-full,
+      .rounded-ee-none {
+        corner-shape: round;
+      }
+
+      @utility rounded-* {
+        border-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-t-* {
+        border-top-left-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+        border-top-right-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-r-* {
+        border-top-right-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+        border-bottom-right-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-b-* {
+        border-bottom-right-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+        border-bottom-left-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-l-* {
+        border-top-left-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+        border-bottom-left-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-tl-* {
+        border-top-left-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-tr-* {
+        border-top-right-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-bl-* {
+        border-bottom-left-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-br-* {
+        border-bottom-right-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-s-* {
+        border-start-start-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+        border-end-start-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-e-* {
+        border-start-end-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+        border-end-end-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-ss-* {
+        border-start-start-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-se-* {
+        border-start-end-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-es-* {
+        border-end-start-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-ee-* {
+        border-end-end-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+
+      @layer base {
+        * {
+          --color-background: var(--background);
+          --color-foreground: var(--foreground);
+          --color-primary: var(--primary);
+          --color-primary-foreground: var(--primary-foreground);
+          --color-secondary: var(--secondary);
+          --color-secondary-foreground: var(--secondary-foreground);
+          --color-muted: var(--muted);
+          --color-muted-foreground: var(--muted-foreground);
+          --color-accent: var(--accent);
+          --color-accent-foreground: var(--accent-foreground);
+          --color-destructive: var(--destructive);
+          --color-destructive-foreground: var(--destructive-foreground);
+          --color-card: var(--card);
+          --color-card-foreground: var(--card-foreground);
+          --color-popover: var(--popover);
+          --color-popover-foreground: var(--popover-foreground);
+          --color-border: var(--border);
+          --color-input: var(--input);
+          --color-ring: var(--ring);
+          --color-chart-1: var(--chart-1);
+          --color-chart-2: var(--chart-2);
+          --color-chart-3: var(--chart-3);
+          --color-chart-4: var(--chart-4);
+          --color-chart-5: var(--chart-5);
+          --radius-xs: calc(var(--radius) - 8px);
+          --radius-sm: calc(var(--radius) - 4px);
+          --radius-md: calc(var(--radius) - 2px);
+          --radius-lg: var(--radius);
+          --radius-xl: calc(var(--radius) + 4px);
+          --radius-2xl: calc(var(--radius) + 8px);
+          --radius-3xl: calc(var(--radius) + 16px);
+          --radius-4xl: calc(var(--radius) + 24px);
+          --font-body: var(--font-sans);
+          @apply border-border outline-ring/50;
+        }
+        body {
+          @apply bg-background text-foreground font-sans;
+        }
+      }
+
+      :root {
+        --shape: round;
+        --shape-multiplier: 1;
+
+        --background: #f4f7f8;
+        --foreground: #1b2220;
+        --primary: #e2574c;
+        --primary-foreground: #ffffff;
+        --secondary: #1e2b27;
+        --secondary-foreground: #f4f7f8;
+        --muted: #eef2f2;
+        --muted-foreground: #5e6b68;
+        --accent: #6f7b3a;
+        --accent-foreground: #ffffff;
+        --destructive: #e2574c;
+        --destructive-foreground: #ffffff;
+        --card: #ffffff;
+        --card-foreground: #1b2220;
+        --popover: #ffffff;
+        --popover-foreground: #1b2220;
+        --border: #dde3e3;
+        --input: #ffffff;
+        --ring: #e2574c;
+        --chart-1: oklch(0.5583 0.1276 42.9956);
+        --chart-2: oklch(0.6898 0.1581 290.4107);
+        --chart-3: oklch(0.8816 0.0276 93.128);
+        --chart-4: oklch(0.8822 0.0403 298.1792);
+        --chart-5: oklch(0.5608 0.1348 42.0584);
+
+        --font-sans: "Noto Sans SC", sans-serif;
+        --font-heading: "Noto Serif SC", sans-serif;
+        --font-serif: "Playfair Display", serif;
+        --font-mono: "JetBrains Mono", monospace;
+
+        --radius: 0.875rem;
+      }
+
+      /* Hide scrollbars */
+      *,
+      *::before,
+      *::after {
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+      }
+      *::-webkit-scrollbar {
+        display: none;
+      }
+    </style>
+    <style>
+      /*! tailwindcss v4.1.18 | MIT License | https://tailwindcss.com */
+      :root {
+        --pine-ink: #1e2b27;
+        --porcelain: #f4f7f8;
+        --paper: #ffffff;
+        --graphite: #1b2220;
+        --slate: #5e6b68;
+        --coral: #e2574c;
+        --olive: #6f7b3a;
+        --hairline: #dde3e3;
+        --rule: #c9d6db;
+        --ruled-paper: #fbfcfc;
+        --ink-hand: #22313a;
+        --radius-card: 14px;
+        --radius-sheet: 16px;
+        --font-heading: "Noto Serif SC", serif;
+        --font-sans: "Noto Sans SC", system-ui, sans-serif;
+      }
+      .chrome-bar {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 56px;
+        padding: 0 16px;
+        background: var(--pine-ink);
+        color: var(--porcelain);
+      }
+      .chrome-bar__title {
+        font-family: var(--font-sans);
+        font-weight: 700;
+        font-size: 17px;
+        letter-spacing: -0.01em;
+        color: var(--porcelain);
+      }
+      .chrome-bar__action {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        margin-right: -12px;
+        color: var(--porcelain);
+        background: none;
+        border: 0;
+      }
+      .week-summary {
+        margin: 16px 16px 0;
+        padding: 16px;
+        background: var(--paper);
+        border: 1px solid var(--hairline);
+        border-radius: var(--radius-card);
+        box-shadow: 0 1px 2px rgba(30, 43, 39, 0.06);
+      }
+      .week-summary__head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .week-summary__stat {
+        font-family: var(--font-sans);
+        font-weight: 700;
+        font-size: 17px;
+        color: var(--graphite);
+        font-variant-numeric: tabular-nums;
+      }
+      .week-summary__meta {
+        font-size: 13px;
+        letter-spacing: 0.02em;
+        color: var(--slate);
+        font-variant-numeric: tabular-nums;
+      }
+      .mark-strip {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid var(--hairline);
+      }
+      .mark-strip__day {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+      }
+      .mark-strip__tick {
+        display: block;
+        width: 2px;
+        height: 20px;
+        background: var(--graphite);
+        border-radius: 1px;
+      }
+      .mark-strip__tick--missed {
+        height: 8px;
+        background: var(--hairline);
+      }
+      .mark-strip__tick--today {
+        background: var(--coral);
+      }
+      .mark-strip__label {
+        font-size: 12px;
+        letter-spacing: 0.02em;
+        color: var(--slate);
+      }
+      .mark-strip__day--today .mark-strip__label {
+        color: var(--graphite);
+        font-weight: 700;
+      }
+      .filter-bar {
+        position: sticky;
+        top: 56px;
+        z-index: 10;
+        background: var(--porcelain);
+        border-bottom: 1px solid var(--hairline);
+        padding: 0 16px;
+      }
+      .filter-row {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        height: 44px;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      .filter-row::-webkit-scrollbar {
+        display: none;
+      }
+      .filter-row + .filter-row {
+        border-top: 1px solid var(--hairline);
+      }
+      .filter-option {
+        position: relative;
+        flex: none;
+        height: 44px;
+        display: inline-flex;
+        align-items: center;
+        font-size: 15px;
+        font-weight: 500;
+        color: var(--slate);
+        background: none;
+        border: 0;
+        white-space: nowrap;
+      }
+      .filter-option[aria-selected="true"] {
+        font-weight: 700;
+        color: var(--graphite);
+      }
+      .filter-option[aria-selected="true"]::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 2px;
+        background: var(--graphite);
+      }
+      .filter-row__label {
+        flex: none;
+        font-size: 12px;
+        letter-spacing: 0.02em;
+        color: var(--slate);
+        width: 32px;
+      }
+      .feed {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 16px 16px 96px;
+      }
+      .subject-label {
+        display: inline-flex;
+        align-items: center;
+        height: 20px;
+        padding: 0 6px;
+        border: 1px solid var(--graphite);
+        border-radius: 2px;
+        font-size: 12px;
+        letter-spacing: 0.02em;
+        color: var(--graphite);
+        font-weight: 400;
+      }
+      .subject-label--xingce {
+        font-weight: 500;
+      }
+      .subject-label--shenlun {
+        font-weight: 700;
+      }
+      .status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+      }
+      .status::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        flex: none;
+      }
+      .status--published {
+        color: var(--olive);
+        font-weight: 700;
+      }
+      .status--published::before {
+        background: var(--olive);
+      }
+      .status--draft {
+        color: var(--slate);
+        font-weight: 400;
+      }
+      .status--draft::before {
+        border: 1px solid var(--slate);
+        background: transparent;
+        box-sizing: border-box;
+      }
+      .note-card {
+        display: block;
+        padding: 16px;
+        background: var(--paper);
+        border: 1px solid var(--hairline);
+        border-radius: var(--radius-card);
+        box-shadow: 0 1px 2px rgba(30, 43, 39, 0.06);
+        color: var(--graphite);
+        text-decoration: none;
+      }
+      .note-card__title {
+        font-family: var(--font-heading);
+        font-weight: 700;
+        font-size: 18px;
+        line-height: 1.35;
+        letter-spacing: -0.01em;
+        color: var(--graphite);
+        margin: 0;
+      }
+      .note-card__summary {
+        margin: 4px 0 0;
+        font-size: 15px;
+        line-height: 1.6;
+        color: var(--slate);
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .note-card__meta {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px 12px;
+        margin-top: 12px;
+        font-size: 12px;
+        letter-spacing: 0.02em;
+        color: var(--slate);
+        font-variant-numeric: tabular-nums;
+      }
+      .note-card__meta .meta-sep {
+        color: var(--hairline);
+      }
+      .note-card__time {
+        margin-left: auto;
+      }
+      .note-card--featured {
+        padding: 0;
+        overflow: hidden;
+      }
+      .note-card--featured .note-card__body {
+        padding: 16px;
+      }
+      .ruled-preview {
+        position: relative;
+        height: 176px;
+        background-color: var(--ruled-paper);
+        background-image: repeating-linear-gradient(
+          to bottom,
+          transparent 0,
+          transparent 23px,
+          var(--rule) 23px,
+          var(--rule) 24px
+        );
+        border-bottom: 1px solid var(--hairline);
+        overflow: hidden;
+      }
+      .ruled-preview::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 40px;
+        width: 1px;
+        background: var(--coral);
+        opacity: 0.55;
+      }
+      .ruled-preview__text {
+        position: absolute;
+        left: 52px;
+        right: 16px;
+        top: 14px;
+        margin: 0;
+        font-family: var(--font-sans);
+        font-size: 13px;
+        line-height: 24px;
+        color: var(--ink-hand);
+        font-weight: 500;
+      }
+      .ruled-preview__text u {
+        text-decoration: underline;
+        text-decoration-color: var(--ink-hand);
+        text-underline-offset: 4px;
+        text-decoration-thickness: 1px;
+      }
+      .ruled-preview__annot {
+        position: absolute;
+        color: var(--coral);
+      }
+      .ruled-preview__annot svg {
+        display: block;
+      }
+      .btn-primary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 48px;
+        padding: 0 20px;
+        border-radius: 10px;
+        background: var(--coral);
+        color: var(--paper);
+        font-family: var(--font-sans);
+        font-weight: 700;
+        font-size: 16px;
+        border: 0;
+      }
+      .btn-outline {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 48px;
+        padding: 0 20px;
+        border-radius: 10px;
+        background: var(--paper);
+        color: var(--graphite);
+        border: 1px solid var(--graphite);
+        font-family: var(--font-sans);
+        font-weight: 700;
+        font-size: 16px;
+      }
+      .fab {
+        position: fixed;
+        right: 16px;
+        bottom: 80px;
+        z-index: 30;
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--coral);
+        color: var(--paper);
+        border: 0;
+        box-shadow: 0 4px 12px rgba(30, 43, 39, 0.16);
+      }
+      .tab-bar {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 40;
+        display: flex;
+        height: calc(56px + env(safe-area-inset-bottom, 0px));
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        background: var(--paper);
+        border-top: 1px solid var(--hairline);
+      }
+      .tab-bar__item {
+        position: relative;
+        flex: 1 1 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        font-family: var(--font-sans);
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--slate);
+        text-decoration: none;
+      }
+      .tab-bar__item[aria-current="page"] {
+        color: var(--graphite);
+        font-weight: 700;
+      }
+      .tab-bar__item[aria-current="page"]::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        width: 24px;
+        height: 2px;
+        background: var(--graphite);
+      }
+      .hairline {
+        border-top: 1px solid var(--hairline);
+      }
+    </style>
+  </head>
+  <body>
+    <div>
+      <header class="bg-secondary text-secondary-foreground px-4 pt-4 pb-5">
+        <div class="flex items-center gap-4">
+          <img
+            alt="admin 头像"
+            src="https://ggrhecslgdflloszjkwl.supabase.co/storage/v1/object/public/generation-assets/cast/v1/flat-vector/44.jpg"
+            class="w-16 h-16 rounded-full object-cover border border-secondary-foreground/20"
+          />
+          <div class="flex flex-col gap-1">
+            <h1 class="font-sans font-bold text-[20px] tracking-[-0.01em] m-0">admin</h1>
+          </div>
+        </div>
+        <div
+          class="grid grid-cols-7 mt-5 pt-3 border-t border-secondary-foreground/15"
+          aria-label="本周学习"
+        >
+          <div class="flex flex-col items-center gap-2">
+            <span class="block w-0.5 h-5 bg-secondary-foreground rounded-[1px]"></span
+            ><span class="text-[12px] opacity-70">一</span>
+          </div>
+          <div class="flex flex-col items-center gap-2">
+            <span class="block w-0.5 h-5 bg-secondary-foreground rounded-[1px]"></span
+            ><span class="text-[12px] opacity-70">二</span>
+          </div>
+          <div class="flex flex-col items-center gap-2">
+            <span class="block w-0.5 h-2 bg-secondary-foreground/30 rounded-[1px]"></span
+            ><span class="text-[12px] opacity-70">三</span>
+          </div>
+          <div class="flex flex-col items-center gap-2">
+            <span class="block w-0.5 h-5 bg-secondary-foreground rounded-[1px]"></span
+            ><span class="text-[12px] opacity-70">四</span>
+          </div>
+          <div class="flex flex-col items-center gap-2">
+            <span class="block w-0.5 h-5 bg-secondary-foreground rounded-[1px]"></span
+            ><span class="text-[12px] opacity-70">五</span>
+          </div>
+          <div class="flex flex-col items-center gap-2">
+            <span class="block w-0.5 h-2 bg-secondary-foreground/30 rounded-[1px]"></span
+            ><span class="text-[12px] opacity-70">六</span>
+          </div>
+          <div class="flex flex-col items-center gap-2">
+            <span class="block w-0.5 h-5 bg-primary rounded-[1px]"></span
+            ><span class="text-[12px] font-bold">日</span>
+          </div>
+        </div>
+      </header>
+      <main class="px-4 pt-6 pb-28 flex flex-col gap-6">
+        <section class="flex flex-col gap-2">
+          <h2 class="m-0 px-1 text-[13px] tracking-[0.02em] text-muted-foreground font-medium">
+            偏好设置
+          </h2>
+          <div
+            class="bg-card border border-border rounded-[14px] shadow-[0_1px_2px_rgba(30,43,39,0.06)] overflow-hidden divide-y divide-border"
+          >
+            <div class="flex items-center justify-between h-12 px-4">
+              <span class="text-[16px] text-foreground">切换主题</span
+              ><span
+                role="switch"
+                class="relative inline-block w-11 h-6 rounded-full bg-muted border border-border"
+                aria-label="切换主题"
+                ><span
+                  class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-card border border-border"
+                ></span
+              ></span>
+            </div>
+            <div class="flex items-center justify-between h-12 px-4">
+              <span class="text-[16px] text-foreground">语言切换</span
+              ><span class="flex items-center gap-1 text-[15px] text-muted-foreground"
+                >简体中文<svg
+                  class="size-4"
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="1em"
+                  height="1em"
+                  viewBox="0 0 256 256"
+                >
+                  <path
+                    fill="currentColor"
+                    d="m181.66 133.66l-80 80a8 8 0 0 1-11.32-11.32L164.69 128L90.34 53.66a8 8 0 0 1 11.32-11.32l80 80a8 8 0 0 1 0 11.32"
+                  ></path></svg
+              ></span>
+            </div>
+            <div class="flex items-center justify-between h-12 px-4">
+              <span class="text-[16px] text-foreground">震动反馈</span
+              ><span
+                role="switch"
+                class="relative inline-block w-11 h-6 rounded-full bg-secondary"
+                aria-label="震动反馈"
+                aria-checked
+                ><span class="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-card"></span
+              ></span>
+            </div>
+            <div class="flex items-center justify-between h-12 px-4">
+              <span class="text-[16px] text-foreground">强制全屏详情</span
+              ><span
+                role="switch"
+                class="relative inline-block w-11 h-6 rounded-full bg-muted border border-border"
+                aria-label="强制全屏详情"
+                ><span
+                  class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-card border border-border"
+                ></span
+              ></span>
+            </div>
+            <div class="flex items-center justify-between h-12 px-4">
+              <span class="text-[16px] text-foreground">灰度模式</span
+              ><span
+                role="switch"
+                class="relative inline-block w-11 h-6 rounded-full bg-muted border border-border"
+                aria-label="灰度模式"
+                ><span
+                  class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-card border border-border"
+                ></span
+              ></span>
+            </div>
+          </div>
+        </section>
+        <section class="flex flex-col gap-2">
+          <h2 class="m-0 px-1 text-[13px] tracking-[0.02em] text-muted-foreground font-medium">
+            关于进步笔记
+          </h2>
+          <div
+            class="bg-card border border-border rounded-[14px] shadow-[0_1px_2px_rgba(30,43,39,0.06)] overflow-hidden divide-y divide-border"
+          >
+            <div class="flex items-center justify-between h-12 px-4">
+              <span class="text-[16px] text-foreground">检测更新</span
+              ><span class="flex items-center gap-1 text-[15px] text-muted-foreground"
+                >已是最新版本<svg
+                  class="size-4"
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="1em"
+                  height="1em"
+                  viewBox="0 0 256 256"
+                >
+                  <path
+                    fill="currentColor"
+                    d="m181.66 133.66l-80 80a8 8 0 0 1-11.32-11.32L164.69 128L90.34 53.66a8 8 0 0 1 11.32-11.32l80 80a8 8 0 0 1 0 11.32"
+                  ></path></svg
+              ></span>
+            </div>
+            <div class="flex items-center justify-between h-12 px-4">
+              <span class="text-[16px] text-foreground">关于</span
+              ><span class="flex items-center gap-1 text-[15px] text-muted-foreground tabular-nums"
+                >v1.0.0<svg
+                  class="size-4"
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="1em"
+                  height="1em"
+                  viewBox="0 0 256 256"
+                >
+                  <path
+                    fill="currentColor"
+                    d="m181.66 133.66l-80 80a8 8 0 0 1-11.32-11.32L164.69 128L90.34 53.66a8 8 0 0 1 11.32-11.32l80 80a8 8 0 0 1 0 11.32"
+                  ></path></svg
+              ></span>
+            </div>
+          </div>
+        </section>
+        <button class="btn-outline w-full">退出登录</button>
+        <dialog
+          id="logout-confirm"
+          class="m-auto w-[calc(100%-48px)] max-w-[320px] p-0 rounded-[16px] bg-card text-foreground border border-border shadow-[0_4px_12px_rgba(30,43,39,0.16)]"
+        >
+          <div class="px-5 pt-5 pb-4 flex flex-col gap-2">
+            <h2 class="font-sans font-bold text-[17px] m-0">退出登录</h2>
+            <p class="m-0 text-[15px] leading-[1.6] text-muted-foreground">
+              退出后，未发布的草稿仍保存在本机。确定要退出吗？
+            </p>
+          </div>
+          <div class="grid grid-cols-2 gap-3 px-5 pb-5">
+            <button class="btn-outline w-full">取消</button
+            ><button class="btn-primary w-full">退出</button>
+          </div>
+        </dialog>
+      </main>
+      <nav class="tab-bar" aria-label="主导航">
+        <a href="note-list.html" class="tab-bar__item"
+          ><svg
+            class="size-6"
+            xmlns="http://www.w3.org/2000/svg"
+            width="1em"
+            height="1em"
+            viewBox="0 0 256 256"
+          >
+            <path
+              fill="currentColor"
+              d="M184 112a8 8 0 0 1-8 8h-64a8 8 0 0 1 0-16h64a8 8 0 0 1 8 8m-8 24h-64a8 8 0 0 0 0 16h64a8 8 0 0 0 0-16m48-88v160a16 16 0 0 1-16 16H48a16 16 0 0 1-16-16V48a16 16 0 0 1 16-16h160a16 16 0 0 1 16 16M48 208h24V48H48Zm160 0V48H88v160z"
+            ></path></svg
+          ><span>笔记</span></a
+        ><a href="profile.html" class="tab-bar__item" aria-current="page"
+          ><svg
+            class="size-6"
+            xmlns="http://www.w3.org/2000/svg"
+            width="1em"
+            height="1em"
+            viewBox="0 0 256 256"
+          >
+            <path
+              fill="currentColor"
+              d="M128 24a104 104 0 1 0 104 104A104.11 104.11 0 0 0 128 24M74.08 197.5a64 64 0 0 1 107.84 0a87.83 87.83 0 0 1-107.84 0M96 120a32 32 0 1 1 32 32a32 32 0 0 1-32-32m97.76 66.41a79.66 79.66 0 0 0-36.06-28.75a48 48 0 1 0-59.4 0a79.66 79.66 0 0 0-36.06 28.75a88 88 0 1 1 131.52 0"
+            ></path></svg
+          ><span>我的</span></a
+        >
+      </nav>
+    </div>
+  </body>
+</html>
+

@@ -23,6 +23,7 @@ import io.renren.modules.oss.cloud.CloudStorageConfig;
 import io.renren.modules.oss.cloud.OSSFactory;
 import io.renren.modules.oss.entity.SysOssEntity;
 import io.renren.modules.oss.service.SysOssService;
+import io.renren.modules.oss.service.VideoCompatibilityService;
 import io.renren.modules.sys.service.SysParamsService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -49,6 +50,7 @@ import java.util.Map;
 public class SysOssController {
     private final SysOssService sysOssService;
     private final SysParamsService sysParamsService;
+    private final VideoCompatibilityService videoCompatibilityService;
 
     private final static String KEY = Constant.CLOUD_STORAGE_CONFIG_KEY;
 
@@ -106,7 +108,8 @@ public class SysOssController {
 
         //上传文件
         String suffix = FileNameUtil.getSuffix(file.getOriginalFilename());
-        String url = OSSFactory.build().uploadSuffix(file.getBytes(), suffix);
+        byte[] uploadData = videoCompatibilityService.ensureBrowserCompatible(file.getBytes(), suffix);
+        String url = OSSFactory.build().uploadSuffix(uploadData, suffix);
 
         //保存文件信息
         SysOssEntity ossEntity = new SysOssEntity();

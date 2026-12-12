@@ -104,7 +104,7 @@ const emit = defineEmits<{
 }>();
 
 const visible = ref(false);
-const title = ref("新增内容");
+const title = ref("新增笔记");
 const editorRef = ref<{ insertHTML: (html: string) => void }>();
 const form = reactive<{
   id?: string;

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#1e2b27">
+    <title>进步笔记 · 高保真移动端原型</title>
+    <link rel="stylesheet" href="./sleek.css">
+  </head>
+  <body>
+    <div class="stage">
+      <div class="app-shell" id="app-shell">
+        <section class="view view--list is-active" id="view-list" aria-label="笔记列表">
+          <header class="chrome-bar chrome-bar--list">
+            <h1 class="chrome-bar__title">你今天又进步了一点点</h1>
+            <button class="icon-button chrome-bar__action" id="search-toggle" type="button" aria-label="搜索笔记" aria-expanded="false">
+              <svg viewBox="0 0 256 256" aria-hidden="true">
+                <path d="m229.66 218.34-50.07-50.06a88.11 88.11 0 1 0-11.31 11.31l50.06 50.07a8 8 0 0 0 11.32-11.32M40 112a72 72 0 1 1 72 72 72.08 72.08 0 0 1-72-72" />
+              </svg>
+            </button>
+          </header>
+
+          <div class="search-drawer" id="search-drawer">
+            <label class="search-field">
+              <svg viewBox="0 0 256 256" aria-hidden="true">
+                <path d="m229.66 218.34-50.07-50.06a88.11 88.11 0 1 0-11.31 11.31l50.06 50.07a8 8 0 0 0 11.32-11.32M40 112a72 72 0 1 1 72 72 72.08 72.08 0 0 1-72-72" />
+              </svg>
+              <input id="note-search" type="search" placeholder="搜索标题或正文" autocomplete="off">
+            </label>
+            <button class="text-button" id="search-close" type="button">取消</button>
+          </div>
+
+          <section class="week-summary" aria-label="本周学习">
+            <div class="week-summary__head">
+              <p class="week-summary__stat">本周已学 5 天</p>
+              <p class="week-summary__meta"><span id="note-total">126</span> 篇积累</p>
+            </div>
+            <div class="mark-strip">
+              <div class="mark-strip__day"><span class="mark-strip__tick"></span><span class="mark-strip__label">一</span></div>
+              <div class="mark-strip__day"><span class="mark-strip__tick"></span><span class="mark-strip__label">二</span></div>
+              <div class="mark-strip__day"><span class="mark-strip__tick mark-strip__tick--missed"></span><span class="mark-strip__label">三</span></div>
+              <div class="mark-strip__day"><span class="mark-strip__tick"></span><span class="mark-strip__label">四</span></div>
+              <div class="mark-strip__day"><span class="mark-strip__tick"></span><span class="mark-strip__label">五</span></div>
+              <div class="mark-strip__day"><span class="mark-strip__tick mark-strip__tick--missed"></span><span class="mark-strip__label">六</span></div>
+              <div class="mark-strip__day mark-strip__day--today"><span class="mark-strip__tick mark-strip__tick--today"></span><span class="mark-strip__label">日</span></div>
+            </div>
+          </section>
+
+          <div class="filter-stack" id="filter-stack">
+            <div class="filter-row" role="tablist" aria-label="科目筛选" data-filter-group="subject">
+              <button class="filter-option" type="button" role="tab" aria-selected="true" data-value="全部">全部科目</button>
+              <button class="filter-option" type="button" role="tab" aria-selected="false" data-value="行测">行测</button>
+              <button class="filter-option" type="button" role="tab" aria-selected="false" data-value="申论">申论</button>
+            </div>
+            <div class="filter-row" role="tablist" aria-label="状态筛选" data-filter-group="status">
+              <button class="filter-option" type="button" role="tab" aria-selected="true" data-value="全部">全部状态</button>
+              <button class="filter-option" type="button" role="tab" aria-selected="false" data-value="已发布">已发布</button>
+              <button class="filter-option" type="button" role="tab" aria-selected="false" data-value="草稿">草稿</button>
+            </div>
+          </div>
+
+          <main class="feed" id="note-feed" aria-label="笔记内容" aria-live="polite"></main>
+          <div class="empty-state" id="note-empty" hidden>
+            <span class="empty-state__mark">空</span>
+            <h2>没有找到笔记</h2>
+            <p>换个筛选条件，或者记录一条新的学习线索。</p>
+          </div>
+
+          <button class="fab" id="open-upload" type="button" aria-label="新建笔记">
+            <svg viewBox="0 0 256 256" aria-hidden="true">
+              <path d="M228 128a12 12 0 0 1-12 12h-76v76a12 12 0 0 1-24 0v-76H40a12 12 0 0 1 0-24h76V40a12 12 0 0 1 24 0v76h76a12 12 0 0 1 12 12" />
+            </svg>
+          </button>
+        </section>
+
+        <section class="view view--detail" id="view-detail" aria-label="笔记详情" inert>
+          <header class="chrome-bar chrome-bar--detail">
+            <button class="detail-back" id="detail-back" type="button" aria-label="返回笔记列表">
+              <svg viewBox="0 0 256 256" aria-hidden="true">
+                <path d="M165.66 202.34a8 8 0 0 1-11.32 11.32l-80-80a8 8 0 0 1 0-11.32l80-80a8 8 0 0 1 11.32 11.32L91.31 128Z" />
+              </svg>
+            </button>
+            <h1 class="chrome-bar__title chrome-bar__title--detail">你今天又进步了一点点</h1>
+          </header>
+          <div class="detail-main">
+            <section class="media-section" aria-label="笔记媒体">
+              <div class="media-carousel" id="detail-carousel"></div>
+              <div class="media-pagination" id="detail-pagination" role="tablist" aria-label="媒体分页"></div>
+            </section>
+            <article class="detail-copy">
+              <div class="detail-eyebrow">
+                <span class="subject-label" id="detail-subject">申论</span>
+                <span id="detail-date">今天 21:40</span>
+              </div>
+              <h1 class="detail-title" id="detail-title">笔记标题</h1>
+              <div class="detail-body" id="detail-body"></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="view view--profile" id="view-profile" aria-label="我的" inert>
+          <header class="profile-header">
+            <div class="profile-identity">
+              <img class="profile-avatar" src="./assets/avatar.jpg" alt="admin 头像">
+              <div>
+                <h1>admin</h1>
+                <p>把每天的进步留下来</p>
+              </div>
+            </div>
+            <div class="profile-week" role="group" aria-label="本周学习">
+              <div><span></span><small>一</small></div>
+              <div><span></span><small>二</small></div>
+              <div><span class="is-missed"></span><small>三</small></div>
+              <div><span></span><small>四</small></div>
+              <div><span></span><small>五</small></div>
+              <div><span class="is-missed"></span><small>六</small></div>
+              <div><span class="is-today"></span><small>日</small></div>
+            </div>
+          </header>
+          <div class="profile-main">
+            <section class="settings-group">
+              <h2>偏好设置</h2>
+              <div class="settings-card">
+                <button class="settings-row" id="theme-row" type="button">
+                  <span>切换主题</span>
+                  <span class="switch" id="theme-switch" role="switch" aria-checked="false"><span></span></span>
+                </button>
+                <button class="settings-row" id="language-row" type="button">
+                  <span>语言切换</span>
+                  <span class="settings-row__value"><b id="language-label">简体中文</b><span class="chevron">›</span></span>
+                </button>
+                <button class="settings-row" id="vibration-row" type="button">
+                  <span>震动反馈</span>
+                  <span class="switch" id="vibration-switch" role="switch" aria-checked="true"><span></span></span>
+                </button>
+                <button class="settings-row" id="fullscreen-row" type="button">
+                  <span>强制全屏详情</span>
+                  <span class="switch" id="fullscreen-switch" role="switch" aria-checked="false"><span></span></span>
+                </button>
+                <button class="settings-row" id="grayscale-row" type="button">
+                  <span>灰度模式</span>
+                  <span class="switch" id="grayscale-switch" role="switch" aria-checked="false"><span></span></span>
+                </button>
+              </div>
+            </section>
+            <section class="settings-group">
+              <h2>关于进步笔记</h2>
+              <div class="settings-card">
+                <button class="settings-row" id="update-row" type="button">
+                  <span>检测更新</span>
+                  <span class="settings-row__value"><b>已是最新版本</b><span class="chevron">›</span></span>
+                </button>
+                <button class="settings-row" id="about-row" type="button">
+                  <span>关于</span>
+                  <span class="settings-row__value"><b>v1.0.0</b><span class="chevron">›</span></span>
+                </button>
+              </div>
+            </section>
+            <button class="btn-outline profile-logout" id="logout-open" type="button">退出登录</button>
+          </div>
+        </section>
+
+        <nav class="tab-bar" id="tab-bar" aria-label="主导航">
+          <button class="tab-bar__item is-active" type="button" data-tab="list" aria-current="page">
+            <svg viewBox="0 0 256 256" aria-hidden="true">
+              <path d="M184 112a8 8 0 0 1-8 8h-64a8 8 0 0 1 0-16h64a8 8 0 0 1 8 8m-8 24h-64a8 8 0 0 0 0 16h64a8 8 0 0 0 0-16m48-88v160a16 16 0 0 1-16 16H48a16 16 0 0 1-16-16V48a16 16 0 0 1 16-16h160a16 16 0 0 1 16 16M48 208h24V48H48Zm160 0V48H88v160z" />
+            </svg>
+            <span>笔记</span>
+          </button>
+          <button class="tab-bar__item" type="button" data-tab="profile">
+            <svg viewBox="0 0 256 256" aria-hidden="true">
+              <path d="M128 24a104 104 0 1 0 104 104A104.11 104.11 0 0 0 128 24M74.08 197.5a64 64 0 0 1 107.84 0 87.83 87.83 0 0 1-107.84 0M96 120a32 32 0 1 1 32 32 32 32 0 0 1-32-32m97.76 66.41a79.66 79.66 0 0 0-36.06-28.75 48 48 0 1 0-59.4 0 79.66 79.66 0 0 0-36.06 28.75 88 88 0 1 1 131.52 0" />
+            </svg>
+            <span>我的</span>
+          </button>
+        </nav>
+
+        <section class="upload-sheet" id="upload-sheet" aria-label="上传笔记" inert>
+          <header class="upload-header">
+            <button class="upload-close" id="upload-close" type="button" aria-label="关闭上传">
+              <svg viewBox="0 0 256 256" aria-hidden="true">
+                <path d="M205.66 194.34a8 8 0 0 1-11.32 11.32L128 139.31 61.66 205.66a8 8 0 0 1-11.32-11.32L116.69 128 50.34 61.66a8 8 0 0 1 11.32-11.32L128 116.69l66.34-66.35a8 8 0 0 1 11.32 11.32L139.31 128Z" />
+              </svg>
+            </button>
+            <h1>上传笔记</h1>
+          </header>
+          <div class="upload-form" id="upload-form">
+            <label class="form-group">
+              <span>标题</span>
+              <input id="upload-title" type="text" maxlength="80" placeholder="给这篇笔记起个标题" autocomplete="off">
+              <small class="form-error" id="title-error" hidden><i></i>请填写标题后再发布</small>
+            </label>
+            <fieldset class="form-group subject-field">
+              <legend>科目</legend>
+              <div class="subject-tabs" role="tablist" aria-label="科目">
+                <button type="button" class="subject-tab" data-subject="行测" aria-selected="false">行测</button>
+                <button type="button" class="subject-tab is-active" data-subject="申论" aria-selected="true">申论</button>
+              </div>
+            </fieldset>
+            <label class="form-group">
+              <span>正文</span>
+              <textarea id="upload-body" rows="7" maxlength="5000" placeholder="记录要点、结构和易错点……"></textarea>
+              <small class="char-count"><b id="body-count">0</b>/5000</small>
+            </label>
+            <div class="form-group">
+              <span>附件</span>
+              <div class="attach-actions">
+                <button class="btn-outline attach-button" id="pick-image" type="button">
+                  <svg viewBox="0 0 256 256" aria-hidden="true"><path d="M216 40H40a16 16 0 0 0-16 16v144a16 16 0 0 0 16 16h176a16 16 0 0 0 16-16V56a16 16 0 0 0-16-16m0 16v102.75l-26.07-26.06a16 16 0 0 0-22.63 0l-20 20-44-44a16 16 0 0 0-22.62 0L40 149.37V56ZM40 172l52-52 80 80H40Zm176 28h-21.37l-36-36 20-20L216 181.38Zm-72-100a12 12 0 1 1 12 12 12 12 0 0 1-12-12" /></svg>
+                  添加图片
+                </button>
+                <button class="btn-outline attach-button" id="pick-video" type="button">
+                  <svg viewBox="0 0 256 256" aria-hidden="true"><path d="M251.77 73a8 8 0 0 0-8.21.39L208 97.05V72a16 16 0 0 0-16-16H32a16 16 0 0 0-16 16v112a16 16 0 0 0 16 16h160a16 16 0 0 0 16-16v-25l35.56 23.71A8 8 0 0 0 248 184a8 8 0 0 0 8-8V80a8 8 0 0 0-4.23-7M192 184H32V72h160zm48-22.95l-32-21.33v-23.44L240 95Z" /></svg>
+                  添加视频
+                </button>
+              </div>
+              <input class="visually-hidden" id="image-input" type="file" accept="image/jpeg,image/png,image/gif,image/webp">
+              <input class="visually-hidden" id="video-input" type="file" accept="video/mp4,video/webm">
+              <p class="form-hint">支持 JPG、PNG、MP4 格式，单个文件不超过 100MB</p>
+              <div class="attachment-list" id="attachment-list"></div>
+            </div>
+          </div>
+          <footer class="upload-footer">
+            <button class="text-button upload-cancel" id="upload-cancel" type="button">取消</button>
+            <button class="btn-outline upload-action" id="save-draft" type="button">草稿</button>
+            <button class="btn-primary upload-action" id="publish-note" type="button">发布</button>
+          </footer>
+        </section>
+
+        <div class="overlay" id="logout-overlay">
+          <section class="dialog-card" role="dialog" aria-modal="true" aria-labelledby="logout-title">
+            <div class="dialog-copy">
+              <h2 id="logout-title">退出登录</h2>
+              <p>退出后，未发布的草稿仍保存在本机。确定要退出吗？</p>
+            </div>
+            <div class="dialog-actions">
+              <button class="btn-outline" id="logout-cancel" type="button">取消</button>
+              <button class="btn-primary" id="logout-confirm" type="button">退出</button>
+            </div>
+          </section>
+        </div>
+
+        <div class="overlay overlay--login" id="login-overlay">
+          <section class="login-card" role="dialog" aria-modal="true" aria-labelledby="login-title">
+            <div class="login-mark">进</div>
+            <h2 id="login-title">今天也继续积累</h2>
+            <p>你已安全退出当前原型演示。</p>
+            <button class="btn-primary" id="login-again" type="button">重新进入原型</button>
+          </section>
+        </div>
+
+        <div class="image-lightbox" id="image-lightbox" role="dialog" aria-modal="true" aria-label="查看图片">
+          <button class="lightbox-close" id="lightbox-close" type="button" aria-label="关闭图片">×</button>
+          <img id="lightbox-image" src="./assets/note-detail-1.png" alt="笔记图片大图">
+        </div>
+
+        <div class="video-modal" id="video-modal" role="dialog" aria-modal="true" aria-label="播放笔记视频">
+          <button class="video-close" id="video-close" type="button" aria-label="关闭视频">×</button>
+          <div class="video-stage" id="video-stage">
+            <img src="./assets/note-detail-3.png" alt="复盘视频预览">
+            <button class="video-play" id="video-play" type="button" aria-label="播放视频">
+              <svg viewBox="0 0 256 256" aria-hidden="true"><path d="M240 128a15.74 15.74 0 0 1-7.6 13.51L88.32 229.65a16 16 0 0 1-16.2.3A15.86 15.86 0 0 1 64 216.13V39.87a15.86 15.86 0 0 1 8.12-13.82 16 16 0 0 1 16.2.3l144.08 88.14A15.74 15.74 0 0 1 240 128" /></svg>
+            </button>
+            <div class="video-controls">
+              <span id="video-time">00:00</span>
+              <span class="video-progress"><i id="video-progress"></i></span>
+              <span>00:42</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      </div>
+    </div>
+    <script src="./sleek.js"></script>
+  </body>
+</html>

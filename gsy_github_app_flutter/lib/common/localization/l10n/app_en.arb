@@ -1,0 +1,859 @@
+{
+  "welcomeMessage": "Welcome To Flutter",
+  "app_name": "GSYGithubApp",
+  "app_ok": "ok",
+  "app_cancel": "cancel",
+  "app_empty": "Empty(oﾟ▽ﾟ)o",
+  "app_licenses": "licenses",
+  "app_close": "close",
+  "app_version": "version",
+  "app_back_tip": "Exit？",
+  "app_not_new_version": "No new version.",
+  "app_version_title": "Update Version",
+  "nothing_now": "Nothing",
+  "loading_text": "Loading···",
+  "option_web": "browser",
+  "option_copy": "copy",
+  "option_share": "share",
+  "option_web_launcher_error": "url error",
+  "option_share_title": "share form GSYGitHubFlutter： ",
+  "option_share_copy_success": "Copy Success",
+  "login_text": "Login",
+  "oauth_text": "OAuth",
+  "login_out": "Logout",
+  "login_deprecated": "The API via password authentication will remove on November 13, 2020 by Github",
+  "token_login_text": "Token Login",
+  "token_login_hint": "Paste your Personal Access Token",
+  "token_login_empty": "Please enter your Personal Access Token first",
+  "login_failed": "Login failed. Please check your network or token.",
+  "login_failed_auth": "Token is invalid or expired. Please generate a new one.",
+  "login_failed_network": "Network error. Please check your connection and try again.",
+  "login_failed_unknown": "Login failed. Please try again later.",
+  "home_reply": "Feedback",
+  "home_change_language": "Language",
+  "home_vibration": "Vibration",
+  "home_change_grey": "Grey",
+  "home_about": "About",
+  "home_check_update": "Check Update",
+  "home_history": "History",
+  "home_user_info": "Profile",
+  "home_change_theme": "Theme",
+  "home_language_default": "Default",
+  "home_language_zh": "中文",
+  "home_language_en": "English",
+  "home_language_ko": "한국어",
+  "home_language_ja": "日本語",
+  "switch_language": "Select language",
+  "home_theme_default": "Default",
+  "home_theme_1": "Theme 1",
+  "home_theme_2": "Theme 2",
+  "home_theme_3": "Theme 3",
+  "home_theme_4": "Theme 4",
+  "home_theme_5": "Theme 5",
+  "home_theme_6": "Theme 6",
+  "login_username_hint_text": "Username",
+  "login_password_hint_text": "Password",
+  "login_success": "Login Success",
+  "network_error_401": "Http 401",
+  "network_error_403": "Http 403",
+  "network_error_404": "Http 404",
+  "network_error_422": "Request Body Error, Please check Github ClientId or Account/PW",
+  "network_error_timeout": "Http timeout",
+  "network_error_unknown": "Http unknown error",
+  "network_error": "Network error",
+  "github_refused": "Github Api error[OS Error: Connection refused]. Please switch networks or try again later",
+  "load_more_not": "Nothing",
+  "load_more_text": "Loading",
+  "home_dynamic": "Dynamic",
+  "home_trend": "Trend",
+  "home_my": "My",
+  "trend_user_title": "China User Trend",
+  "trend_day": "today",
+  "trend_week": "week",
+  "trend_month": "month",
+  "trend_all": "all",
+  "trend_all_languages": "All languages",
+  "user_tab_repos": "Repository",
+  "user_tab_fans": "Follower",
+  "user_tab_focus": "Focus",
+  "user_tab_star": "Star",
+  "user_tab_honor": "Honor",
+  "user_dynamic_group": "Members",
+  "user_dynamic_title": "Dynamic",
+  "event_group_count": "{count, plural, =1{{count} activity} other{{count} activities}}",
+  "@event_group_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "event_group_expand_more": "{count, plural, =1{Show {count} more} other{Show {count} more}}",
+  "@event_group_expand_more": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "event_group_collapse": "Collapse",
+  "user_focus": "Focused",
+  "user_un_focus": "Focus",
+  "user_focus_no_support": "Not Support.",
+  "user_create_at": "Create at: ",
+  "user_orgs_title": "Organization",
+  "user_pinned_title": "Pinned",
+  "user_status_busy_label": "Busy",
+  "user_sponsors_title": "Sponsors",
+  "user_sponsors_count": "{count, plural, =1{{count} sponsor} other{{count} sponsors}}",
+  "@user_sponsors_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "user_contributions_count": "{count, plural, =1{{count} contribution} other{{count} contributions}}",
+  "@user_contributions_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "user_contributions_none": "No contributions",
+  "repos_tab_readme": "README",
+  "repos_tab_info": "Info",
+  "repos_tab_file": "Files",
+  "repos_tab_issue": "Issue",
+  "repos_tab_activity": "Activity",
+  "repos_tab_commits": "Commits",
+  "repos_tab_issue_all": "All",
+  "repos_tab_issue_open": "Open",
+  "repos_tab_issue_closed": "Closed",
+  "repos_tab_discussion": "Discussion",
+  "discussion_list_disabled": "Discussions are not enabled for this repository.",
+  "discussion_create": "New discussion",
+  "discussion_body_tip": "Write your discussion body (Markdown supported)",
+  "discussion_category": "Choose a category",
+  "discussion_create_failed": "Failed to create discussion, please try again.",
+  "discussion_create_no_category": "This repository has no discussion categories available.",
+  "discussion_create_success": "Discussion created",
+  "discussion_reply": "Reply",
+  "discussion_reply_hint": "Write your reply (Markdown supported)",
+  "discussion_reply_failed": "Failed to post reply, please try again.",
+  "discussion_answered_badge": "Answered",
+  "discussion_author_ghost": "ghost",
+  "discussion_load_failed": "Failed to load discussion",
+  "discussion_not_found": "Discussion not found",
+  "discussion_retry": "Retry",
+  "discussion_empty_body": "No description provided.",
+  "discussion_skeleton_notice": "Rich body rendering will be enhanced in a follow-up. Tap the toolbar link to view on GitHub.",
+  "discussion_comments_count": "{count, plural, =0{No comments} =1{{count} comment} other{{count} comments}}",
+  "@discussion_comments_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "repos_issue_filter": "Filter",
+  "repos_issue_filter_title": "Filter & Sort",
+  "repos_issue_filter_sort": "Sort by",
+  "repos_issue_filter_sort_created": "Newest",
+  "repos_issue_filter_sort_updated": "Recently updated",
+  "repos_issue_filter_sort_comments": "Most commented",
+  "repos_issue_filter_direction": "Direction",
+  "repos_issue_filter_direction_asc": "Ascending",
+  "repos_issue_filter_direction_desc": "Descending",
+  "repos_issue_filter_labels": "Labels",
+  "repos_issue_filter_labels_loading": "Loading…",
+  "repos_issue_filter_labels_empty": "No labels on this repository",
+  "repos_issue_filter_apply": "Apply",
+  "repos_issue_filter_clear": "Clear",
+  "repos_option_release": "Release",
+  "repos_option_branch": "Branch",
+  "repos_fork_at": "Fork at ",
+  "repos_create_at": "Create at ",
+  "repos_last_commit": "Last commit at ",
+  "repos_all_issue_count": "All Issue: ",
+  "repos_open_issue_count": "Open Issue: ",
+  "repos_close_issue_count": "Close Issue: ",
+  "repos_issue_search": "Search",
+  "repos_no_support_issue": "Not Support Issue",
+  "issue_reply": "Reply",
+  "issue_edit": "Edit",
+  "issue_open": "Open",
+  "issue_close": "Close",
+  "issue_lock": "Lock",
+  "issue_unlock": "Unlock",
+  "issue_reply_issue": "Reply Issue",
+  "issue_commit_issue": "Commit Issue",
+  "issue_edit_issue": "Edit Issue",
+  "issue_edit_issue_commit": "Edit Reply",
+  "issue_edit_issue_edit_commit": "Edit",
+  "issue_edit_issue_delete_commit": "Delete",
+  "issue_edit_issue_copy_commit": "Copy",
+  "issue_edit_issue_content_not_be_null": "Content cannot be empty",
+  "issue_edit_issue_title_not_be_null": "Title cannot be empty",
+  "issue_edit_issue_title_tip": "Please input title",
+  "issue_edit_issue_content_tip": "Please input content",
+  "notify_title": "Notify",
+  "notify_tab_all": "All",
+  "notify_tab_part": "Part",
+  "notify_tab_unread": "Unread",
+  "notify_unread": "Unread",
+  "notify_readed": "Read",
+  "notify_status": "Status",
+  "notify_type": "Type",
+  "notify_unsupported_type": "Unsupported notification type: {type}, opened in browser",
+  "@notify_unsupported_type": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "notify_archive": "Archive",
+  "notify_subscribe": "Subscribe",
+  "notify_unsubscribe": "Unsubscribe",
+  "notify_read_failed": "Failed to mark as read, please try again",
+  "notify_archive_failed": "Failed to archive, please try again",
+  "notify_subscribe_failed": "Subscription action failed, please try again",
+  "notify_subscribe_success": "Subscribed to this thread",
+  "notify_unsubscribe_success": "Unsubscribed from this thread",
+  "notify_archive_success": "Archived",
+  "notify_reason": "Reason",
+  "notify_reason_approval_requested": "Approval requested",
+  "notify_reason_assign": "Assigned to you",
+  "notify_reason_author": "You authored",
+  "notify_reason_ci_activity": "Actions run finished",
+  "notify_reason_comment": "You commented",
+  "notify_reason_invitation": "Repo invitation accepted",
+  "notify_reason_manual": "You subscribed",
+  "notify_reason_member_feature_requested": "Member feature requested",
+  "notify_reason_mention": "@mentioned you",
+  "notify_reason_review_requested": "Review requested",
+  "notify_reason_security_advisory_credit": "Security advisory credit",
+  "notify_reason_security_alert": "Security alert",
+  "notify_reason_state_change": "You changed state",
+  "notify_reason_subscribed": "You watch this repo",
+  "notify_reason_team_mention": "Your team was mentioned",
+  "notify_filter_repo": "Filter by repo",
+  "notify_filter_repo_all": "All repos",
+  "notify_filter_repo_empty_hint": "No notifications for this repo",
+  "notify_filter_reason": "Filter by reason",
+  "notify_filter_reason_all": "All reasons",
+  "notify_filter_reason_empty_hint": "No notifications for this reason",
+  "search_title": "Search",
+  "search_tab_repos": "Repository",
+  "search_tab_user": "User",
+  "search_tab_issue": "Issue",
+  "search_tab_code": "Code",
+  "release_tab_release": "Release",
+  "release_tab_tag": "Tag",
+  "user_profile_name": "Name",
+  "user_profile_email": "Email",
+  "user_profile_link": "Link",
+  "user_profile_org": "Company",
+  "user_profile_location": "Location",
+  "user_profile_info": "Info",
+  "search_type": "Type",
+  "search_sort": "Sort",
+  "search_language": "Language",
+  "search_filter_type_best_match": "Best match",
+  "search_filter_type_stars": "Stars",
+  "search_filter_type_forks": "Forks",
+  "search_filter_type_updated": "Recently updated",
+  "search_sort_desc": "Descending",
+  "search_sort_asc": "Ascending",
+  "search_history_title": "Search history",
+  "search_history_empty_hint": "Type a keyword to start searching",
+  "search_history_clear": "Clear",
+  "search_history_clear_confirm": "Clear search history?",
+  "feed_back_tip": "Your feedback will be sent to Github as a public issue",
+
+  "issue_badge_bot": "bot",
+  "issue_badge_edited": "edited",
+  "issue_comment_minimized": "This comment has been minimized",
+  "issue_reactions_add_tooltip": "Add reaction",
+  "issue_reaction_failed": "Reaction failed",
+  "issue_reaction_remove_failed": "Failed to remove reaction",
+
+  "issue_assoc_owner": "Owner",
+  "issue_assoc_member": "Member",
+  "issue_assoc_collaborator": "Collaborator",
+  "issue_assoc_contributor": "Contributor",
+  "issue_assoc_first_time_contributor": "First-time contributor",
+  "issue_assoc_first_timer": "First-timer",
+  "issue_assoc_mannequin": "Mannequin",
+
+  "issue_timeline_labeled": "{actor} added the label {label}",
+  "@issue_timeline_labeled": {
+    "placeholders": {
+      "actor": {"type": "String"},
+      "label": {"type": "String"}
+    }
+  },
+  "issue_timeline_unlabeled": "{actor} removed the label {label}",
+  "@issue_timeline_unlabeled": {
+    "placeholders": {
+      "actor": {"type": "String"},
+      "label": {"type": "String"}
+    }
+  },
+  "issue_timeline_assigned": "{actor} assigned {assignee}",
+  "@issue_timeline_assigned": {
+    "placeholders": {
+      "actor": {"type": "String"},
+      "assignee": {"type": "String"}
+    }
+  },
+  "issue_timeline_unassigned": "{actor} unassigned {assignee}",
+  "@issue_timeline_unassigned": {
+    "placeholders": {
+      "actor": {"type": "String"},
+      "assignee": {"type": "String"}
+    }
+  },
+  "issue_timeline_milestoned": "{actor} added this to the {milestone} milestone",
+  "@issue_timeline_milestoned": {
+    "placeholders": {
+      "actor": {"type": "String"},
+      "milestone": {"type": "String"}
+    }
+  },
+  "issue_timeline_demilestoned": "{actor} removed this from the {milestone} milestone",
+  "@issue_timeline_demilestoned": {
+    "placeholders": {
+      "actor": {"type": "String"},
+      "milestone": {"type": "String"}
+    }
+  },
+  "issue_timeline_renamed": "{actor} changed the title from {from} to {to}",
+  "@issue_timeline_renamed": {
+    "placeholders": {
+      "actor": {"type": "String"},
+      "from": {"type": "String"},
+      "to": {"type": "String"}
+    }
+  },
+  "issue_timeline_closed": "{actor} closed this",
+  "@issue_timeline_closed": {
+    "placeholders": {"actor": {"type": "String"}}
+  },
+  "issue_timeline_reopened": "{actor} reopened this",
+  "@issue_timeline_reopened": {
+    "placeholders": {"actor": {"type": "String"}}
+  },
+  "issue_timeline_locked": "{actor} locked this conversation",
+  "@issue_timeline_locked": {
+    "placeholders": {"actor": {"type": "String"}}
+  },
+  "issue_timeline_unlocked": "{actor} unlocked this conversation",
+  "@issue_timeline_unlocked": {
+    "placeholders": {"actor": {"type": "String"}}
+  },
+  "issue_timeline_pinned": "{actor} pinned this",
+  "@issue_timeline_pinned": {
+    "placeholders": {"actor": {"type": "String"}}
+  },
+  "issue_timeline_unpinned": "{actor} unpinned this",
+  "@issue_timeline_unpinned": {
+    "placeholders": {"actor": {"type": "String"}}
+  },
+  "issue_timeline_merged": "{actor} merged this",
+  "@issue_timeline_merged": {
+    "placeholders": {"actor": {"type": "String"}}
+  },
+  "issue_timeline_referenced": "{actor} referenced this",
+  "@issue_timeline_referenced": {
+    "placeholders": {"actor": {"type": "String"}}
+  },
+  "issue_timeline_cross_referenced": "{actor} mentioned this from another issue",
+  "@issue_timeline_cross_referenced": {
+    "placeholders": {"actor": {"type": "String"}}
+  },
+  "issue_timeline_mentioned": "{actor} was mentioned",
+  "@issue_timeline_mentioned": {
+    "placeholders": {"actor": {"type": "String"}}
+  },
+  "issue_timeline_subscribed": "{actor} subscribed",
+  "@issue_timeline_subscribed": {
+    "placeholders": {"actor": {"type": "String"}}
+  },
+  "issue_timeline_unsubscribed": "{actor} unsubscribed",
+  "@issue_timeline_unsubscribed": {
+    "placeholders": {"actor": {"type": "String"}}
+  },
+  "issue_timeline_generic": "{actor} {event}",
+  "@issue_timeline_generic": {
+    "placeholders": {
+      "actor": {"type": "String"},
+      "event": {"type": "String"}
+    }
+  },
+
+  "pr_state_merged": "merged",
+  "pr_state_draft": "draft",
+  "pr_review_requested": "Review requested:",
+  "pr_files_changed": "{count} files changed",
+  "@pr_files_changed": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "pr_commits": "{count} commits",
+  "@pr_commits": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+
+  "pr_timeline_reviewed_approved": "{actor} approved these changes",
+  "@pr_timeline_reviewed_approved": {
+    "placeholders": {"actor": {"type": "String"}}
+  },
+  "pr_timeline_reviewed_changes_requested": "{actor} requested changes",
+  "@pr_timeline_reviewed_changes_requested": {
+    "placeholders": {"actor": {"type": "String"}}
+  },
+  "pr_timeline_reviewed_commented": "{actor} reviewed",
+  "@pr_timeline_reviewed_commented": {
+    "placeholders": {"actor": {"type": "String"}}
+  },
+  "pr_timeline_reviewed_dismissed": "{actor} dismissed a review",
+  "@pr_timeline_reviewed_dismissed": {
+    "placeholders": {"actor": {"type": "String"}}
+  },
+  "pr_timeline_review_requested": "{actor} requested a review from {reviewer}",
+  "@pr_timeline_review_requested": {
+    "placeholders": {
+      "actor": {"type": "String"},
+      "reviewer": {"type": "String"}
+    }
+  },
+  "pr_timeline_review_request_removed": "{actor} removed the review request from {reviewer}",
+  "@pr_timeline_review_request_removed": {
+    "placeholders": {
+      "actor": {"type": "String"},
+      "reviewer": {"type": "String"}
+    }
+  },
+  "pr_timeline_ready_for_review": "{actor} marked this pull request as ready for review",
+  "@pr_timeline_ready_for_review": {
+    "placeholders": {"actor": {"type": "String"}}
+  },
+  "pr_timeline_convert_to_draft": "{actor} marked this pull request as draft",
+  "@pr_timeline_convert_to_draft": {
+    "placeholders": {"actor": {"type": "String"}}
+  },
+  "pr_timeline_head_ref_force_pushed": "{actor} force-pushed the head branch",
+  "@pr_timeline_head_ref_force_pushed": {
+    "placeholders": {"actor": {"type": "String"}}
+  },
+  "pr_timeline_base_ref_force_pushed": "{actor} force-pushed the base branch",
+  "@pr_timeline_base_ref_force_pushed": {
+    "placeholders": {"actor": {"type": "String"}}
+  },
+  "pr_timeline_head_ref_deleted": "{actor} deleted the head branch",
+  "@pr_timeline_head_ref_deleted": {
+    "placeholders": {"actor": {"type": "String"}}
+  },
+  "pr_timeline_head_ref_restored": "{actor} restored the head branch",
+  "@pr_timeline_head_ref_restored": {
+    "placeholders": {"actor": {"type": "String"}}
+  },
+  "pr_timeline_base_ref_changed": "{actor} changed the base branch",
+  "@pr_timeline_base_ref_changed": {
+    "placeholders": {"actor": {"type": "String"}}
+  },
+  "pr_timeline_auto_merge_enabled": "{actor} enabled auto-merge",
+  "@pr_timeline_auto_merge_enabled": {
+    "placeholders": {"actor": {"type": "String"}}
+  },
+  "pr_timeline_auto_merge_disabled": "{actor} disabled auto-merge",
+  "@pr_timeline_auto_merge_disabled": {
+    "placeholders": {"actor": {"type": "String"}}
+  },
+  "pr_timeline_committed": "{actor} committed {shortSha} — {message}",
+  "@pr_timeline_committed": {
+    "placeholders": {
+      "actor": {"type": "String"},
+      "shortSha": {"type": "String"},
+      "message": {"type": "String"}
+    }
+  },
+  "pr_timeline_committed_no_message": "{actor} committed {shortSha}",
+  "@pr_timeline_committed_no_message": {
+    "placeholders": {
+      "actor": {"type": "String"},
+      "shortSha": {"type": "String"}
+    }
+  },
+  "pr_timeline_copilot_work_started": "{actor} started working on this PR",
+  "@pr_timeline_copilot_work_started": {
+    "placeholders": {"actor": {"type": "String"}}
+  },
+  "pr_timeline_copilot_work_finished": "{actor} finished working on this PR",
+  "@pr_timeline_copilot_work_finished": {
+    "placeholders": {"actor": {"type": "String"}}
+  },
+  "pr_timeline_added_to_merge_queue": "{actor} added this pull request to the merge queue",
+  "@pr_timeline_added_to_merge_queue": {
+    "placeholders": {"actor": {"type": "String"}}
+  },
+  "pr_timeline_removed_from_merge_queue": "{actor} removed this pull request from the merge queue",
+  "@pr_timeline_removed_from_merge_queue": {
+    "placeholders": {"actor": {"type": "String"}}
+  },
+  "issue_timeline_added_to_project": "{actor} added this to a project",
+  "@issue_timeline_added_to_project": {
+    "placeholders": {"actor": {"type": "String"}}
+  },
+  "issue_timeline_project_status_changed": "{actor} changed the project status",
+  "@issue_timeline_project_status_changed": {
+    "placeholders": {"actor": {"type": "String"}}
+  },
+  "issue_timeline_issue_type_added": "{actor} set the issue type",
+  "@issue_timeline_issue_type_added": {
+    "placeholders": {"actor": {"type": "String"}}
+  },
+  "event_dynamic_commit_comment": "Commit comment at {repo}",
+  "@event_dynamic_commit_comment": {
+    "placeholders": {"repo": {"type": "String"}}
+  },
+  "event_dynamic_create_repository": "Created repository {repo}",
+  "@event_dynamic_create_repository": {
+    "placeholders": {"repo": {"type": "String"}}
+  },
+  "event_dynamic_create_ref": "Created {refType} {ref} at {repo}",
+  "@event_dynamic_create_ref": {
+    "placeholders": {
+      "refType": {"type": "String"},
+      "ref": {"type": "String"},
+      "repo": {"type": "String"}
+    }
+  },
+  "event_dynamic_delete_ref": "Deleted {refType} {ref} at {repo}",
+  "@event_dynamic_delete_ref": {
+    "placeholders": {
+      "refType": {"type": "String"},
+      "ref": {"type": "String"},
+      "repo": {"type": "String"}
+    }
+  },
+  "event_dynamic_fork_full": "Forked {fromRepo} to {forker}/{fromRepo}",
+  "@event_dynamic_fork_full": {
+    "placeholders": {
+      "fromRepo": {"type": "String"},
+      "forker": {"type": "String"}
+    }
+  },
+  "event_dynamic_fork_repo": "Forked {repo}",
+  "@event_dynamic_fork_repo": {
+    "placeholders": {"repo": {"type": "String"}}
+  },
+  "event_dynamic_fork_generic": "Forked a repository",
+  "event_dynamic_gollum": "{actor} edited a wiki page",
+  "@event_dynamic_gollum": {
+    "placeholders": {"actor": {"type": "String"}}
+  },
+  "event_dynamic_installation": "{action} a GitHub App",
+  "@event_dynamic_installation": {
+    "placeholders": {"action": {"type": "String"}}
+  },
+  "event_dynamic_installation_repos": "{action} repository from an installation",
+  "@event_dynamic_installation_repos": {
+    "placeholders": {"action": {"type": "String"}}
+  },
+  "event_dynamic_issue_comment": "{action} comment on issue #{number} in {repo}",
+  "@event_dynamic_issue_comment": {
+    "placeholders": {
+      "action": {"type": "String"},
+      "number": {"type": "String"},
+      "repo": {"type": "String"}
+    }
+  },
+  "event_dynamic_issue": "{action} issue #{number} in {repo}",
+  "@event_dynamic_issue": {
+    "placeholders": {
+      "action": {"type": "String"},
+      "number": {"type": "String"},
+      "repo": {"type": "String"}
+    }
+  },
+  "event_dynamic_marketplace": "{action} marketplace plan",
+  "@event_dynamic_marketplace": {
+    "placeholders": {"action": {"type": "String"}}
+  },
+  "event_dynamic_member": "{action} member to {repo}",
+  "@event_dynamic_member": {
+    "placeholders": {
+      "action": {"type": "String"},
+      "repo": {"type": "String"}
+    }
+  },
+  "event_dynamic_org_block": "{action} a user",
+  "@event_dynamic_org_block": {
+    "placeholders": {"action": {"type": "String"}}
+  },
+  "event_dynamic_project_card": "{action} a project card",
+  "@event_dynamic_project_card": {
+    "placeholders": {"action": {"type": "String"}}
+  },
+  "event_dynamic_project_column": "{action} a project column",
+  "@event_dynamic_project_column": {
+    "placeholders": {"action": {"type": "String"}}
+  },
+  "event_dynamic_project": "{action} a project",
+  "@event_dynamic_project": {
+    "placeholders": {"action": {"type": "String"}}
+  },
+  "event_dynamic_public": "Made {repo} public",
+  "@event_dynamic_public": {
+    "placeholders": {"repo": {"type": "String"}}
+  },
+  "event_dynamic_pull_request": "{action} pull request in {repo}",
+  "@event_dynamic_pull_request": {
+    "placeholders": {
+      "action": {"type": "String"},
+      "repo": {"type": "String"}
+    }
+  },
+  "event_dynamic_pull_request_review": "{action} pull request review at {repo}",
+  "@event_dynamic_pull_request_review": {
+    "placeholders": {
+      "action": {"type": "String"},
+      "repo": {"type": "String"}
+    }
+  },
+  "event_dynamic_pull_request_review_comment": "{action} pull request review comment at {repo}",
+  "@event_dynamic_pull_request_review_comment": {
+    "placeholders": {
+      "action": {"type": "String"},
+      "repo": {"type": "String"}
+    }
+  },
+  "event_dynamic_push": "Pushed to {ref} at {repo}",
+  "@event_dynamic_push": {
+    "placeholders": {
+      "ref": {"type": "String"},
+      "repo": {"type": "String"}
+    }
+  },
+  "event_dynamic_release": "{action} release {tag} at {repo}",
+  "@event_dynamic_release": {
+    "placeholders": {
+      "action": {"type": "String"},
+      "tag": {"type": "String"},
+      "repo": {"type": "String"}
+    }
+  },
+  "event_dynamic_discussion": "{action} a discussion at {repo}",
+  "@event_dynamic_discussion": {
+    "placeholders": {
+      "action": {"type": "String"},
+      "repo": {"type": "String"}
+    }
+  },
+  "event_dynamic_discussion_comment": "{action} a discussion comment at {repo}",
+  "@event_dynamic_discussion_comment": {
+    "placeholders": {
+      "action": {"type": "String"},
+      "repo": {"type": "String"}
+    }
+  },
+  "event_dynamic_pull_request_review_thread": "{action} a PR review thread at {repo}",
+  "@event_dynamic_pull_request_review_thread": {
+    "placeholders": {
+      "action": {"type": "String"},
+      "repo": {"type": "String"}
+    }
+  },
+  "discussion_load_failed": "Failed to load discussion",
+  "discussion_not_found": "Discussion not found",
+  "discussion_retry": "Retry",
+  "discussion_answered_badge": "Answered",
+  "discussion_empty_body": "This discussion has no body",
+  "discussion_skeleton_notice": "Comments, voting and mark-as-answer will be added in follow-up subtasks (roadmap §3.1).",
+  "discussion_comments_count": "{count} comments",
+  "@discussion_comments_count": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "discussion_comments_empty": "No comments yet",
+  "discussion_comments_load_more": "Load more comments",
+  "discussion_comments_loading_more": "Loading more comments...",
+  "discussion_comments_no_more": "No more comments",
+  "discussion_comments_load_more_failed": "Failed to load more comments, tap to retry",
+  "discussion_comment_answer_badge": "Answer",
+  "discussion_comment_replies_count": "{count} replies",
+  "@discussion_comment_replies_count": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "discussion_reaction_add": "Add reaction",
+  "discussion_reaction_login_required": "Please sign in to GitHub before reacting to a discussion",
+  "discussion_reaction_failed": "Reaction failed and was rolled back: {error}",
+  "@discussion_reaction_failed": {
+    "placeholders": {
+      "error": {"type": "String"}
+    }
+  },
+  "discussion_reaction_a11y": "{emoji} reaction, {count} in total",
+  "@discussion_reaction_a11y": {
+    "placeholders": {
+      "emoji": {"type": "String"},
+      "count": {"type": "int"}
+    }
+  },
+  "reaction_thumbs_up": "Thumbs up",
+  "reaction_thumbs_down": "Thumbs down",
+  "reaction_laugh": "Laugh",
+  "reaction_hooray": "Hooray",
+  "reaction_confused": "Confused",
+  "reaction_heart": "Heart",
+  "reaction_rocket": "Rocket",
+  "reaction_eyes": "Eyes",
+  "discussion_answered_by_author_badge": "Answered by author",
+  "discussion_comment_bot_badge": "Bot",
+  "discussion_comment_deleted_body": "This comment has been deleted",
+  "discussion_release_footer_title": "Linked release",
+  "event_dynamic_sponsorship": "{action} a sponsorship",
+  "@event_dynamic_sponsorship": {
+    "placeholders": {
+      "action": {"type": "String"}
+    }
+  },
+  "event_dynamic_watch": "{action} {repo}",
+  "@event_dynamic_watch": {
+    "placeholders": {
+      "action": {"type": "String"},
+      "repo": {"type": "String"}
+    }
+  },
+  "event_dynamic_watch_started": "Starred {repo}",
+  "@event_dynamic_watch_started": {
+    "placeholders": {
+      "repo": {"type": "String"}
+    }
+  },
+  "event_dynamic_push_head": "head: {sha}",
+  "@event_dynamic_push_head": {
+    "placeholders": {"sha": {"type": "String"}}
+  },
+  "event_dynamic_push_commit_fallback": "Commit",
+  "event_action_started": "started",
+  "event_action_opened": "opened",
+  "event_action_edited": "edited",
+  "event_action_closed": "closed",
+  "event_action_reopened": "reopened",
+  "event_action_assigned": "assigned",
+  "event_action_unassigned": "unassigned",
+  "event_action_labeled": "labeled",
+  "event_action_unlabeled": "unlabeled",
+  "event_action_created": "created",
+  "event_action_deleted": "deleted",
+  "event_action_review_requested": "requested review on",
+  "event_action_review_request_removed": "removed review request on",
+  "event_action_synchronize": "updated",
+  "event_action_ready_for_review": "marked ready for review",
+  "event_action_dismissed": "dismissed",
+  "event_action_submitted": "submitted",
+  "event_action_published": "published",
+  "event_action_prereleased": "prereleased",
+  "event_action_released": "released",
+  "event_action_added": "added",
+  "event_action_removed": "removed",
+  "event_action_suspend": "suspended",
+  "event_action_unsuspend": "unsuspended",
+  "event_action_new_permissions_accepted": "accepted new permissions on",
+  "event_action_purchased": "purchased",
+  "event_action_cancelled": "cancelled",
+  "event_action_pending_change": "pending change on",
+  "event_action_pending_change_cancelled": "cancelled pending change on",
+  "event_action_changed": "changed",
+  "event_action_moved": "moved",
+  "event_action_blocked": "blocked",
+  "event_action_unblocked": "unblocked",
+  "event_action_merged": "merged",
+  "event_action_auto_merge_enabled": "enabled auto-merge",
+  "event_action_auto_merge_disabled": "disabled auto-merge",
+  "event_action_converted_to_draft": "converted to draft",
+  "event_action_locked": "locked",
+  "event_action_unlocked": "unlocked",
+  "event_action_pinned": "pinned",
+  "event_action_unpinned": "unpinned",
+  "event_action_transferred": "transferred",
+  "event_action_milestoned": "milestoned",
+  "event_action_demilestoned": "demilestoned",
+  "event_action_answered": "marked as answered",
+  "event_action_unanswered": "removed answer mark",
+  "event_action_category_changed": "changed category",
+  "event_action_resolved": "resolved",
+  "event_action_unresolved": "unresolved",
+  "event_action_marked_as_duplicate": "marked as duplicate",
+  "event_action_unmarked_as_duplicate": "unmarked as duplicate",
+  "event_action_enqueued": "queued for merge",
+  "event_action_dequeued": "dequeued from merge",
+  "event_action_deployed": "deployed",
+  "event_action_deployment_status": "deployment status changed",
+  "event_action_updated": "updated",
+  "event_action_withdrawn": "withdrew",
+  "event_action_performed": "performed",
+  "event_advisory_severity_critical": "critical",
+  "event_advisory_severity_high": "high",
+  "event_advisory_severity_moderate": "moderate",
+  "event_advisory_severity_low": "low",
+  "event_advisory_severity_unknown": "unknown severity",
+  "event_dynamic_security_advisory": "{action} security advisory {ghsaId} ({severity})",
+  "@event_dynamic_security_advisory": {
+    "placeholders": {
+      "action": {"type": "String"},
+      "ghsaId": {"type": "String"},
+      "severity": {"type": "String"}
+    }
+  },
+  "event_dynamic_security_advisory_no_id": "{action} a security advisory ({severity})",
+  "@event_dynamic_security_advisory_no_id": {
+    "placeholders": {
+      "action": {"type": "String"},
+      "severity": {"type": "String"}
+    }
+  },
+  "option_pr_files": "Files changed",
+  "pr_files_title": "PR #{number} files changed",
+  "@pr_files_title": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "pr_files_review_comments_count": "{count} review comments",
+  "@pr_files_review_comments_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pr_files_review_line": "Line {line}",
+  "@pr_files_review_line": {
+    "placeholders": {
+      "line": {
+        "type": "int"
+      }
+    }
+  },
+  "pr_files_review_outdated": "This comment is outdated",
+  "pr_files_review_thread_resolved": "Resolved",
+  "pr_files_review_thread_unresolved": "Unresolved",
+  "two_pane_detail_empty_title": "Pick something on the left",
+  "two_pane_detail_empty_hint": "Detail for the selected item will appear here",
+  "home_force_full_screen_detail_title": "Force full-screen detail",
+  "home_force_full_screen_detail_subtitle": "Always open detail full-screen on large windows, disables two-pane"
+}

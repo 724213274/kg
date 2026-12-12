@@ -15,6 +15,8 @@ import io.renren.modules.note.dto.NoteDTO;
 import io.renren.modules.note.dto.NoteMediaDTO;
 import io.renren.modules.note.entity.NoteEntity;
 import io.renren.modules.note.service.NoteService;
+import io.renren.modules.sys.dto.SysUserDTO;
+import io.renren.modules.sys.service.SysUserService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,6 +32,11 @@ import java.util.stream.Collectors;
  */
 @Service
 public class NoteServiceImpl extends BaseServiceImpl<NoteDao, NoteEntity> implements NoteService {
+    private final SysUserService sysUserService;
+
+    public NoteServiceImpl(SysUserService sysUserService) {
+        this.sysUserService = sysUserService;
+    }
 
     @Override
     public PageData<NoteDTO> page(Map<String, Object> params) {
@@ -97,8 +104,10 @@ public class NoteServiceImpl extends BaseServiceImpl<NoteDao, NoteEntity> implem
         String keyword = (String) params.get("keyword");
         String subject = (String) params.get("subject");
         String status = (String) params.get("status");
+        String id = (String) params.get("id");
 
         QueryWrapper<NoteEntity> wrapper = new QueryWrapper<>();
+        wrapper.eq(StrUtil.isNotBlank(id), "id", id);
         wrapper.and(StrUtil.isNotBlank(keyword), w -> w.like("title", keyword).or().like("summary", keyword));
         wrapper.eq(StrUtil.isNotBlank(subject), "subject", subject);
         wrapper.eq(StrUtil.isNotBlank(status), "status", status);
@@ -111,7 +120,20 @@ public class NoteServiceImpl extends BaseServiceImpl<NoteDao, NoteEntity> implem
         }
         NoteDTO dto = ConvertUtils.sourceToTarget(entity, NoteDTO.class);
         dto.setMedia(JsonUtils.parseArray(entity.getMedia(), NoteMediaDTO.class));
+        dto.setCreatorName(resolveCreatorName(entity.getCreator()));
+        dto.setCreatorNameID(entity.getCreator());
         return dto;
+    }
+
+    private String resolveCreatorName(Long creatorId) {
+        if (creatorId == null) {
+            return null;
+        }
+        SysUserDTO user = sysUserService.get(creatorId);
+        if (user == null || StrUtil.isBlank(user.getUsername())) {
+            return null;
+        }
+        return user.getUsername();
     }
 
     private void fillEntity(NoteDTO dto, NoteEntity entity) {

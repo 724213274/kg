@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="600" viewBox="0 0 960 600">
+  <rect width="960" height="600" fill="#163a31"/>
+  <circle cx="810" cy="92" r="120" fill="#1f4a3e"/>
+  <rect x="144" y="62" width="672" height="458" rx="12" fill="#f8f5ee"/>
+  <rect x="184" y="100" width="592" height="382" rx="4" fill="#fdfbf7" stroke="#ded9ce"/>
+  <path d="M270 100v382" stroke="#d8d2c6"/>
+  <path d="M270 100v382" stroke="#c75b47" stroke-opacity=".42"/>
+  <g fill="#27322d">
+    <rect x="322" y="142" width="220" height="18" rx="3"/>
+    <rect x="322" y="184" width="376" height="8" rx="4" opacity=".62"/>
+    <rect x="322" y="211" width="344" height="8" rx="4" opacity=".62"/>
+    <rect x="322" y="238" width="390" height="8" rx="4" opacity=".62"/>
+    <rect x="322" y="302" width="178" height="8" rx="4" opacity=".4"/>
+    <rect x="322" y="329" width="362" height="8" rx="4" opacity=".4"/>
+    <rect x="322" y="356" width="328" height="8" rx="4" opacity=".4"/>
+  </g>
+  <rect x="548" y="272" width="188" height="68" rx="12" fill="none" stroke="#c75b47" stroke-width="3" transform="rotate(-1 642 306)"/>
+  <path d="M585 303h110" stroke="#c75b47" stroke-width="3" stroke-linecap="round"/>
+  <path d="M717 345c24 6 37 17 30 34" fill="none" stroke="#c75b47" stroke-width="3" stroke-linecap="round"/>
+  <text x="647" y="394" fill="#b44834" font-family="Microsoft YaHei, sans-serif" font-size="18" text-anchor="middle" transform="rotate(-3 647 394)">先圈结论</text>
+  <path d="M748 96h110v76l-38-20-38 20z" fill="#c75b47"/>
+  <text x="799" y="133" fill="#fff" font-family="Microsoft YaHei, sans-serif" font-size="19" text-anchor="middle" writing-mode="vertical-rl">判断推理</text>
+  <g fill="#b44834">
+    <circle cx="230" cy="162" r="7"/>
+    <circle cx="230" cy="206" r="7"/>
+    <circle cx="230" cy="250" r="7"/>
+  </g>
+</svg>

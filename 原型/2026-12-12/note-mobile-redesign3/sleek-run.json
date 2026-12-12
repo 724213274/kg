@@ -1,0 +1,9 @@
+{
+  "projectId": "R4I3ZXUO2kp",
+  "projectName": "进步笔记高保真",
+  "idempotencyKey": "note-mobile-redesign3-sleek-20261212-0740",
+  "runId": "3jrGKWiTgRg",
+  "statusUrl": "/api/v1/projects/R4I3ZXUO2kp/chat/runs/3jrGKWiTgRg",
+  "editorUrl": "https://sleek.design/project/R4I3ZXUO2kp",
+  "requestFile": "sleek-message.json"
+}

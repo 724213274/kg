@@ -1,0 +1,698 @@
+.detail-header {
+  display: grid;
+  height: 108px;
+  flex: 0 0 auto;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: end;
+  gap: 8px;
+  padding: 60px 10px 10px;
+  color: #fff;
+  background: var(--chrome);
+}
+
+.detail-header .icon-button {
+  color: #fff;
+}
+
+.detail-header > span {
+  overflow: hidden;
+  padding-bottom: 12px;
+  font-family: "Songti SC", "SimSun", serif;
+  font-size: 16px;
+  font-weight: 700;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.detail-screen {
+  background: var(--surface);
+}
+
+.detail-content {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.detail-content::-webkit-scrollbar {
+  display: none;
+}
+
+.media-stage {
+  position: relative;
+  height: 246px;
+  overflow: hidden;
+  background: var(--paper);
+}
+
+.notebook-page {
+  position: absolute;
+  inset: 16px 24px 20px;
+  overflow: hidden;
+  width: auto;
+  height: auto;
+  padding: 0;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 7px;
+  color: var(--ink);
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 25px,
+      rgba(27, 37, 33, 0.055) 25px,
+      rgba(27, 37, 33, 0.055) 26px
+    ),
+    var(--surface);
+  cursor: pointer;
+  text-align: left;
+}
+
+.notebook-page::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 30px;
+  width: 1px;
+  background: rgba(182, 72, 53, 0.28);
+  content: "";
+}
+
+.page-tab {
+  position: absolute;
+  top: 16px;
+  right: 0;
+  width: 18px;
+  height: 58px;
+  border-radius: 5px 0 0 5px;
+  color: #fff;
+  background: var(--accent);
+  font-size: 9px;
+  line-height: 18px;
+  text-align: center;
+  writing-mode: vertical-rl;
+}
+
+.page-copy {
+  position: absolute;
+  top: 34px;
+  right: 32px;
+  left: 50px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.page-copy strong {
+  font-family: "Songti SC", "SimSun", serif;
+  font-size: 17px;
+  line-height: 1.55;
+}
+
+.page-copy span {
+  color: var(--ink-secondary);
+  font-size: 11px;
+  line-height: 1.8;
+}
+
+.page-mark {
+  position: absolute;
+  right: 32px;
+  bottom: 28px;
+  left: 50px;
+  height: 36px;
+  border: 1px solid rgba(182, 72, 53, 0.58);
+  border-radius: 9px 7px 10px 8px;
+  transform: rotate(-0.8deg);
+}
+
+.page-mark::after {
+  position: absolute;
+  right: 6px;
+  bottom: -16px;
+  color: var(--accent);
+  content: "先圈结论";
+  font-family: "Kaiti SC", "STKaiti", serif;
+  font-size: 10px;
+}
+
+.media-stage.is-quote .page-copy {
+  top: 48px;
+}
+
+.media-stage.is-quote .page-copy strong {
+  font-size: 22px;
+  text-wrap: balance;
+}
+
+.media-stage.is-video .page-copy {
+  top: 43px;
+  align-items: center;
+  text-align: center;
+}
+
+.large-play {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 10px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 50%;
+  background: var(--paper);
+  cursor: pointer;
+  place-items: center;
+}
+
+.large-play span {
+  width: 0;
+  height: 0;
+  margin-left: 3px;
+  border-top: 7px solid transparent;
+  border-bottom: 7px solid transparent;
+  border-left: 11px solid var(--ink);
+}
+
+.media-dots {
+  position: absolute;
+  right: 0;
+  bottom: 7px;
+  left: 0;
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+}
+
+.media-dots button {
+  width: 6px;
+  height: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(27, 37, 33, 0.24);
+  cursor: pointer;
+}
+
+.media-dots button.is-active {
+  width: 14px;
+  border-radius: 99px;
+  background: var(--accent);
+}
+
+.article {
+  padding: 20px 24px 36px;
+  background: var(--surface);
+}
+
+.article-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-muted);
+  font-size: 10px;
+}
+
+.article-meta span:first-child {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.article h1 {
+  margin: 12px 0 14px;
+  font-family: "Songti SC", "SimSun", serif;
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1.38;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.article-lead {
+  margin: 0;
+  color: var(--ink-secondary);
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.article-divider {
+  height: 1px;
+  margin: 20px 0;
+  background: var(--hairline);
+}
+
+.article-body p {
+  margin: 0 0 18px;
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+.article-end {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 24px;
+  color: var(--ink-muted);
+  font-size: 10px;
+}
+
+.article-end::before {
+  width: 24px;
+  height: 1px;
+  background: var(--accent);
+  content: "";
+}
+
+.mine-header {
+  flex: 0 0 auto;
+  padding: 74px 24px 22px;
+  color: #fff;
+  background: var(--chrome);
+}
+
+.profile-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.avatar-initial {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 auto;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 50%;
+  color: #fff;
+  background: transparent;
+  font-family: "Songti SC", "SimSun", serif;
+  font-size: 20px;
+  font-weight: 700;
+  place-items: center;
+}
+
+.profile-row h1 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.profile-row p {
+  margin: 3px 0 0;
+  color: rgba(255, 255, 255, 0.56);
+  font-size: 11px;
+}
+
+.mine-content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px 20px 110px;
+  scrollbar-width: none;
+}
+
+.mine-content::-webkit-scrollbar {
+  display: none;
+}
+
+.settings-block {
+  border-bottom: 1px solid var(--hairline);
+}
+
+.settings-label {
+  display: block;
+  padding: 18px 0 7px;
+  color: var(--ink-muted);
+  font-size: 10px;
+}
+
+.settings-row {
+  display: flex;
+  width: 100%;
+  min-height: 52px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 0;
+  border-bottom: 1px solid var(--hairline);
+  color: var(--ink);
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+}
+
+.settings-row:last-child {
+  border-bottom: 0;
+}
+
+.settings-value {
+  color: var(--ink-muted);
+  font-size: 11px;
+}
+
+.switch-small {
+  position: relative;
+  width: 34px;
+  height: 20px;
+  border-radius: 99px;
+  background: rgba(27, 37, 33, 0.18);
+}
+
+.switch-small::after {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(27, 37, 33, 0.18);
+  content: "";
+  transition: transform 140ms var(--ease);
+}
+
+.switch-small.is-on {
+  background: var(--green);
+}
+
+.switch-small.is-on::after {
+  transform: translateX(14px);
+}
+
+.logout-button {
+  width: 100%;
+  height: 48px;
+  margin-top: 20px;
+  border: 1px solid rgba(182, 72, 53, 0.3);
+  border-radius: 9px;
+  color: var(--accent);
+  background: transparent;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.sheet-layer {
+  position: absolute;
+  z-index: 90;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  background: rgba(16, 22, 19, 0.38);
+}
+
+.editor-sheet {
+  width: 100%;
+  max-height: 92%;
+  overflow-y: auto;
+  padding: 10px 20px 24px;
+  border-radius: 18px 18px 0 0;
+  background: var(--surface);
+  box-shadow: 0 -16px 34px rgba(27, 37, 33, 0.14);
+  animation: sheet-in 260ms var(--ease) both;
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.sheet-grabber {
+  width: 36px;
+  height: 4px;
+  margin: 0 auto 14px;
+  border-radius: 99px;
+  background: var(--hairline-strong);
+}
+
+.sheet-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.sheet-heading h2 {
+  margin: 0;
+  font-family: "Songti SC", "SimSun", serif;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.field-label {
+  display: block;
+  margin: 15px 0 6px;
+  color: var(--ink-secondary);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.line-input,
+.line-textarea {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--hairline-strong);
+  border-radius: 0;
+  outline: none;
+  color: var(--ink);
+  background: transparent;
+  font-size: 14px;
+}
+
+.line-input {
+  height: 42px;
+  padding: 0;
+}
+
+.line-textarea {
+  min-height: 110px;
+  padding: 8px 0;
+  line-height: 1.7;
+  resize: vertical;
+}
+
+.line-input::placeholder,
+.line-textarea::placeholder {
+  color: var(--ink-muted);
+}
+
+.subject-choice {
+  display: flex;
+  gap: 8px;
+}
+
+.subject-choice button {
+  min-width: 72px;
+  height: 38px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 8px;
+  color: var(--ink-secondary);
+  background: transparent;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.subject-choice button.is-active {
+  border-color: var(--accent);
+  color: #fff;
+  background: var(--accent);
+}
+
+.attach-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.attach-actions button {
+  display: inline-flex;
+  height: 38px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 8px;
+  color: var(--ink-secondary);
+  background: transparent;
+  cursor: pointer;
+  font-size: 11px;
+}
+
+.helper-text {
+  margin: 9px 0 0;
+  color: var(--ink-muted);
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.attached-file {
+  display: flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+  padding: 0 10px;
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  color: var(--ink-secondary);
+  background: var(--paper);
+  font-size: 11px;
+}
+
+.attached-file span {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 7px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.attached-file button {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 6px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  cursor: pointer;
+  place-items: center;
+}
+
+.form-error {
+  margin: 10px 0 0;
+  color: var(--accent);
+  font-size: 11px;
+}
+
+.sheet-actions {
+  display: grid;
+  grid-template-columns: 0.9fr 1fr 1.2fr;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.confirm-layer {
+  position: absolute;
+  z-index: 95;
+  inset: 0;
+  display: grid;
+  padding: 24px;
+  background: rgba(16, 22, 19, 0.38);
+  place-items: center;
+}
+
+.confirm-dialog {
+  width: 100%;
+  padding: 22px;
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 18px 44px rgba(27, 37, 33, 0.16);
+}
+
+.confirm-dialog h2 {
+  margin: 0;
+  font-family: "Songti SC", "SimSun", serif;
+  font-size: 21px;
+}
+
+.confirm-dialog p {
+  margin: 8px 0 18px;
+  color: var(--ink-secondary);
+  font-size: 12px;
+}
+
+.confirm-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.media-fullscreen {
+  position: absolute;
+  z-index: 100;
+  inset: 0;
+  display: grid;
+  padding: 58px 16px 34px;
+  background: #0c1110;
+  place-items: center;
+}
+
+.fullscreen-close {
+  position: absolute;
+  z-index: 2;
+  top: 16px;
+  left: 12px;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  color: #fff;
+  background: transparent;
+  cursor: pointer;
+  place-items: center;
+}
+
+.fullscreen-page {
+  position: relative;
+  width: 100%;
+  max-width: 340px;
+  height: 74%;
+  overflow: hidden;
+  border-radius: 8px;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 29px,
+      rgba(27, 37, 33, 0.06) 29px,
+      rgba(27, 37, 33, 0.06) 30px
+    ),
+    var(--surface);
+}
+
+.fullscreen-page::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 36px;
+  width: 1px;
+  background: rgba(182, 72, 53, 0.28);
+  content: "";
+}
+
+.fullscreen-page .page-copy {
+  top: 48px;
+  right: 36px;
+  left: 58px;
+  gap: 18px;
+}
+
+.fullscreen-page .page-copy strong {
+  font-size: 24px;
+}
+
+.fullscreen-page .page-copy span {
+  font-size: 13px;
+  line-height: 1.9;
+}
+
+.fullscreen-page .page-mark {
+  right: 36px;
+  bottom: 70px;
+  left: 58px;
+  height: 68px;
+}
