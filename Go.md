@@ -2,6 +2,8 @@
 
 本文件记录项目的安装、初始化、启动和常见问题，命令均在 Windows PowerShell 下验证。
 
+后端、PC 端和移动端的完整本地启动、开发、构建与产物路径命令矩阵已记录在根目录 `AGENTS.md` 的“本地开发与构建命令”章节，命令统一使用可直接复制执行的 PowerShell 单行形式。
+
 ## 开发环境
 
 - JDK 17（本机：`D:\Java\jdk-17.0.21.1`）
@@ -52,6 +54,137 @@ npm run dev
 - 默认账号：admin / admin
 - Tailwind CSS 已通过 PostCSS 接入，页面开发可直接使用工具类；`preflight` 已关闭，避免覆盖 Element Plus 样式。
 
+## Linux 生产环境预配置
+
+- 服务器公网 IP：`134.175.21.18`
+- PC 生产接口地址：`renren-ui/.env.production` 中的 `VITE_APP_API=/renren-admin`
+- PC 生产站点：`https://lucky-boy.xyz/`
+- Flutter 后端地址按构建模式自动切换：
+  - Debug Web：`http://127.0.0.1:8080/renren-admin`
+  - Debug Android/iOS：`http://192.168.165.249:8080/renren-admin`
+  - Release：`https://lucky-boy.xyz/renren-admin`
+- 后端生产环境：`spring.profiles.active=prod`
+- MySQL 地址：`127.0.0.1:3306/renren_security`
+- 文件访问域名：`https://cenweijin-1303826632.cos.ap-guangzhou.myqcloud.com/note`
+- FFmpeg 路径：`/usr/bin/ffmpeg`
+- Nginx 必须将 `/renren-admin/` 反向代理到 `http://127.0.0.1:8080`
+- 生产文件存储：腾讯云 COS，桶 `cenweijin-1303826632`，地域 `ap-guangzhou`，路径前缀 `note`
+- `renren.oss.qcloud.bucket-name` 支持完整桶名 `cenweijin-1303826632`，也兼容分开填写 `BucketName + AppID`
+
+服务器生产目录：
+
+```text
+/opt/renren-security/app/       renren-admin.jar
+/opt/renren-security/config/    renren.env 等敏感运行配置
+/opt/renren-security/logs/      后端启动、运行和归档日志
+/opt/renren-security/db/        数据库导出、备份和升级 SQL
+/var/www/renren-ui/             dist 中的 PC 前端静态文件
+```
+
+生产日志排查位置：
+
+```text
+/opt/renren-security/logs/renren-admin.log         后端标准输出
+/opt/renren-security/logs/renren-admin.err.log     后端标准错误
+/var/log/nginx/access.log                          Nginx 访问和代理请求
+/var/log/nginx/error.log                           Nginx 配置、代理和 TLS 错误
+```
+
+MySQL 容器日志：
+
+```bash
+docker logs mysql8
+docker logs -f mysql8
+docker logs --tail 200 mysql8
+```
+
+后端 systemd 日志：
+
+```bash
+journalctl -u renren-admin -f
+journalctl -u renren-admin -n 200 --no-pager
+```
+
+禁止将 `.git/`、`target/`、`node_modules/`、`.tools/`、`.codegraph/`、完整移动端工程、临时截图和签名文件上传到服务器。
+
+生产启动前必须设置 COS 密钥环境变量，密钥不要写入 Git：
+
+```powershell
+if (!(Test-Path .\config\renren.env)) {
+  Copy-Item .\config\renren.env.example .\config\renren.env
+}
+# 编辑 config\renren.env，填入轮换后的实际密钥
+$env:JAVA_HOME = "D:\Java\jdk-17.0.21.1"
+.\scripts\run-admin-cos.ps1 -Profile dev
+```
+
+Linux systemd 部署时建议把这两项放入仅 root 可读的 `/opt/renren-security/config/renren.env`，再通过 `EnvironmentFile` 加载。
+
+腾讯云 COS 实际写入与公网读取冒烟测试：
+
+```powershell
+Get-Content .\config\renren.env | ForEach-Object {
+  if ($_ -match '^([^#][^=]*)=(.*)$') {
+    Set-Item -Path ("Env:" + $Matches[1].Trim()) -Value $Matches[2].Trim()
+  }
+}
+$env:RENREN_COS_SMOKE_TEST = "true"
+$env:JAVA_HOME = "D:\Java\jdk-17.0.21.1"
+D:\project\gk\.tools\apache-maven-3.9.11\bin\mvn.cmd `
+  -pl renren-admin -am -DskipTests=false `
+  -Dtest=QcloudCosSmokeTest -Dsurefire.failIfNoSpecifiedTests=false test
+```
+
+### 导出并迁移本地最新数据库
+
+首次部署不要只导入原始 `renren-admin/db/mysql.sql`，应从本地 `renren_security` 导出完整数据库，保留当前菜单、权限、笔记和日志数据。
+
+在本地 Windows PowerShell 执行：
+
+```powershell
+$dump="C:\Program Files\MySQL\MySQL Server 26.10\bin\mysqldump.exe"
+$out="D:\project\gk\.tools\renren_security_latest.sql"
+$env:MYSQL_PWD="123456"
+& $dump --host=127.0.0.1 --port=3306 --user=root `
+  --default-character-set=utf8mb4 --single-transaction --quick `
+  --routines --triggers --events --no-tablespaces `
+  --set-gtid-purged=OFF --databases renren_security --result-file=$out
+Remove-Item Env:MYSQL_PWD
+```
+
+将 SQL 文件上传到服务器：
+
+```text
+/opt/renren-security/db/renren_security_latest.sql
+```
+
+首次导入服务器空库时执行：
+
+```bash
+docker cp /opt/renren-security/db/renren_security_latest.sql mysql8:/tmp/renren_security_latest.sql
+docker exec -it mysql8 sh -c \
+  'mysql -uroot -p --default-character-set=utf8mb4 < /tmp/renren_security_latest.sql'
+```
+
+该导出包含 `CREATE DATABASE`、`USE renren_security` 以及每个表的 `DROP TABLE IF EXISTS`。不要在已有正式数据的数据库上直接重复导入，除非已经确认备份并准备覆盖。
+
+生产构建在本地 Windows 电脑执行，只上传后端 JAR、前端 `dist` 和数据库 SQL，不在服务器安装 Node.js、npm、nvm 或 Maven：
+
+```powershell
+cd D:\project\gk
+D:\project\gk\.tools\apache-maven-3.9.11\bin\mvn.cmd clean package -DskipTests
+
+cd .\renren-ui
+npm ci
+npm run build:prod
+```
+
+正常情况下不需要传 `--dart-define`，临时联调时才覆盖：
+
+```powershell
+--dart-define=RENREN_API=https://lucky-boy.xyz/renren-admin
+```
+
 ## 测试
 
 ```powershell
@@ -61,11 +194,13 @@ D:\project\gk\.tools\apache-maven-3.9.11\bin\mvn.cmd test
 
 ## 文件上传
 
-- 当前上传文件保存到本地 `D:\localfile`
-- 访问地址：`http://localhost:8080/renren-admin/localfile/yyyyMMdd/uuid.后缀`
-- 配置项：`renren.oss.local-path`、`renren.oss.local-domain`（`application.yml`）
-- 原七牛/阿里云/腾讯云实现已在 `OSSFactory.java` 中注释保留
-- `/localfile/**` 已在 `ShiroConfig` 中放行，便于浏览器直接访问图片
+- 开发和生产环境统一使用腾讯云 COS，不再保存到本地磁盘
+- 存储桶：`cenweijin-1303826632`
+- 地域：`ap-guangzhou`
+- 路径前缀：`note`
+- 文件地址格式：`https://cenweijin-1303826632.cos.ap-guangzhou.myqcloud.com/note/yyyyMMdd/uuid.后缀`
+- 启动后端前必须设置 `RENREN_QCLOUD_SECRET_ID` 和 `RENREN_QCLOUD_SECRET_KEY`
+- COS 密钥禁止写入代码、配置文件或提交到 Git
 
 ## 笔记模块
 
@@ -89,6 +224,9 @@ D:\project\gk\.tools\apache-maven-3.9.11\bin\mvn.cmd test
 3. 数据库连接失败：确认 MySQL 服务已启动、`renren_security` 库已创建、账号密码与 `application-dev.yml` 一致。
 4. 登录页验证码不显示：确认后端 8080 已启动，前端 `VITE_APP_API` 指向 `http://localhost:8080/renren-admin`。
 5. Redis 相关报错：默认 `renren.redis.open=false`，无需安装 Redis；如需开启，修改 `application.yml` 并启动 Redis。
+6. COS 报 `bucket name must contain legal appid`：项目已升级 `cos_api` 到 `5.6.283`，旧版 `5.4.4` 不支持 `130` 开头的新 AppID。
+7. COS 报 `NoSuchMethodError` 且涉及 HttpClient：项目已显式统一 `httpclient 4.5.13`，不要降级阿里云 SDK 带回的 `4.4.1`。
+8. COS 上传成功但访问 URL 返回 403：将存储桶访问权限改为“公有读、私有写”，或实现签名 URL 访问。
 
 ## GSY GitHub App Web 精简版
 
@@ -99,7 +237,7 @@ D:\project\gk\.tools\apache-maven-3.9.11\bin\mvn.cmd test
 - 当前交付版：`原型/2026-12-12/note-mobile-redesign3/index.html`，使用 `design-mobile-apps` Skill 的 Sleek 四屏设计落成，直接双击打开；运行时仅加载同目录 `sleek.css`、`sleek.js` 与本地 `assets/` 图片，不依赖 CDN、在线字体、远程图片或构建步骤
 - 当前交付版覆盖搜索、科目/状态筛选、吸顶筛选、独立详情、鼠标拖动/触屏滑动轮播、图片全屏、视频播放演示、上传校验与发布、“我的”设置、主题/灰度切换和退出确认
 - Flutter 移动端已按该版原型还原：笔记列表、独立详情、全屏上传页和“我的”页统一使用松墨/纸面视觉；本轮未构建 APK
-- 393×852 Flutter Web 回归入口：`D:\fvm\versions\3.47.0\bin\flutter.bat run -d web-server --web-hostname=127.0.0.1 --web-port=8090 --dart-define=RENREN_API=http://127.0.0.1:8080/renren-admin`
+- 393×852 Flutter Web 回归入口：`D:\fvm\versions\3.47.0\bin\flutter.bat run -d web-server --web-hostname=127.0.0.1 --web-port=8090`
 - 移动端视觉证据目录：`gsy_github_app_flutter/tool/dbg/note_redesign_20261212/`
   - `note-list.png`
   - `note-list-mobile-debug.png`
@@ -137,13 +275,13 @@ D:\fvm\versions\3.47.0\bin\dart.exe run sqflite_common_ffi_web:setup
 
 ```powershell
 cd D:\project\gk\gsy_github_app_flutter
-D:\fvm\versions\3.47.0\bin\flutter.bat run -d web-server --release --web-hostname=127.0.0.1 --web-port=8090 --dart-define=RENREN_API=http://127.0.0.1:8080/renren-admin
+D:\fvm\versions\3.47.0\bin\flutter.bat run -d web-server --web-hostname=127.0.0.1 --web-port=8090
 ```
 
 - 浏览器地址：`http://127.0.0.1:8090/#login`
 - 笔记页顶部标题：固定显示“你今天又进步了一点点”
 - 登录方式：renren-admin 用户名/密码/验证码（默认 `admin / admin`，验证码必填）
-- 后端地址：`http://127.0.0.1:8080/renren-admin`，可用 `--dart-define=RENREN_API=...` 覆盖
+- Debug Web 后端地址：`http://127.0.0.1:8080/renren-admin`；Release 自动使用生产地址，可用 `--dart-define=RENREN_API=...` 临时覆盖
 - 退出：“我的”页 → 退出登录，调用 `POST /renren-admin/logout` 并清理本地 token
 - 首页底部仅保留“笔记”和“我的”两个入口；“趋势”页面、中国用户趋势页面及对应网络接口已移除
 - “我的”页：顶部仅保留头像/名称，原首页抽屉菜单已全部迁入；首页不再提供抽屉
@@ -184,11 +322,13 @@ D:\fvm\versions\3.47.0\bin\flutter.bat run -d web-server --release --web-hostnam
 - 移动工程：`gsy_github_app_flutter/`
 - Android SDK：`D:\Android\Sdk`
 - Flutter：`D:\fvm\versions\3.47.0\bin\flutter.bat`
-- 后端地址：`http://192.168.165.249:8080/renren-admin`，手机需要和电脑处于同一局域网
-- 最新安装包：`D:\project\gk\进步笔记-最新版.apk`（28.03 MB）
+- Debug 后端地址：`http://192.168.165.249:8080/renren-admin`，手机需要和电脑处于同一局域网
+- Release 后端地址：自动使用 `https://lucky-boy.xyz/renren-admin`
+- 最新安装包：`D:\project\gk\进步笔记-HTTPS-20261213.apk`（29,388,000 字节）
 - 包名：`com.shuyu.gsygithub.gsygithubappflutter`
 - 版本：`versionName 8.1.1` / `versionCode 72`
-- SHA-256：`EC3C31C090C7D7AD5F4EA837A9CF03805D1D89B3EE6BC169820F7170FBA3EA14`
+- 生产 API：`https://lucky-boy.xyz/renren-admin`
+- SHA-256：`7D74712CCB8AE8B32D8EAE713F9FC24E6B86A3F54E6DDA4581950EECEF6E72D8`
 - 签名校验：APK Signature Scheme v2 通过
 - 重新构建：
 
@@ -199,7 +339,7 @@ $env:ANDROID_SDK_ROOT='D:\Android\Sdk'
 $env:PATH='D:\fvm\versions\3.47.0\bin;D:\Android\Sdk\platform-tools;D:\Android\Sdk\cmdline-tools\latest\bin;' + $env:PATH
 $env:PSModulePath='C:\Windows\System32\WindowsPowerShell\v1.0\Modules'
 cd D:\project\gk\gsy_github_app_flutter
-D:\fvm\versions\3.47.0\bin\flutter.bat build apk --release --target-platform=android-arm64 --no-shrink --dart-define=RENREN_API=http://192.168.165.249:8080/renren-admin
+D:\fvm\versions\3.47.0\bin\flutter.bat build apk --release -t lib/main_prod.dart --target-platform=android-arm64 --no-shrink
 ```
 
 - 首次构建如果 Rive 原生库下载失败，先执行：

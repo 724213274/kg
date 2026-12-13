@@ -8,7 +8,9 @@
 
 package io.renren.modules.oss.cloud;
 
+import cn.hutool.core.util.StrUtil;
 import io.renren.common.constant.Constant;
+import io.renren.common.exception.RenException;
 import io.renren.common.utils.SpringContextUtils;
 import io.renren.modules.sys.service.SysParamsService;
 import org.springframework.core.env.Environment;
@@ -30,36 +32,46 @@ public final class OSSFactory {
         //获取云存储配置信息
         CloudStorageConfig config = sysParamsService.getValueObject(Constant.CLOUD_STORAGE_CONFIG_KEY, CloudStorageConfig.class);
 
-        /*
-         * ==================== 本地磁盘存储（当前使用） ====================
-         * 文件保存到 renren.oss.local-path 指定的目录（默认 D:/localfile）。
-         * 访问地址格式：http://host:port/renren-admin/localfile/yyyyMMdd/uuid.后缀
-         *
-         * 注意：
-         * 1. /localfile/** 由 LocalFileConfig 映射为静态资源；
-         * 2. /localfile/** 在 ShiroConfig 中已放行，方便浏览器直接访问图片；
-         * 3. 云存储配置（sys_params 中的 CLOUD_STORAGE_CONFIG_KEY）当前不再参与上传，
-         *    但仍保留在页面上，便于以后恢复云存储时直接使用。
-         */
-        String localPath = environment.getProperty("renren.oss.local-path", "D:/localfile");
-        String localDomain = environment.getProperty("renren.oss.local-domain", "");
-        return new LocalCloudStorageService(config, localPath, localDomain);
+        String storageType = environment.getProperty("renren.oss.type", "");
+        if (StrUtil.isNotBlank(storageType)) {
+            if ("qcloud".equalsIgnoreCase(storageType)) {
+                return buildQcloudFromEnvironment();
+            }
+            throw new RenException("不支持的存储类型：" + storageType);
+        }
 
-        /*
-         * ==================== 原云存储实现（暂时注释） ====================
-         * 如需恢复七牛/阿里云/腾讯云，请先注释上面的本地存储 return，
-         * 再取消下面代码的注释。
-         *
-         * if(config.getType() == Constant.CloudService.QINIU.getValue()){
-         *     return new QiniuCloudStorageService(config);
-         * }else if(config.getType() == Constant.CloudService.ALIYUN.getValue()){
-         *     return new AliyunCloudStorageService(config);
-         * }else if(config.getType() == Constant.CloudService.QCLOUD.getValue()){
-         *     return new QcloudCloudStorageService(config);
-         * }
-         *
-         * return null;
-         */
+        // 兼容管理后台已保存的云存储配置
+        if (config != null && Integer.valueOf(Constant.CloudService.QCLOUD.getValue()).equals(config.getType())) {
+            return new QcloudCloudStorageService(config);
+        }
+        throw new RenException("未配置腾讯云 COS 存储");
+    }
+
+    private static AbstractCloudStorageService buildQcloudFromEnvironment() {
+        CloudStorageConfig config = new CloudStorageConfig();
+        config.setType(Constant.CloudService.QCLOUD.getValue());
+        config.setQcloudDomain(requiredProperty("renren.oss.qcloud.domain"));
+        config.setQcloudPrefix(environment.getProperty("renren.oss.qcloud.prefix", ""));
+        config.setQcloudBucketName(requiredProperty("renren.oss.qcloud.bucket-name"));
+        config.setQcloudRegion(requiredProperty("renren.oss.qcloud.region"));
+        config.setQcloudSecretId(requiredProperty("renren.oss.qcloud.secret-id"));
+        config.setQcloudSecretKey(requiredProperty("renren.oss.qcloud.secret-key"));
+
+        String appId = requiredProperty("renren.oss.qcloud.app-id");
+        try {
+            config.setQcloudAppId(Integer.valueOf(appId));
+        } catch (NumberFormatException e) {
+            throw new RenException("腾讯云 COS AppID 格式错误", e);
+        }
+        return new QcloudCloudStorageService(config);
+    }
+
+    private static String requiredProperty(String key) {
+        String value = environment.getProperty(key);
+        if (StrUtil.isBlank(value)) {
+            throw new RenException("缺少腾讯云 COS 配置：" + key);
+        }
+        return value.trim();
     }
 
 }

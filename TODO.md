@@ -18,7 +18,7 @@
 - [x] 编写 `AGENTS.md`（项目目标、技术架构、项目结构）
 - [x] 首页替换为「努力，努力，再努力」励志占位图，并加入淡入/浮动动画
 - [x] 前端引入 Tailwind CSS 3.4，配置 PostCSS（禁用 preflight，避免影响 Element Plus）
-- [x] 文件上传改为本地磁盘存储，保存到 `D:\localfile`；原七牛/阿里云/腾讯云实现已注释保留
+- [x] 文件上传曾切换为本地磁盘存储（`D:\localfile`），现已统一改为腾讯云 COS
 - [x] 生成文件内容管理列表页原型（新增/查看/编辑/删除）与需求文档（`原型/2026-12-10/`）
 - [x] 使用 `lark-apps` 创意设计流程生成 iPhone 16 笔记移动端高保真交互原型，并改为双击 `index.html` 直接运行（`原型/2026-12-12/note-mobile-redesign/`）
 - [x] 使用 `lark-apps` + `unslop` 重新设计去模板化的 iPhone 16 笔记高保真原型（`原型/2026-12-12/note-mobile-redesign2/`）
@@ -26,6 +26,26 @@
 - [x] 按 `design-mobile-apps` Skill 使用 Sleek 重新设计“进步笔记”四屏高保真方案，并落成离线原生 HTML 原型（`原型/2026-12-12/note-mobile-redesign3/index.html`）
 - [x] 原型移除 Tailwind CDN、在线字体、图标 CDN 和远程图片；筛选、搜索、详情轮播、图片全屏、视频播放演示、上传发布、“我的”和退出确认均可交互
 - [x] 原型通过 JavaScript 语法检查、CSS 解析、HTML 结构校验和 JSDOM 核心流程冒烟测试
+- [x] 配置 Linux 生产环境 HTTPS 域名：PC 前端使用同源 `/renren-admin`，生产 Release 后端地址为 `https://lucky-boy.xyz/renren-admin`
+- [x] 移动端按构建模式自动切换后端：Debug Web 使用 `127.0.0.1:8080`，Debug Android/iOS 使用局域网 `192.168.165.249:8080`，Release 使用 `https://lucky-boy.xyz`
+- [x] 生产后端数据库地址改为 `127.0.0.1:3306`，Linux 上传目录改为 `/var/lib/renren/files`，FFmpeg 路径改为 `/usr/bin/ffmpeg`
+- [x] 开发和生产后端统一接入腾讯云 COS：桶 `cenweijin-1303826632`、地域 `ap-guangzhou`、路径前缀 `note`
+- [x] 移除 OSSFactory 的本地存储回退，开发和生产配置均使用 `qcloud`
+- [x] COS 生产密钥改为通过 `RENREN_QCLOUD_SECRET_ID`、`RENREN_QCLOUD_SECRET_KEY` 环境变量注入，不写入代码仓库
+- [x] 增加本地 COS 密钥文件模板和 `scripts/run-admin-cos.ps1`，启动时自动加载环境变量
+- [x] 本地 `config/renren.env` 已填入 COS 子用户密钥；文件被 Git 忽略，dev/prod 启动参数校验通过
+- [x] 修复旧版 `cos_api 5.4.4` 不识别 `130` 开头新 AppID 的问题，升级到 `5.6.283`
+- [x] 强制统一 Apache HttpClient 为 `4.5.13`，解决 COS SDK 的 `NoSuchMethodError`
+- [x] COS 上传冒烟测试已验证子用户具备 `PutObject` 权限
+- [x] 从本地 MySQL 26.10 导出最新 `renren_security` 全库备份：29 张表、7 条笔记，文件位于 `.tools/renren_security_latest_20261213.sql`
+- [x] Linux 服务器已导入最新数据库备份，验证 29 张表、7 条笔记、`admin` 和 `cenweijin` 用户均存在
+- [x] Linux 服务器 Nginx 已配置 `/var/www/renren-ui` 静态站点和 `/renren-admin/` 反向代理，`nginx -t` 与重载成功；后端启动前代理返回预期 502
+- [x] Linux 服务器 HTTPS 本地回环验证通过：TLS 1.3、证书 CN=`lucky-boy.xyz`、前端返回 HTTP/2 200
+- [x] Linux 服务器 HTTPS 公网验证通过：证书校验成功，前端和 `/renren-admin/` 验证码接口均返回 HTTP/2 200
+- [x] 在 `AGENTS.md` 中明确 Linux 生产服务器目录：后端、前端构建产物，敏感配置、运行日志和数据库迁移文件分别存放
+- [x] 在 `AGENTS.md` 中补充后端 Java、Nginx、MySQL 的日志位置、用途、systemd/journal 查询方式和日志保存约束
+- [x] 在 `AGENTS.md` 中补充后端、PC 端、移动端 Web/Android 的本地启动、构建和产物路径
+- [x] 将 `AGENTS.md` 本地构建命令统一为可直接复制的 PowerShell 单行形式，移除反引号续行
 
 ## 未完成 / 后续计划
 
@@ -41,7 +61,11 @@
 - [x] 笔记列表的内容标题、筛选栏、表格和分页统一左右对齐
 - [x] 前端所有列表页分页统一替换为 `components/pagination/index.vue`
 - [ ] 补充自动化测试与 CI
-- [ ] 整理生产环境配置（数据库、Redis、OSS）
+- [x] 完成生产环境 MySQL 用户、Nginx 反向代理、systemd 服务和 HTTPS
+- [ ] 轮换截图中已暴露的腾讯云密钥，并确认 COS 文件可公开读取
+- [x] 腾讯云轻量应用服务器防火墙已放行公网 TCP 443
+- [x] 将 PC 生产接口改为相对路径 `/renren-admin`，将 Flutter Release 地址改为 `https://lucky-boy.xyz/renren-admin`，PC 生产包已重新构建且 `dist` 不再包含 HTTP 服务器 IP
+- [ ] 将最新的 `renren-ui/dist` 内容上传到服务器 `/var/www/renren-ui/` 并做 HTTPS 登录验收
 
 ## 验证状态
 
@@ -49,6 +73,14 @@
 - 验证码接口：http://localhost:8080/renren-admin/captcha?uuid=xxx（200）
 - 前端页面：http://localhost:8001（200）
 - 前端生产构建：`vite build` 通过
+- 生产地址配置：PC 生产构建使用同源 `/renren-admin`，Flutter Release 使用 `https://lucky-boy.xyz/renren-admin`
+- 腾讯云 COS 开发/生产统一接入：`mvn -pl renren-admin -am -DskipTests package` 构建成功
+- COS 完整链路验证：子用户上传成功，公网 URL 匿名读取返回 HTTP 200，测试对象为 `note/_smoke/20261213/25b7538ab425450e86e9a048d0824f9c.txt`
+- 页面同款上传接口验证：`POST /renren-admin/sys/oss/upload` 返回成功，测试图片 `note/20261213/68a0a373e1a2476d8c61457505c83bee.png` 公网读取 HTTP 200（`image/png`）
+- 最新数据库备份校验：包含完整 `CREATE DATABASE`、`USE renren_security`、29 条建表语句和 17 条数据插入语句，SHA-256 为 `DDA5997D9584916019CF835B0F656C9D164255E0E737D9A39D11FEC36427952E`
+- COS 环境加载：`run-admin-cos.ps1 -ValidateOnly` 在 dev/prod 两种 profile 下均通过
+- 本地开发启动：后端 `http://127.0.0.1:8080/renren-admin`（dev + COS）和 PC 前端 `http://127.0.0.1:8001` 均已启动，验证码、接口文档和首页均返回 HTTP 200
+- 移动端开发/生产地址切换：代码与文档已更新，按要求未执行 APK 打包；本机 FVM 定向分析进程无输出挂起，未取得分析结果
 - 笔记模块接口：新增、分页、发布通过；富文本 XSS 过滤已生效
 - 默认账号：admin / admin
 
@@ -126,10 +158,12 @@
 ## GSY Flutter Android APK
 
 - [x] 将 Renren 登录/退出、token 启动恢复、笔记卡片列表/吸顶筛选/独立详情/媒体轮播/上传、我的页面、灰度开关和顶部标题移植到原生移动工程
-- [x] 移动端媒体选择使用 `image_picker`，后端默认地址配置为 `http://192.168.165.249:8080/renren-admin`
+- [x] 移动端媒体选择使用 `image_picker`；开发环境自动使用本机/局域网后端，生产 Release 自动使用 `https://lucky-boy.xyz/renren-admin`
 - [x] Android Manifest 放行局域网 HTTP，并补充本地 OAuth 占位配置
 - [x] 安装 Android SDK 36、Build Tools 36 和所需平台，`flutter build apk --release --target-platform=android-arm64 --no-shrink` 构建成功
 - [x] 2026-12-12 已按最新移动端原型重新构建 Release APK；产物为 `D:\project\gk\进步笔记-最新版.apk`（28.03 MB，versionCode 72 / versionName 8.1.1），SHA-256：`EC3C31C090C7D7AD5F4EA837A9CF03805D1D89B3EE6BC169820F7170FBA3EA14`
+- [x] 2026-12-13 已使用 HTTPS 生产后端重新构建 Release APK；产物为 `D:\project\gk\进步笔记-HTTPS-20261213.apk`（29,388,000 字节，versionCode 72 / versionName 8.1.1），SHA-256：`7D74712CCB8AE8B32D8EAE713F9FC24E6B86A3F54E6DDA4581950EECEF6E72D8`
+- [x] 新 APK 通过 APK Signature Scheme v2 校验，并确认 `libapp.so` 内生产地址为 `https://lucky-boy.xyz/renren-admin`
 - [x] 最新 APK 通过 APK Signature Scheme v2 签名校验；包名 `com.shuyu.gsygithub.gsygithubappflutter`
 - [x] 局域网后端验证码接口通过 `http://192.168.165.249:8080/renren-admin/captcha` 返回 200
 - [x] 修复小米工具助手自由窗口黑屏：应用根层校验异常 `MediaQuery` 安全区，当 `padding.top` 占满窗口高度时将异常边归零，正常刘海/手势区不受影响

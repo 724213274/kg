@@ -35,22 +35,24 @@ dart run build_runner build --delete-conflicting-outputs
 flutter build apk --release --target-platform=android-arm64 --no-shrink
 ```
 
-### Renren + 局域网后端 APK
+### Renren 开发与生产环境
 
-当前移动版本使用 Renren Admin 登录，默认后端为：
+移动端根据构建模式自动选择 Renren Admin 后端：
 
 ```text
-http://192.168.165.249:8080/renren-admin
+Debug Web       http://127.0.0.1:8080/renren-admin
+Debug Android   http://192.168.165.249:8080/renren-admin
+Release         https://lucky-boy.xyz/renren-admin
 ```
 
-手机和电脑需要处于同一局域网。可在构建时覆盖：
+Debug Android/iOS 联调时，手机和电脑需要处于同一局域网。正常情况下直接运行或打包即可，无需修改代码或额外传参。临时联调其他后端时才覆盖：
 
 ```powershell
-flutter build apk --release --target-platform=android-arm64 --no-shrink `
+flutter run `
   --dart-define=RENREN_API=http://<电脑局域网IP>:8080/renren-admin
 ```
 
-本项目已设置 `android:usesCleartextTraffic="true"` 以允许局域网 HTTP。若后端端口被 Windows 防火墙拦截，需要放行 TCP 8080。
+本项目已设置 `android:usesCleartextTraffic="true"`，iOS 也允许 HTTP 请求。若后端端口被 Windows 防火墙拦截，需要放行 TCP 8080。
 
 首次在 Windows 构建时，Android SDK 可放在 `D:\Android\Sdk`，并设置：
 

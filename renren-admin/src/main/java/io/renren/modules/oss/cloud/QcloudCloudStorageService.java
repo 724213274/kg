@@ -59,7 +59,7 @@ public class QcloudCloudStorageService extends AbstractCloudStorageService {
 
             ObjectMetadata metadata = new ObjectMetadata();
             metadata.setContentLength(inputStream.available());
-            String bucketName = config.getQcloudBucketName() +"-"+ config.getQcloudAppId();
+            String bucketName = getBucketName();
             PutObjectRequest request = new PutObjectRequest(bucketName, path, inputStream, metadata);
             PutObjectResult result = client.putObject(request);
             
@@ -72,6 +72,19 @@ public class QcloudCloudStorageService extends AbstractCloudStorageService {
         }
 
         return config.getQcloudDomain() + "/" + path;
+    }
+
+    private String getBucketName() {
+        String bucketName = config.getQcloudBucketName().trim();
+        if (bucketName.matches(".+-\\d{10}")) {
+            return bucketName;
+        }
+
+        Integer appId = config.getQcloudAppId();
+        if (appId == null || appId <= 0) {
+            throw new RenException("腾讯云 COS 完整桶名缺少合法 AppID");
+        }
+        return bucketName + "-" + appId;
     }
 
     @Override

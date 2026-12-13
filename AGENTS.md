@@ -48,6 +48,7 @@ renren-security（人人权限系统）v5.5.0 是一款前后端分离的 Java �
 - 参数校验：Hibernate Validator
 - 缓存：Redis（可选，默认关闭）
 - 支持数据库：MySQL 8+、Oracle 11g+、SQL Server 2012+、PostgreSQL 12+、达梦 8
+- 文件存储：开发和生产环境统一使用腾讯云 COS，密钥只能通过环境变量注入
 
 ### PC端
 
@@ -98,8 +99,11 @@ renren-security（人人权限系统）v5.5.0 是一款前后端分离的 Java �
   - Web 文件选择使用原生 `input type=file`，移动端使用 `image_picker`。
   - Web 视频使用 HTML5 `<video>`，Android/iOS 使用 `video_player`。
   - App 根层使用 `GSYMediaQuery` 修正小米自由窗口异常安全区，避免小窗口黑屏。
-- 默认后端地址：`http://192.168.165.249:8080/renren-admin`。
-  - 可通过 `--dart-define=RENREN_API=http://host:8080/renren-admin` 覆盖。
+- 后端地址按构建模式自动切换：
+  - Debug + Web：`http://127.0.0.1:8080/renren-admin`。
+  - Debug + Android/iOS：`http://192.168.165.249:8080/renren-admin`，手机与电脑需处于同一局域网。
+  - Release：`https://lucky-boy.xyz/renren-admin`。
+  - 可通过 `--dart-define=RENREN_API=http://host/renren-admin` 覆盖。
 - Android：
   - `compileSdk 36`、`targetSdk 35`、Java/Kotlin 17。
   - 当前 Release APK 限定 `arm64-v8a`。
@@ -247,6 +251,345 @@ renren-security
    ├─ test/                       单元与 Widget 测试
    ├─ patrol_test/                Patrol 端到端测试
    └─ pubspec.yaml                依赖与构建配置
+```
+
+## 服务器生产环境目录
+
+Linux 生产服务器采用构建产物部署，不上传完整源码、依赖目录或开发缓存。
+
+```text
+/opt/renren-security/
+├─ app/                         后端构建产物
+├─ config/                      敏感运行配置
+├─ logs/                        后端 Java 运行日志
+└─ db/                          数据库导出与迁移文件
+
+/opt/mysql/
+├─ data/                        MySQL 容器数据目录
+└─ conf/my.cnf                  MySQL 容器配置文件
+
+/var/www/renren-ui/             PC 前端构建产物
+├─ index.html
+└─ assets/
+```
+
+### 后端构建产物
+
+- 目录：`/opt/renren-security/app/`
+- 存放 `renren-admin.jar`
+- 不存放源码、数据库文件、前端文件或日志
+- 建议目录权限 `755`，JAR 文件权限 `640`，属主 `root:renren`
+
+### 前端构建产物
+
+- 目录：`/var/www/renren-ui/`
+- 直接存放 `renren-ui/dist/` 目录中的内容
+- 必须存在 `/var/www/renren-ui/index.html`
+- 不允许形成 `/var/www/renren-ui/dist/index.html`
+- 建议属主为 `www-data:www-data`，目录权限 `755`，普通文件权限 `644`
+
+### 敏感配置
+
+- 目录：`/opt/renren-security/config/`
+- 存放 `renren.env`
+- 包含数据库密码、腾讯云 COS SecretId、SecretKey 等敏感变量
+- 不得提交到 Git，不得通过 Nginx 公开访问
+- `renren.env` 建议权限为 `640` 或 `600`，所属组为 `renren`
+
+### 数据迁移
+
+- 目录：`/opt/renren-security/db/`
+- 存放数据库导出、备份和生产升级 SQL
+- SQL 包含用户、菜单和业务数据，不得通过 Nginx 公开访问
+- 建议目录权限 `700`，由 root 管理
+
+### 后端 Java 日志
+
+后端日志目录：
+
+```text
+/opt/renren-security/logs/
+```
+
+主要文件：
+
+```text
+renren-admin.log       标准输出 stdout，主要应用日志
+renren-admin.err.log   标准错误 stderr，底层运行错误
+```
+
+systemd 服务应配置：
+
+```ini
+StandardOutput=append:/opt/renren-security/logs/renren-admin.log
+StandardError=append:/opt/renren-security/logs/renren-admin.err.log
+```
+
+日志主要用于排查：
+
+- Spring Boot 启动和停止异常
+- Tomcat、Druid、Quartz、MyBatis 初始化问题
+- 数据库连接和业务接口异常
+- 腾讯云 COS 上传异常
+- JVM、类加载和未捕获异常
+
+生产环境的 `io.renren` 日志级别为 `ERROR`，正常业务日志不会大量写入。`renren-admin.err.log` 为空不代表没有业务错误，业务异常通常仍会写入 `renren-admin.log`。
+
+systemd 也会保存同一进程的日志，可使用：
+
+```bash
+journalctl -u renren-admin -f
+journalctl -u renren-admin -n 200 --no-pager
+```
+
+### Nginx 访问和代理日志
+
+Nginx 日志位置：
+
+```text
+/var/log/nginx/access.log
+/var/log/nginx/error.log
+```
+
+用途：
+
+- `access.log`：页面访问、接口请求、代理请求和 HTTP 状态码
+- `error.log`：Nginx 配置错误、后端代理错误、502/504、TLS 和连接异常
+
+常用命令：
+
+```bash
+tail -f /var/log/nginx/access.log
+tail -f /var/log/nginx/error.log
+```
+
+### MySQL 容器日志
+
+MySQL 容器运行日志使用：
+
+```bash
+docker logs mysql8
+docker logs -f mysql8
+docker logs --tail 200 mysql8
+```
+
+MySQL 数据目录映射：
+
+```text
+宿主机 /opt/mysql/data
+→ 容器 /var/lib/mysql
+```
+
+MySQL 错误日志通常位于容器数据目录中：
+
+```text
+/var/lib/mysql/<hostname>.err
+```
+
+对应宿主机路径通常在：
+
+```text
+/opt/mysql/data/
+```
+
+MySQL 慢查询日志只有在 `/opt/mysql/conf/my.cnf` 中明确开启后才会产生。慢查询日志的具体路径以 MySQL 配置中的 `slow_query_log_file` 为准。
+
+### 日志保存约束
+
+- 日志和数据库文件不得提交到 Git
+- 日志不得放入 `/var/www/renren-ui/`，避免被 Nginx 公开访问
+- 需要为 `/opt/renren-security/logs/*.log` 和 `/var/log/nginx/*.log` 配置日志轮转
+- 日志中可能包含用户 ID、请求地址、SQL 和错误堆栈，不应随意外传或公开分享
+
+禁止在生产服务器部署或存放：
+
+- `.git/`
+- 后端 `target/` 目录
+- 前端 `node_modules/` 目录
+- `.tools/`、`.codegraph/` 等本地工具和缓存
+- 完整移动端、Android、iOS 开发工程
+- 临时截图、调试日志和签名文件
+
+## 本地开发与构建命令
+
+本地命令默认使用 Windows PowerShell，项目根目录为：
+
+```text
+D:\project\gk
+```
+
+### 后端
+
+本地开发启动：
+
+```powershell
+cd D:\project\gk
+$env:JAVA_HOME = "D:\Java\jdk-17.0.21.1"
+.\scripts\run-admin-cos.ps1 -Profile dev
+```
+
+启动脚本会自动加载：
+
+```text
+D:\project\gk\config\renren.env
+```
+
+不得直接使用裸 `java -jar` 启动开发环境，否则不会自动加载腾讯云 COS 密钥。
+
+后端本地地址：
+
+```text
+http://127.0.0.1:8080/renren-admin
+http://127.0.0.1:8080/renren-admin/doc.html
+```
+
+本地构建：
+
+```powershell
+cd D:\project\gk
+$env:JAVA_HOME = "D:\Java\jdk-17.0.21.1"
+D:\project\gk\.tools\apache-maven-3.9.11\bin\mvn.cmd clean package -DskipTests
+```
+
+构建产物：
+
+```text
+D:\project\gk\renren-admin\target\renren-admin.jar
+```
+
+### PC 端
+
+首次安装依赖或 `package-lock.json` 变更后执行：
+
+```powershell
+nvm use 18.20.8
+cd D:\project\gk\renren-ui
+npm i
+```
+
+本地开发启动：
+
+```powershell
+cd D:\project\gk\renren-ui
+npm run dev
+```
+
+本地开发地址：
+
+```text
+http://127.0.0.1:8001/
+```
+
+生产构建：
+
+```powershell
+cd D:\project\gk\renren-ui
+npm run build:prod
+```
+
+构建产物：
+
+```text
+D:\project\gk\renren-ui\dist\
+```
+
+PC 生产接口使用同源地址：
+
+```env
+VITE_APP_API=/renren-admin
+```
+
+### 移动端 Web
+
+首次安装依赖和 Web SQLite 资源：
+
+```powershell
+cd D:\project\gk\gsy_github_app_flutter
+D:\fvm\versions\3.47.0\bin\flutter.bat pub get
+D:\fvm\versions\3.47.0\bin\dart.bat run sqflite_common_ffi_web:setup
+```
+
+本地 Debug Web 启动：
+
+```powershell
+cd D:\project\gk\gsy_github_app_flutter
+
+D:\fvm\versions\3.47.0\bin\flutter.bat run -d web-server -t lib/main.dart --web-hostname=127.0.0.1 --web-port=8090
+```
+
+本地地址：
+
+```text
+http://127.0.0.1:8090/#login
+```
+
+Debug Web 自动使用：
+
+```text
+http://127.0.0.1:8080/renren-admin
+```
+
+Release Web 构建：
+
+```powershell
+cd D:\project\gk\gsy_github_app_flutter
+
+D:\fvm\versions\3.47.0\bin\flutter.bat build web --release -t lib/main_prod.dart
+```
+
+构建产物：
+
+```text
+D:\project\gk\gsy_github_app_flutter\build\web\
+```
+
+Release 自动使用：
+
+```text
+https://lucky-boy.xyz/renren-admin
+```
+
+### 移动端 Android
+
+默认不构建 Android APK。只有用户明确要求 Android 安装包时才执行。
+
+Release APK 构建：
+
+```powershell
+$env:JAVA_HOME = "D:\Java\jdk-17.0.21.1"
+$env:ANDROID_HOME = "D:\Android\Sdk"
+$env:ANDROID_SDK_ROOT = "D:\Android\Sdk"
+
+$env:PATH = "D:\fvm\versions\3.47.0\bin;D:\Android\Sdk\platform-tools;D:\Android\Sdk\cmdline-tools\latest\bin;" + $env:PATH
+
+cd D:\project\gk\gsy_github_app_flutter
+
+D:\fvm\versions\3.47.0\bin\flutter.bat build apk --release -t lib/main_prod.dart --target-platform=android-arm64 --no-shrink
+```
+
+构建产物：
+
+```text
+D:\project\gk\gsy_github_app_flutter\build\app\outputs\flutter-apk\app-release.apk
+```
+
+Windows 不构建 iOS；iOS 构建必须在 macOS 和 Xcode 环境中执行。
+
+### 本地环境地址
+
+```text
+后端开发：http://127.0.0.1:8080/renren-admin
+PC 开发：http://127.0.0.1:8001/
+移动端 Debug Web：http://127.0.0.1:8090/
+移动端 Debug Android/iOS：http://192.168.165.249:8080/renren-admin
+生产 HTTPS：https://lucky-boy.xyz/
+生产 API：https://lucky-boy.xyz/renren-admin
+```
+
+临时联调其他后端时才需要覆盖地址：
+
+```powershell
+--dart-define=RENREN_API=http://host:8080/renren-admin
 ```
 
 ## 原型与需求

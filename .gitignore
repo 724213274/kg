@@ -25,6 +25,9 @@ target
 # local build tools
 .tools/
 
+# local runtime secrets
+config/renren.env
+
 # local signing material (kept on disk, never committed)
 *.jks
 *.keystore

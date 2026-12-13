@@ -2,6 +2,7 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:gsy_github_app_flutter/common/local/local_storage.dart';
 
 class RenrenLoginResult {
@@ -22,16 +23,34 @@ class RenrenLoginResult {
 
 /// Client for the renren-admin backend used by the mobile build.
 ///
-/// Override the backend base URL with:
-/// `--dart-define=RENREN_API=http://host:8080/renren-admin`
+/// Debug 和 Release 会自动使用不同的后端地址。仅在临时联调时覆盖：
+/// `--dart-define=RENREN_API=http://host/renren-admin`
 class RenrenApi {
-  static const String baseUrl = String.fromEnvironment(
-    'RENREN_API',
-    defaultValue: 'http://192.168.165.249:8080/renren-admin',
-  );
+  static const String _apiOverride = String.fromEnvironment('RENREN_API');
+  static const String _developmentWebBaseUrl =
+      'http://127.0.0.1:8080/renren-admin';
+  static const String _developmentDeviceBaseUrl =
+      'http://192.168.165.249:8080/renren-admin';
+  static const String _productionBaseUrl =
+      'https://lucky-boy.xyz/renren-admin';
+
+  static String get baseUrl {
+    if (_apiOverride.trim().isNotEmpty) {
+      return _removeTrailingSlash(_apiOverride);
+    }
+    if (kReleaseMode) {
+      return _productionBaseUrl;
+    }
+    return kIsWeb ? _developmentWebBaseUrl : _developmentDeviceBaseUrl;
+  }
 
   static const String tokenKey = 'renren_token';
   static const String usernameKey = 'renren_username';
+
+  static String _removeTrailingSlash(String value) {
+    final url = value.trim();
+    return url.endsWith('/') ? url.substring(0, url.length - 1) : url;
+  }
 
   static final Dio _dio = Dio(
     BaseOptions(
