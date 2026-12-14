@@ -12,6 +12,14 @@ if (localPropertiesFile.exists()) {
     }
 }
 
+def keystoreProperties = new Properties()
+def keystorePropertiesFile = rootProject.file('key.properties')
+if (keystorePropertiesFile.exists()) {
+    keystorePropertiesFile.withInputStream { stream ->
+        keystoreProperties.load(stream)
+    }
+}
+
 // apply from: "exported.gradle"
 // exported.gradle 是老示例：给 Android 12 之前的 manifest 补 android:exported。
 // 当前 manifest 中该属性已显式声明，且脚本使用了 AGP 9 已默认关闭的 legacy variant API
@@ -55,10 +63,13 @@ android {
             keyPassword "123456"
         }
         release {
-            storeFile file("../gsygithubapp-debug.jks")
-            storePassword "123456"
-            keyAlias "debug"
-            keyPassword "123456"
+            if (!keystorePropertiesFile.exists()) {
+                throw new GradleException("Missing android/key.properties for production signing")
+            }
+            storeFile rootProject.file(keystoreProperties['storeFile'])
+            storePassword keystoreProperties['storePassword']
+            keyAlias keystoreProperties['keyAlias']
+            keyPassword keystoreProperties['keyPassword']
         }
     }
 

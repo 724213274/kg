@@ -161,9 +161,13 @@
 - [x] 移动端媒体选择使用 `image_picker`；开发环境自动使用本机/局域网后端，生产 Release 自动使用 `https://lucky-boy.xyz/renren-admin`
 - [x] Android Manifest 放行局域网 HTTP，并补充本地 OAuth 占位配置
 - [x] 安装 Android SDK 36、Build Tools 36 和所需平台，`flutter build apk --release --target-platform=android-arm64 --no-shrink` 构建成功
+- [x] 配置 Flutter 的 Android SDK 路径（`flutter config --android-sdk "D:\Android\Sdk"`），修复 `flutter devices` 检测不到手机的问题，并将 Debug 版部署到真机 `24129PN74C` 运行验证
 - [x] 2026-12-12 已按最新移动端原型重新构建 Release APK；产物为 `D:\project\gk\进步笔记-最新版.apk`（28.03 MB，versionCode 72 / versionName 8.1.1），SHA-256：`EC3C31C090C7D7AD5F4EA837A9CF03805D1D89B3EE6BC169820F7170FBA3EA14`
 - [x] 2026-12-13 已使用 HTTPS 生产后端重新构建 Release APK；产物为 `D:\project\gk\进步笔记-HTTPS-20261213.apk`（29,388,000 字节，versionCode 72 / versionName 8.1.1），SHA-256：`7D74712CCB8AE8B32D8EAE713F9FC24E6B86A3F54E6DDA4581950EECEF6E72D8`
 - [x] 新 APK 通过 APK Signature Scheme v2 校验，并确认 `libapp.so` 内生产地址为 `https://lucky-boy.xyz/renren-admin`
+- [x] 已将 Android Release 从 Debug keystore 切换为独立生产签名：证书 `CN=Progress Note`、RSA 4096、有效期 10000 天
+- [x] 2026-12-13 生产签名 APK：`D:\project\gk\进步笔记-生产签名-20261213.apk`，大小 29,388,000 字节，SHA-256 `EFCE38215910704D9D2C13FAFF79D5A219398ED9018DAA2EC088AF5304AA5885`
+- [x] 生产签名密钥和凭据分别保存在 Git 忽略的 `gsy_github_app_flutter/android/keys/progress-note-release.jks` 与 `progress-note-release-credentials.txt`
 - [x] 最新 APK 通过 APK Signature Scheme v2 签名校验；包名 `com.shuyu.gsygithub.gsygithubappflutter`
 - [x] 局域网后端验证码接口通过 `http://192.168.165.249:8080/renren-admin/captcha` 返回 200
 - [x] 修复小米工具助手自由窗口黑屏：应用根层校验异常 `MediaQuery` 安全区，当 `padding.top` 占满窗口高度时将异常边归零，正常刘海/手势区不受影响

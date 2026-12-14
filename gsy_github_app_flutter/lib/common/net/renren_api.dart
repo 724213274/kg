@@ -28,9 +28,11 @@ class RenrenLoginResult {
 class RenrenApi {
   static const String _apiOverride = String.fromEnvironment('RENREN_API');
   static const String _developmentWebBaseUrl =
-      'http://127.0.0.1:8080/renren-admin';
+      // 'http://127.0.0.1:8080/renren-admin';
+      'https://lucky-boy.xyz/renren-admin';
   static const String _developmentDeviceBaseUrl =
-      'http://192.168.165.249:8080/renren-admin';
+      // 'http://192.168.165.249:8080/renren-admin';
+      'https://lucky-boy.xyz/renren-admin';
   static const String _productionBaseUrl =
       'https://lucky-boy.xyz/renren-admin';
 

@@ -32,6 +32,9 @@ config/renren.env
 *.jks
 *.keystore
 android/key.properties
+android/keys/
+**/android/key.properties
+**/android/keys/
 
 # generated Android packages
 *.apk

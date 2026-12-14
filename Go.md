@@ -324,12 +324,36 @@ D:\fvm\versions\3.47.0\bin\flutter.bat run -d web-server --web-hostname=127.0.0.
 - Flutter：`D:\fvm\versions\3.47.0\bin\flutter.bat`
 - Debug 后端地址：`http://192.168.165.249:8080/renren-admin`，手机需要和电脑处于同一局域网
 - Release 后端地址：自动使用 `https://lucky-boy.xyz/renren-admin`
-- 最新安装包：`D:\project\gk\进步笔记-HTTPS-20261213.apk`（29,388,000 字节）
+- 首次真机调试前，必须先配置 Flutter 的 Android SDK 路径，否则 `flutter devices` 检测不到手机（一次性操作）：
+
+```powershell
+D:\fvm\versions\3.47.0\bin\flutter.bat config --android-sdk "D:\Android\Sdk"
+```
+
+- 查看已连接手机序列号：`D:\Android\Sdk\platform-tools\adb.exe devices`；本机小米 `24129PN74C` 的 serial 为 `26e22f1f`
+- 真机 Debug 运行（手机需开启 USB 调试并在手机上授权）：
+
+```powershell
+$env:JAVA_HOME='D:\Java\jdk-17.0.21.1'
+$env:ANDROID_HOME='D:\Android\Sdk'
+$env:ANDROID_SDK_ROOT='D:\Android\Sdk'
+$env:PATH='D:\Android\Sdk\platform-tools;D:\Android\Sdk\cmdline-tools\latest\bin;'+$env:PATH
+cd D:\project\gk\gsy_github_app_flutter
+D:\fvm\versions\3.47.0\bin\flutter.bat run -d 26e22f1f -t lib/main.dart
+```
+
+- Debug 包后端固定为 `http://192.168.165.249:8080/renren-admin`，手机与电脑需在同一局域网且防火墙放行 8080
+- 最新安装包：`D:\project\gk\进步笔记-生产签名-20261213.apk`（29,388,000 字节）
 - 包名：`com.shuyu.gsygithub.gsygithubappflutter`
 - 版本：`versionName 8.1.1` / `versionCode 72`
 - 生产 API：`https://lucky-boy.xyz/renren-admin`
-- SHA-256：`7D74712CCB8AE8B32D8EAE713F9FC24E6B86A3F54E6DDA4581950EECEF6E72D8`
+- SHA-256：`EFCE38215910704D9D2C13FAFF79D5A219398ED9018DAA2EC088AF5304AA5885`
 - 签名校验：APK Signature Scheme v2 通过
+- 签名证书：`CN=Progress Note, OU=Mobile, O=Lucky Boy, L=Guangzhou, ST=Guangdong, C=CN`，RSA 4096
+- 生产 keystore：`gsy_github_app_flutter/android/keys/progress-note-release.jks`
+- 签名凭据备份：`gsy_github_app_flutter/android/keys/progress-note-release-credentials.txt`
+- 上述 JKS、凭据文件和 `android/key.properties` 均被 Git 忽略，必须离线备份；丢失后无法覆盖更新已发布应用
+- 之前使用 Debug 证书签名的旧安装包不能直接升级到生产签名包，需要先卸载旧版
 - 重新构建：
 
 ```powershell
