@@ -106,7 +106,7 @@ class _LoginPageState extends State<LoginPage> {
       borderRadius: BorderRadius.circular(6),
       child: Container(
         width: 120,
-        height: 48,
+        height: 50,
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           border: Border.all(color: Colors.black12),
@@ -152,7 +152,7 @@ class _LoginPageState extends State<LoginPage> {
             Center(
               child: SafeArea(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(20),
+                  padding: const EdgeInsets.all(26),
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 420),
                     child: Card(
@@ -173,17 +173,17 @@ class _LoginPageState extends State<LoginPage> {
                             ),
                             const SizedBox(height: 12),
                             const Text(
-                              '人人权限系统',
+                              '笔记上传系统',
                               style: TextStyle(
                                 fontSize: 22,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
                             const SizedBox(height: 4),
-                            const Text(
-                              '使用 Renren Admin 账号登录',
-                              style: TextStyle(color: GSYColors.subTextColor),
-                            ),
+                            // const Text(
+                            //   '使用 Renren Admin 账号登录',
+                            //   style: TextStyle(color: GSYColors.subTextColor),
+                            // ),
                             const SizedBox(height: 22),
                             TextField(
                               controller: _usernameController,
@@ -192,6 +192,7 @@ class _LoginPageState extends State<LoginPage> {
                                 labelText: '用户名',
                                 prefixIcon: Icon(Icons.person_outline),
                                 border: OutlineInputBorder(),
+                                contentPadding: EdgeInsets.symmetric(vertical: 16, horizontal: 12), // 调整这里
                               ),
                             ),
                             const SizedBox(height: 14),
@@ -203,6 +204,7 @@ class _LoginPageState extends State<LoginPage> {
                                 labelText: '密码',
                                 prefixIcon: Icon(Icons.lock_outline),
                                 border: OutlineInputBorder(),
+                                contentPadding: EdgeInsets.symmetric(vertical: 16, horizontal: 12), // 调整这里
                               ),
                             ),
                             const SizedBox(height: 14),
@@ -220,6 +222,7 @@ class _LoginPageState extends State<LoginPage> {
                                         Icons.verified_user_outlined,
                                       ),
                                       border: OutlineInputBorder(),
+                                      contentPadding: EdgeInsets.symmetric(vertical: 16, horizontal: 12), // 调整这里
                                     ),
                                   ),
                                 ),
@@ -262,14 +265,14 @@ class _LoginPageState extends State<LoginPage> {
                               ),
                             ),
                             const SizedBox(height: 18),
-                            Text(
-                              '后端：${RenrenApi.baseUrl}',
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                fontSize: 11,
-                                color: GSYColors.subTextColor,
-                              ),
-                            ),
+                            // Text(
+                            //   '后端：${RenrenApi.baseUrl}',
+                            //   textAlign: TextAlign.center,
+                            //   style: const TextStyle(
+                            //     fontSize: 11,
+                            //     color: GSYColors.subTextColor,
+                            //   ),
+                            // ),
                           ],
                         ),
                       ),

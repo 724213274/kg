@@ -1,3 +1,5 @@
 {
-  "flutter": "3.47.2"
+  "flutter": "3.47.0",
+  "privilegedAccess": true,
+  "updateVscodeSettings": false
 }

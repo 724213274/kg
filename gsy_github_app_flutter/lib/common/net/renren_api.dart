@@ -1,5 +1,4 @@
 import 'dart:math';
-import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
@@ -28,13 +27,17 @@ class RenrenLoginResult {
 class RenrenApi {
   static const String _apiOverride = String.fromEnvironment('RENREN_API');
   static const String _developmentWebBaseUrl =
-      // 'http://127.0.0.1:8080/renren-admin';
-      'https://lucky-boy.xyz/renren-admin';
+      // 'http://192.168.215.249:8080/renren-admin';
+      // 'localhost:8080/renren-admin';
+      // 'https://lucky-boy.xyz/renren-admin';
+      'http://134.175.21.18:8080/renren-admin';
   static const String _developmentDeviceBaseUrl =
-      // 'http://192.168.165.249:8080/renren-admin';
-      'https://lucky-boy.xyz/renren-admin';
-  static const String _productionBaseUrl =
-      'https://lucky-boy.xyz/renren-admin';
+      // 'http://192.168.215.249:8080/renren-admin';
+      // 'localhost:8080/renren-admin';
+      // 'https://lucky-boy.xyz/renren-admin';
+      'http://134.175.21.18:8080/renren-admin';
+  // static const String _productionBaseUrl = 'https://lucky-boy.xyz/renren-admin';
+  static const String _productionBaseUrl = 'http://134.175.21.18:8080/renren-admin';
 
   static String get baseUrl {
     if (_apiOverride.trim().isNotEmpty) {
@@ -42,6 +45,12 @@ class RenrenApi {
     }
     if (kReleaseMode) {
       return _productionBaseUrl;
+    }
+    if (kDebugMode) {
+      debugPrint(
+        '当前 renren-admin 后端地址：'
+        '${kIsWeb ? _developmentWebBaseUrl : _developmentDeviceBaseUrl}',
+      );
     }
     return kIsWeb ? _developmentWebBaseUrl : _developmentDeviceBaseUrl;
   }
@@ -59,7 +68,10 @@ class RenrenApi {
       baseUrl: baseUrl,
       connectTimeout: const Duration(seconds: 10),
       receiveTimeout: const Duration(seconds: 20),
-      headers: const {'Content-Type': 'application/json'},
+      headers: const {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+      },
     ),
   );
 
@@ -78,7 +90,11 @@ class RenrenApi {
       final data = response.data;
       if (data == null || data.isEmpty) return null;
       return Uint8List.fromList(data);
-    } catch (_) {
+    } catch (e, stackTrace) {
+      if (kDebugMode) {
+        debugPrint('图片验证码接口异常：$e');
+        debugPrint('堆栈信息：$stackTrace');
+      }
       return null;
     }
   }
