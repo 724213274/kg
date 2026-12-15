@@ -61,7 +61,7 @@ npm run dev
 - PC 生产站点：`https://lucky-boy.xyz/`
 - Flutter 后端地址按构建模式自动切换：
   - Debug Web：`http://127.0.0.1:8080/renren-admin`
-  - Debug Android/iOS：`http://192.168.165.249:8080/renren-admin`
+  - Debug Android/iOS：`http://192.168.215.249:8080/renren-admin`
   - Release：`https://lucky-boy.xyz/renren-admin`
 - 后端生产环境：`spring.profiles.active=prod`
 - MySQL 地址：`127.0.0.1:3306/renren_security`
@@ -227,6 +227,7 @@ D:\project\gk\.tools\apache-maven-3.9.11\bin\mvn.cmd test
 6. COS 报 `bucket name must contain legal appid`：项目已升级 `cos_api` 到 `5.6.283`，旧版 `5.4.4` 不支持 `130` 开头的新 AppID。
 7. COS 报 `NoSuchMethodError` 且涉及 HttpClient：项目已显式统一 `httpclient 4.5.13`，不要降级阿里云 SDK 带回的 `4.4.1`。
 8. COS 上传成功但访问 URL 返回 403：将存储桶访问权限改为“公有读、私有写”，或实现签名 URL 访问。
+9. Android App 请求生产验证码报 `HandshakeException` 或 Cronet `ERR_CONNECTION_CLOSED`：先确认模拟器 DNS 可解析 `lucky-boy.xyz`，再确认浏览器和 App 是否使用同一网络路径。当前已验证 Chrome 经 Clash 代理可访问，但 Dart/Cronet 直连 443 会被中断；不要仅通过修改 User-Agent 处理，因为该异常发生在 TLS 握手阶段。下一步应验证独立 HTTPS 端口或 CDN/代理入口。
 
 ## GSY GitHub App Web 精简版
 
@@ -235,6 +236,7 @@ D:\project\gk\.tools\apache-maven-3.9.11\bin\mvn.cmd test
 - iPhone 16 移动端交互原型：`原型/2026-12-12/note-mobile-redesign/index.html`，逻辑尺寸 `393 × 852`；可直接双击打开，无 React/Babel/CDN 或服务器依赖
 - 去模板化重设计版本：`原型/2026-12-12/note-mobile-redesign2/index.html`，可直接双击打开，采用原生 HTML/CSS/JavaScript，不依赖网络或构建
 - 当前交付版：`原型/2026-12-12/note-mobile-redesign3/index.html`，使用 `design-mobile-apps` Skill 的 Sleek 四屏设计落成，直接双击打开；运行时仅加载同目录 `sleek.css`、`sleek.js` 与本地 `assets/` 图片，不依赖 CDN、在线字体、远程图片或构建步骤
+- App 打包图标交付：`原型/2026-12-15/moblie/app-icons/`，最终采用“Ink Stack / 墨叠笺”方向，使用 MIT 开源 `anhao/icon-generator-skill` 从 1024 母版导出 Android adaptive/mipmap、Play Store、iOS AppIcon 全套；最终图标已替换到 `android/app/src/main/res/` 与 `ios/Runner/Assets.xcassets/AppIcon.appiconset/`，旧图标备份在 `.trash/icon-replacement-20261215/`；第三代对比见 `concepts-v3/concept-sheet.png`，预览见 `preview.png`
 - 当前交付版覆盖搜索、科目/状态筛选、吸顶筛选、独立详情、鼠标拖动/触屏滑动轮播、图片全屏、视频播放演示、上传校验与发布、“我的”设置、主题/灰度切换和退出确认
 - Flutter 移动端已按该版原型还原：笔记列表、独立详情、全屏上传页和“我的”页统一使用松墨/纸面视觉；本轮未构建 APK
 - 393×852 Flutter Web 回归入口：`D:\fvm\versions\3.47.0\bin\flutter.bat run -d web-server --web-hostname=127.0.0.1 --web-port=8090`
@@ -263,6 +265,46 @@ npx --yes html-validate (Get-Item .\index.html).FullName
   - `lark-apps`：UI mockup、高保真原型、线框图和视觉探索；该 Skill 可通过 `lark-cli` 操作飞书应用，执行前需要确认。
   - `unslop`：修正 AI 生成页面常见的间距、配色、图标和模板化问题。
 - Flutter：3.47.0（FVM），Dart 3.13
+- Flutter / Dart 版本以 `gsy_github_app_flutter/.fvmrc` 为唯一来源，切换时执行：
+
+```powershell
+cd D:\project\gk\gsy_github_app_flutter
+fvm use <flutter版本>
+fvm flutter --version
+```
+
+- VS Code 的 `dart.flutterSdkPath` 固定指向项目内稳定入口 `.fvm/flutter_sdk`，不要把路径改成 `.fvm/versions/<版本>` 或用户目录绝对路径。`fvm use` 会重定向该入口，Dart 版本随之变化。
+- 切换后如果编辑器状态栏没有刷新，执行命令 `Dart: Restart Analysis Server` 或重新加载 VS Code 窗口。
+- `.fvmrc` 中的 `updateVscodeSettings: false` 是为了保留上述稳定入口；否则 FVM 会把 VS Code 配置改写成带版本号的路径，并在切换时产生该警告，这是预期行为。`privilegedAccess: true` 用于让 FVM 重建本地符号链接；若 Windows 提示无权限，开启“开发者模式”后重新执行 `fvm use`。
+- 终端里的裸 `flutter` / `dart` 使用 FVM 全局默认版本（本机当前为 Flutter 3.38.9 / Dart 3.10.8），不会自动读取当前目录的 `.fvmrc`；本工程必须使用 `fvm flutter` / `fvm dart`，否则 Dart 低于 `pubspec.yaml` 要求的 `>=3.13.0` 时会直接依赖解析失败。
+- Android 通用 Release 包使用：
+
+```powershell
+cd D:\project\gk\gsy_github_app_flutter
+fvm flutter build apk --release
+```
+
+  产物为 `build\app\outputs\flutter-apk\app-release.apk`。
+- 仅用于临时验证的服务器 IP 直连构建（HTTP 明文，必须限制 `8080` 来源 IP，验证后立即关闭端口，禁止作为正式发布包）：
+
+```powershell
+$env:JAVA_HOME = 'D:\Java\jdk-17.0.21.1'
+$env:ANDROID_HOME = 'D:\Android\Sdk'
+$env:ANDROID_SDK_ROOT = 'D:\Android\Sdk'
+$env:PATH = 'D:\fvm\versions\3.47.0\bin;D:\Android\Sdk\platform-tools;D:\Android\Sdk\cmdline-tools\latest\bin;' + $env:PATH
+cd D:\project\gk\gsy_github_app_flutter
+fvm flutter build apk --release `
+  -t lib/main_prod.dart `
+  --target-platform=android-arm64 `
+  --no-shrink `
+  --dart-define=RENREN_API=http://134.175.21.18:8080/renren-admin
+```
+
+  构建前先确认 `http://134.175.21.18:8080/renren-admin/captcha?uuid=diag` 从目标网络返回 `HTTP 200 image/gif`。正式使用仍需恢复已备案的 HTTPS 域名或提供带 IP SAN 的 HTTPS 证书。
+- 若 Windows 报 `Daemon compilation failed`、`Could not close incremental caches` 或 `this and base files have different roots`，是 C 盘 Pub 缓存与 D 盘工程跨盘触发 Kotlin 增量缓存问题；`android/gradle.properties` 已设置 `kotlin.incremental=false` 规避。
+- 若构建突然报 `Gradle build daemon disappeared unexpectedly` 或 `Gradle build daemon has disappeared`，本机已多次确认是 Gradle 9.1 + JDK 17 默认 G1 GC 在 `jvm.dll` 的 GC 线程中崩溃；`android/gradle.properties` 已改用 `-XX:+UseParallelGC -XX:ParallelGCThreads=4` 并设置 `org.gradle.workers.max=4`。该配置会增加少量打包时间，但可稳定完成 Release 构建。
+- 打包时必须先进入 `gsy_github_app_flutter` 目录并配置上面的 `JAVA_HOME`、`ANDROID_HOME`、`ANDROID_SDK_ROOT`，否则会出现找不到 `pubspec.yaml`、目标入口或 Android SDK 的错误。
+- 2026-12-15 已将该 IP 直连包安装到 Android 真机，确认登录和网络访问正常；该结果仅证明临时 HTTP 链路可用，不改变正式发布必须恢复 HTTPS 的安全要求。
 - 首次安装 Web SQLite 资源：
 
 ```powershell
@@ -291,12 +333,20 @@ D:\fvm\versions\3.47.0\bin\flutter.bat run -d web-server --web-hostname=127.0.0.
 - 笔记详情复用同一分页接口，移动端附加 `id` 查询单条：`GET /renren-admin/note/page?page=1&limit=1&id=...`
 - 分页响应返回 `creatorName`（用户名）和 `creatorNameID`（用户 ID）。数据库 creator 为空的历史记录已统一写入 admin 用户 ID，不再由接口运行时兜底成 admin
 - 笔记上传：右下角圆形 `+` FAB 打开上传表单，支持标题、科目、正文、图片/视频，可保存草稿或发布
+- 笔记正文采用富文本编辑：工具栏支持标题、粗体、斜体、下划线、删除线、列表、引用、清除格式和撤销/重做；工具栏上方提供“全屏编辑”，全屏页可“恢复原大小”，退出后正文、格式和光标状态保留；编辑已有笔记时会把后端 HTML 转成编辑态，保存时再转回 HTML；编辑器持有稳定焦点节点，正文刷新不会中断键盘输入
+- 全屏编辑使用独立 Quill 控制器，避免两个编辑器争抢同一文档；关闭全屏前统一回写正文和选区
 - 笔记素材上传：`POST /renren-admin/sys/oss/upload`（multipart `file`），需要 `sys:oss:all` 权限，单文件限制 100MB
 - 笔记创建：`POST /renren-admin/note`，请求体包含 `title/subject/status/content/media`，需要 `note:all` 权限
+- 笔记编辑：`PUT /renren-admin/note`，请求体在创建字段基础上增加 `id`；删除：`DELETE /renren-admin/note`，请求体为笔记 ID 数组，均需要 `note:all` 权限
+- 列表交互：普通笔记左滑显示“编辑 + 删除”，点击进入详情；草稿点击直接进入编辑页，左滑仅显示“删除”；动作托盘、按钮展开、编辑页转场和删除卡片收起均有动画
 - 图片/视频选择按平台分流：Web 使用 `package:web` 创建原生 `<input type="file">` 并通过 `Blob.arrayBuffer()` 读取文件，移动端保留 `image_picker 1.2.4`；上传成功后自动关闭弹窗并刷新笔记列表
 - 笔记返回结构：`data.total` + `data.list`，列表展示标题、科目、状态、摘要、更新时间和封面
+- 笔记详情正文按 HTML 富文本渲染，保留标题、加粗、斜体、列表、引用、链接和代码样式
 - 笔记筛选参数：`subject=行测/申论`、`status=已发布/草稿`，与 `keyword` 可组合使用
 - 笔记页已移除搜索框、搜索/重置/刷新按钮、标题和总数；科目/状态使用 TDesign `TDropdownMenu`，保留深色横条、白色图标文字和吸顶效果
+- 笔记页采用单个 `CustomScrollView` 管理搜索栏、本周学习、吸顶筛选和列表；空列表及 1～2 条笔记使用 `NeverScrollableScrollPhysics`，拖动不会改变内容位置，竖向拉拽达到阈值后通过 `RefreshIndicator.show()` 刷新；3 条以上才允许正常滚动和触底分页
+- 详情页和“我的”页的顶部状态栏区域由主题色头部吸收，不再出现白色安全区空白块
+- 主 Tab 切换只响应底栏 / 侧栏点击，`PageView` 已禁用左右拖动；笔记媒体轮播、图片缩放等其他页面的横向手势不受影响
 - 筛选横条使用 `SliverPersistentHeader`，列表上滑超过吸顶阈值后固定在顶部
 - 笔记列表使用趋势页同款 `GSYCardItem`、圆角、阴影、边距和 `OpenContainer` 淡入转场
 - 卡片右上角显示行测/申论科目；列表卡片不再显示头像和作者；发布状态使用无背景、无圆角的图标加文字，放在媒体数量与时间之间；卡片右侧不再显示 `>`
@@ -320,9 +370,10 @@ D:\fvm\versions\3.47.0\bin\flutter.bat run -d web-server --web-hostname=127.0.0.
 ## GSY Flutter Android APK
 
 - 移动工程：`gsy_github_app_flutter/`
+- 应用显示名称：`今日有进`（包名保持 `com.shuyu.gsygithub.gsygithubappflutter`，可覆盖升级）
 - Android SDK：`D:\Android\Sdk`
 - Flutter：`D:\fvm\versions\3.47.0\bin\flutter.bat`
-- Debug 后端地址：`http://192.168.165.249:8080/renren-admin`，手机需要和电脑处于同一局域网
+- Debug 后端地址：`http://192.168.215.249:8080/renren-admin`，手机需要和电脑处于同一局域网
 - Release 后端地址：自动使用 `https://lucky-boy.xyz/renren-admin`
 - 首次真机调试前，必须先配置 Flutter 的 Android SDK 路径，否则 `flutter devices` 检测不到手机（一次性操作）：
 
@@ -342,12 +393,12 @@ cd D:\project\gk\gsy_github_app_flutter
 D:\fvm\versions\3.47.0\bin\flutter.bat run -d 26e22f1f -t lib/main.dart
 ```
 
-- Debug 包后端固定为 `http://192.168.165.249:8080/renren-admin`，手机与电脑需在同一局域网且防火墙放行 8080
-- 最新安装包：`D:\project\gk\进步笔记-生产签名-20261213.apk`（29,388,000 字节）
+- Debug 包后端为 `http://192.168.215.249:8080/renren-admin`，手机与电脑需在同一局域网且防火墙放行 8080
+- 最新安装包：`D:\project\gk\进步笔记-生产环境-20261214.apk`（29,388,212 字节）
 - 包名：`com.shuyu.gsygithub.gsygithubappflutter`
 - 版本：`versionName 8.1.1` / `versionCode 72`
 - 生产 API：`https://lucky-boy.xyz/renren-admin`
-- SHA-256：`EFCE38215910704D9D2C13FAFF79D5A219398ED9018DAA2EC088AF5304AA5885`
+- SHA-256：`FA977B71349FFB685275DEFBA429752CABF5F6DAB7213498FC0B5D9F2F0E6577`
 - 签名校验：APK Signature Scheme v2 通过
 - 签名证书：`CN=Progress Note, OU=Mobile, O=Lucky Boy, L=Guangzhou, ST=Guangdong, C=CN`，RSA 4096
 - 生产 keystore：`gsy_github_app_flutter/android/keys/progress-note-release.jks`

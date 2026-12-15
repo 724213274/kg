@@ -1,0 +1,13 @@
+{
+  "data": {
+    "runId": "5mTvXUg5K37",
+    "status": "failed",
+    "statusUrl": "/api/v1/projects/R4I3ZXUO2kp/chat/runs/5mTvXUg5K37",
+    "error": {
+      "code": "out_of_credits",
+      "message": "Your free trial credits are used up. Pro is $49/month, or $30/month billed yearly, and includes 20,000 AI credits a month (about 650 designed screens). Upgrade at the link below, then retry. Everything designed so far stays in the project.",
+      "url": "https://sleek.design/agents/setup?from=out_of_credits&source=codex",
+      "limit": "credits"
+    }
+  }
+}

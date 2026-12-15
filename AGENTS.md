@@ -65,6 +65,7 @@ renren-security（人人权限系统）v5.5.0 是一款前后端分离的 Java �
 ### 移动端
 
 - 工程位置：`gsy_github_app_flutter/`，Web、Android、iOS 共用同一套 Flutter 代码。
+- 应用展示名称：`今日有进`；Android/iOS 启动页使用同一名称和“墨叠笺”图标，包名与签名标识保持不变。
 - Flutter：3.47.0；Dart：3.13。
 - UI：Material 3 基础组件 + `tdesign_flutter 1.1.2`，笔记表单、筛选和状态组件优先使用 TDesign。
 - 网络：`dio 5.11`；Renren Admin 接口统一使用 `token` 请求头。
@@ -101,7 +102,7 @@ renren-security（人人权限系统）v5.5.0 是一款前后端分离的 Java �
   - App 根层使用 `GSYMediaQuery` 修正小米自由窗口异常安全区，避免小窗口黑屏。
 - 后端地址按构建模式自动切换：
   - Debug + Web：`http://127.0.0.1:8080/renren-admin`。
-  - Debug + Android/iOS：`http://192.168.165.249:8080/renren-admin`，手机与电脑需处于同一局域网。
+  - Debug + Android/iOS：`http://192.168.215.249:8080/renren-admin`，手机与电脑需处于同一局域网。
   - Release：`https://lucky-boy.xyz/renren-admin`。
   - 可通过 `--dart-define=RENREN_API=http://host/renren-admin` 覆盖。
 - Android：
@@ -581,7 +582,7 @@ Windows 不构建 iOS；iOS 构建必须在 macOS 和 Xcode 环境中执行。
 后端开发：http://127.0.0.1:8080/renren-admin
 PC 开发：http://127.0.0.1:8001/
 移动端 Debug Web：http://127.0.0.1:8090/
-移动端 Debug Android/iOS：http://192.168.165.249:8080/renren-admin
+移动端 Debug Android/iOS：http://192.168.215.249:8080/renren-admin
 生产 HTTPS：https://lucky-boy.xyz/
 生产 API：https://lucky-boy.xyz/renren-admin
 ```

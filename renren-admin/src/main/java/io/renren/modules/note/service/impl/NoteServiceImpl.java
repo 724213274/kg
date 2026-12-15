@@ -154,10 +154,15 @@ public class NoteServiceImpl extends BaseServiceImpl<NoteDao, NoteEntity> implem
         entity.setSummary(StrUtil.isBlank(summary) ? buildSummary(content) : summary);
 
         if (StrUtil.isBlank(dto.getCover())) {
-            media.stream()
+            String cover = media.stream()
                     .filter(item -> "image".equals(item.getType()))
+                    .map(NoteMediaDTO::getUrl)
+                    .filter(StrUtil::isNotBlank)
                     .findFirst()
-                    .ifPresent(item -> entity.setCover(item.getUrl()));
+                    .orElse("");
+            // Empty string is intentional: MyBatis-Plus skips null fields, so
+            // this is required to clear the old cover when all images are removed.
+            entity.setCover(cover);
         }
     }
 

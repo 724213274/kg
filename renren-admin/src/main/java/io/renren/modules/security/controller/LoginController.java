@@ -66,6 +66,7 @@ public class LoginController {
 
         //生成验证码
         captchaService.create(response, uuid);
+       System.out.println("验证码生成9999");
     }
 
     @PostMapping("login")

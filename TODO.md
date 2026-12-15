@@ -24,10 +24,13 @@
 - [x] 使用 `lark-apps` + `unslop` 重新设计去模板化的 iPhone 16 笔记高保真原型（`原型/2026-12-12/note-mobile-redesign2/`）
 - [x] 参考当前 Flutter 笔记页真实功能，彻底重做精致化 iPhone 16 高保真交互原型，加入本地笔记媒体素材与全新卡片层级（`原型/2026-12-12/note-mobile-redesign3/`）
 - [x] 按 `design-mobile-apps` Skill 使用 Sleek 重新设计“进步笔记”四屏高保真方案，并落成离线原生 HTML 原型（`原型/2026-12-12/note-mobile-redesign3/index.html`）
+- [x] 2026-12-15 使用 MIT 开源 `anhao/icon-generator-skill` 生成并迭代“Ink Stack / 墨叠笺”App 打包图标：暖炭黑、三层错位纸页、珊瑚书签和七日页脚点阵；交付 Android 自适应图标、五档 mipmap、Play Store 512、iOS AppIcon 全套及 1024 母版，共 41 个 PNG，位于 `原型/2026-12-15/moblie/app-icons/`
+- [x] 2026-12-15 已将最终“墨叠笺”图标替换进项目：Android `mipmap-*`、Adaptive Icon 前景/背景和 `mipmap-anydpi-v26` XML，以及 iOS `AppIcon.appiconset` 全套；旧图标备份在 `.trash/icon-replacement-20261215/`，Android `:app:processDebugResources` 验证通过
+- [x] 2026-12-15 应用展示名称由旧品牌改为“今日有进”：同步 Android label、iOS `CFBundleDisplayName/CFBundleName`、欢迎页、多语言 `app_name`、“关于今日有进”、Patrol 配置以及 Android/iOS 启动画面；包名和签名标识保持不变
 - [x] 原型移除 Tailwind CDN、在线字体、图标 CDN 和远程图片；筛选、搜索、详情轮播、图片全屏、视频播放演示、上传发布、“我的”和退出确认均可交互
 - [x] 原型通过 JavaScript 语法检查、CSS 解析、HTML 结构校验和 JSDOM 核心流程冒烟测试
 - [x] 配置 Linux 生产环境 HTTPS 域名：PC 前端使用同源 `/renren-admin`，生产 Release 后端地址为 `https://lucky-boy.xyz/renren-admin`
-- [x] 移动端按构建模式自动切换后端：Debug Web 使用 `127.0.0.1:8080`，Debug Android/iOS 使用局域网 `192.168.165.249:8080`，Release 使用 `https://lucky-boy.xyz`
+- [x] 移动端按构建模式自动切换后端：Debug Web 使用 `127.0.0.1:8080`，Debug Android/iOS 使用局域网 `192.168.215.249:8080`，Release 使用 `https://lucky-boy.xyz`
 - [x] 生产后端数据库地址改为 `127.0.0.1:3306`，Linux 上传目录改为 `/var/lib/renren/files`，FFmpeg 路径改为 `/usr/bin/ffmpeg`
 - [x] 开发和生产后端统一接入腾讯云 COS：桶 `cenweijin-1303826632`、地域 `ap-guangzhou`、路径前缀 `note`
 - [x] 移除 OSSFactory 的本地存储回退，开发和生产配置均使用 `qcloud`
@@ -50,6 +53,7 @@
 ## 未完成 / 后续计划
 
 - [ ] 登录流程端到端验证（admin/admin）
+- [ ] Android App 生产环境直连 `https://lucky-boy.xyz` 仍会被 TLS 握手阶段中断；已验证 DNS、Android 权限、Nginx TLS 1.2/1.3 和嵌入式/GMS Cronet 均正常，下一步需验证独立 HTTPS 端口或 CDN/代理入口
 - [ ] 启动并验证 `renren-api`（8081）
 - [ ] 启动并验证 `renren-generator`
 - [x] 按规范在 `renren-ui/src/views/note/index.vue` 还原笔记上传原型
@@ -167,11 +171,28 @@
 - [x] 新 APK 通过 APK Signature Scheme v2 校验，并确认 `libapp.so` 内生产地址为 `https://lucky-boy.xyz/renren-admin`
 - [x] 已将 Android Release 从 Debug keystore 切换为独立生产签名：证书 `CN=Progress Note`、RSA 4096、有效期 10000 天
 - [x] 2026-12-13 生产签名 APK：`D:\project\gk\进步笔记-生产签名-20261213.apk`，大小 29,388,000 字节，SHA-256 `EFCE38215910704D9D2C13FAFF79D5A219398ED9018DAA2EC088AF5304AA5885`
+- [x] 2026-12-14 使用 `main_prod.dart`、Release 模式、生产 API `https://lucky-boy.xyz/renren-admin` 和现有生产签名重新构建：`D:\project\gk\进步笔记-生产环境-20261214.apk`，大小 29,388,212 字节，SHA-256 `FA977B71349FFB685275DEFBA429752CABF5F6DAB7213498FC0B5D9F2F0E6577`
 - [x] 生产签名密钥和凭据分别保存在 Git 忽略的 `gsy_github_app_flutter/android/keys/progress-note-release.jks` 与 `progress-note-release-credentials.txt`
 - [x] 最新 APK 通过 APK Signature Scheme v2 签名校验；包名 `com.shuyu.gsygithub.gsygithubappflutter`
 - [x] 局域网后端验证码接口通过 `http://192.168.165.249:8080/renren-admin/captcha` 返回 200
 - [x] 修复小米工具助手自由窗口黑屏：应用根层校验异常 `MediaQuery` 安全区，当 `padding.top` 占满窗口高度时将异常边归零，正常刘海/手势区不受影响
 - [x] 修复黑屏恢复后暴露出的窄窗口笔记筛选栏横向溢出：筛选值改为可收缩文本
+- [x] 2026-12-15 VS Code 的 Dart/Flutter SDK 改为读取 FVM 稳定入口 `.fvm/flutter_sdk`，不在编辑器配置中写死版本；`fvm use` 会同步切换 Flutter 与 Dart
+- [x] FVM 版本联动验证：从 Flutter `3.47.0` / Dart `3.13.0` 切换到 Flutter `3.47.9` / Dart `3.13.7` 时 `.vscode/settings.json` 保持不变，已恢复为项目当前固定的 Flutter `3.47.0` / Dart `3.13.0`
+- [x] 2026-12-15 使用项目 FVM 执行 `fvm flutter build apk --release` 构建成功，产物为 `gsy_github_app_flutter/build/app/outputs/flutter-apk/app-release.apk`（46.7 MB）；已确认裸 `flutter build apk --release` 因命中全局 Flutter 3.38.9 / Dart 3.10.8 而无法解析依赖
+- [x] 2026-12-15 临时放行并验证服务器 IP 直连：`134.175.21.18:8080/renren-admin/captcha` 返回 HTTP 200 / `image/gif`；已构建 arm64 临时测试包内嵌该地址（28.03 MB，SHA-256 `86924B71277BEBD0C612F8F801DE10F1A14EFC97DF912C0E18158D6096BBE07F`），安装到 Android 真机后验证登录和网络访问正常
+- [x] 2026-12-15 排查 IP 直连 Release 打包失败：确认两类构建环境问题并修复——C 盘 Pub 缓存与 D 盘工程跨盘触发 Kotlin 增量缓存 `different roots` / `Daemon compilation failed`，以及 Gradle 9.1 + JDK 17 默认 G1 GC 多次在 `jvm.dll` 的 GC 线程崩溃；`android/gradle.properties` 已设置 `kotlin.incremental=false`、`-XX:+UseParallelGC -XX:ParallelGCThreads=4` 和 `org.gradle.workers.max=4`。干净构建验证成功，`app-release.apk` 大小 30,293,709 字节，SHA-256 `EDF842BEA8AE5590556E58E7FE7D3274AE769BABFF406FB2784C8E0FB79BB47E`；`Go.md` 已补齐完整环境变量、工作目录、打包命令和故障说明
+- [ ] IP 直连包使用 HTTP 明文传输登录密码和 token；正式发布前必须完成域名备案恢复 HTTPS，或为服务器 IP 配置受信任的 HTTPS 证书，并关闭公网 8080 端口
+- [x] 2026-12-15 修复笔记页短内容仍可上下滚动：空列表及 1～2 条笔记直接使用 `NeverScrollableScrollPhysics`，外层竖向拉拽达到阈值后调用 `RefreshIndicator.show()`，内容位置始终为 0；两条数据改为普通卡片并收窄底部留白，保证能同时完整显示；3 条以上才启用正常滚动和触底分页
+- [x] 笔记左滑操作：普通笔记左滑显示“编辑 + 删除”，点击仍进入详情；草稿点击直接进入编辑页，左滑仅显示“删除”；支持滑动露出、按钮错峰展开、页面淡入上移、删除确认缩放淡入和卡片收起移除动画
+- [x] 移动端笔记 API 补齐 `PUT /renren-admin/note` 更新和 `DELETE /renren-admin/note` 删除；编辑页复用上传页并回填标题、科目、正文和媒体，后端删除全部图片时会清空旧封面
+- [x] 笔记正文改为富文本编辑与渲染：编辑页接入 `flutter_quill`，支持标题、粗体、斜体、下划线、删除线、列表、引用、清除格式和撤销/重做；新增全屏编辑与“恢复原大小”，全屏往返保留正文、格式和编辑状态；已有 HTML 自动转 Delta 回填，保存时转回后端 HTML；详情页使用 `flutter_widget_from_html` 渲染富文本
+- [x] 修复富文本无法输入：`NoteRichTextEditor` 自行持有稳定 `FocusNode` 和 `ScrollController`，正文变化重建时不再替换键盘焦点；保存/上传期间仅通过 `QuillController.readOnly` 禁用
+- [x] 修复富文本全屏后无法输入/卡死：全屏页使用独立 `QuillController` 副本，原编辑器和全屏编辑器不再共享同一控制器；退出前统一同步文档与选区，再通过 `PopScope` 弹出全屏路由，避免在 `dispose` 阶段触发原页面重建
+- [x] 修复详情页和“我的”页顶部状态栏空白：`NoteChromeBar` 和“我的”页身份头部自行吸收 `MediaQuery.padding.top`，主题色延伸至状态栏，正文背景保持在头部下方
+- [x] 笔记模块验证通过：`fvm flutter analyze lib/app.dart lib/page/my_page.dart lib/page/note test/page/note` 无问题，笔记测试 17 项全部通过（含富文本键盘输入、全屏编辑往返、HTML/Delta 往返、短列表零滚动位移且下拉刷新、普通笔记左滑、草稿点击编辑/仅删除、编辑页回填）；`renren-admin` Maven 编译成功
+- [x] 2026-12-15 禁用主 Tab 左右滑动切换：顶部和底部 `GSYTabBarWidget` 的 `PageView` 改为 `NeverScrollableScrollPhysics`，只保留点击 Tab / 侧栏切换，不影响页面内部横向轮播
+- [x] Tab 禁滑调整通过 `fvm flutter analyze lib/widget/gsy_tabbar_widget.dart test/widget/gsy_tabbar_widget_test.dart` 和 `gsy_tabbar_widget_test.dart`（4 项全部通过）
 - [x] 新增 `GSYMediaQuery.sanitizeViewInsets` 单元测试，覆盖正常刘海区、小米异常整窗顶部安全区和横向/纵向边合计占满窗口
 - [x] 在小米 `24129PN74C`、Android 15、横屏游戏上方 `369dp × 554dp` 自由窗口中验证 Release 包：笔记列表正常显示，无崩溃、ANR 或 Flutter 渲染异常
 - [x] 最终 Release 包已重新安装到真机，保留原应用数据
