@@ -112,6 +112,7 @@ class _HomePageState extends State<HomePage> {
       },
       child: GSYTabBarWidget(
         type: TabType.bottom,
+        useIndexedStack: true,
         // shell 顶层 host：dispose 时清 detail 栈，防御 logout / relogin
         // 快速切换场景下 GlobalKey reparent 到新树可能残留的栈。
         // 语义与副作用详见 [GSYTabBarWidget.clearDetailStackOnDispose]。

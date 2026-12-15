@@ -209,6 +209,7 @@ flutter:
 
   assets:
     - static/images/
+    - static/icons/tabbar/
     - static/file/
 
   fonts:

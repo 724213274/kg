@@ -201,6 +201,59 @@ void main() {
       expect(find.text('tabB'), findsOneWidget);
     });
 
+    testWidgets('useIndexedStack=true 时预挂载两个 Tab 并立即切换', (tester) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            home: MediaQuery(
+              data: const MediaQueryData(size: Size(393, 852)),
+              child: GSYTabBarWidget(
+                type: TabType.bottom,
+                useIndexedStack: true,
+                tabItems: const [
+                  Tab(text: 'A'),
+                  Tab(text: 'B'),
+                ],
+                tabViews: const [
+                  Center(child: Text('tabA')),
+                  Center(child: Text('tabB')),
+                ],
+                bottomBarBuilder: (_, _, onTap, _) => Row(
+                  children: [
+                    Expanded(
+                      child: TextButton(
+                        onPressed: () => onTap(0),
+                        child: const Text('A'),
+                      ),
+                    ),
+                    Expanded(
+                      child: TextButton(
+                        onPressed: () => onTap(1),
+                        child: const Text('B'),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(IndexedStack), findsOneWidget);
+      expect(find.byType(PageView), findsNothing);
+      expect(find.text('tabA', skipOffstage: false), findsOneWidget);
+      expect(find.text('tabB', skipOffstage: false), findsOneWidget);
+
+      await tester.tap(find.text('B'));
+      await tester.pump();
+
+      final stack = tester.widget<IndexedStack>(find.byType(IndexedStack));
+      expect(stack.index, 1);
+      expect(find.text('tabB'), findsOneWidget);
+    });
+
     testWidgets('左右拖动不切换 tab，也不会触发 detail 栈清理', (tester) async {
       final masterNavKey = GlobalKey<NavigatorState>();
       await tester.pumpWidget(

@@ -26,6 +26,8 @@ class NotePage extends StatefulWidget {
 
 class NotePageState extends State<NotePage> with AutomaticKeepAliveClientMixin {
   static const int _limit = 10;
+  static const String _addNoteFabAsset =
+      'static/images/note_add_pine_stack.png';
 
   final ScrollController scrollController = ScrollController();
   final TextEditingController _searchController = TextEditingController();
@@ -86,18 +88,22 @@ class NotePageState extends State<NotePage> with AutomaticKeepAliveClientMixin {
 
   void toggleSearch() {
     final open = !_searchOpen;
-    setState(() => _searchOpen = open);
     if (open) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _searchFocusNode.requestFocus();
-      });
+      // 只展开搜索栏，不主动抢焦点；用户点击输入框后再弹出键盘。
+      setState(() => _searchOpen = true);
       return;
     }
+    final hadKeyword = _keyword.isNotEmpty;
+    _searchFocusNode.unfocus();
     _searchDebounce?.cancel();
     _searchController.clear();
-    if (_keyword.isEmpty) return;
-    setState(() => _keyword = '');
-    _load(refresh: true);
+    setState(() {
+      _searchOpen = false;
+      if (hadKeyword) _keyword = '';
+    });
+    if (hadKeyword) {
+      _load(refresh: true);
+    }
   }
 
   void _onSearchChanged(String value) {
@@ -407,79 +413,105 @@ class NotePageState extends State<NotePage> with AutomaticKeepAliveClientMixin {
 
   Widget _buildSearchPanel() {
     final palette = context.noteTheme;
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 180),
-      height: _searchOpen ? 58 : 0,
-      color: palette.header,
-      padding: EdgeInsets.fromLTRB(16, 0, 16, _searchOpen ? 12 : 0),
-      child: _searchOpen
-          ? Row(
-              children: [
-                Expanded(
-                  child: SizedBox(
-                    height: 42,
-                    child: TextField(
-                      controller: _searchController,
-                      focusNode: _searchFocusNode,
-                      onChanged: _onSearchChanged,
-                      textInputAction: TextInputAction.search,
-                      style: TextStyle(color: palette.text, fontSize: 15),
-                      decoration: InputDecoration(
-                        hintText: '搜索标题或正文',
-                        hintStyle: NoteTextStyles.summary.copyWith(
-                          color: palette.subtext,
-                          fontSize: 15,
-                        ),
-                        prefixIcon: Icon(
-                          Icons.search_rounded,
-                          size: 19,
-                          color: palette.subtext,
-                        ),
-                        prefixIconConstraints: const BoxConstraints(
-                          minWidth: 38,
-                          minHeight: 38,
-                        ),
-                        filled: true,
-                        fillColor: palette.surface,
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 10,
-                        ),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(
-                            NoteMetrics.controlRadius,
+    return IgnorePointer(
+      ignoring: !_searchOpen,
+      child: ExcludeSemantics(
+        excluding: !_searchOpen,
+        child: ExcludeFocus(
+          excluding: !_searchOpen,
+          child: AnimatedSlide(
+            duration: const Duration(milliseconds: 180),
+            curve: Curves.easeOutCubic,
+            offset: _searchOpen ? Offset.zero : const Offset(0, -1),
+            child: AnimatedOpacity(
+              duration: const Duration(milliseconds: 140),
+              opacity: _searchOpen ? 1 : 0,
+              child: Container(
+                key: const ValueKey<String>('note-search-panel'),
+                height: 58,
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                decoration: BoxDecoration(
+                  color: palette.header,
+                  boxShadow: <BoxShadow>[
+                    BoxShadow(
+                      color: Colors.black.withAlpha(24),
+                      blurRadius: 10,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: SizedBox(
+                        height: 42,
+                        child: TextField(
+                          controller: _searchController,
+                          focusNode: _searchFocusNode,
+                          autofocus: false,
+                          onChanged: _onSearchChanged,
+                          textInputAction: TextInputAction.search,
+                          style: TextStyle(color: palette.text, fontSize: 15),
+                          decoration: InputDecoration(
+                            hintText: '搜索标题或正文',
+                            hintStyle: NoteTextStyles.summary.copyWith(
+                              color: palette.subtext,
+                              fontSize: 15,
+                            ),
+                            prefixIcon: Icon(
+                              Icons.search_rounded,
+                              size: 19,
+                              color: palette.subtext,
+                            ),
+                            prefixIconConstraints: const BoxConstraints(
+                              minWidth: 38,
+                              minHeight: 38,
+                            ),
+                            filled: true,
+                            fillColor: palette.surface,
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 10,
+                            ),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(
+                                NoteMetrics.controlRadius,
+                              ),
+                              borderSide: BorderSide.none,
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(
+                                NoteMetrics.controlRadius,
+                              ),
+                              borderSide: BorderSide.none,
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(
+                                NoteMetrics.controlRadius,
+                              ),
+                              borderSide: BorderSide.none,
+                            ),
                           ),
-                          borderSide: BorderSide.none,
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(
-                            NoteMetrics.controlRadius,
-                          ),
-                          borderSide: BorderSide.none,
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(
-                            NoteMetrics.controlRadius,
-                          ),
-                          borderSide: BorderSide.none,
                         ),
                       ),
                     ),
-                  ),
+                    const SizedBox(width: 10),
+                    TextButton(
+                      onPressed: toggleSearch,
+                      style: TextButton.styleFrom(
+                        foregroundColor: NoteColors.porcelain,
+                        minimumSize: const Size(42, 42),
+                        padding: EdgeInsets.zero,
+                      ),
+                      child: const Text('取消'),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 10),
-                TextButton(
-                  onPressed: toggleSearch,
-                  style: TextButton.styleFrom(
-                    foregroundColor: NoteColors.porcelain,
-                    minimumSize: const Size(42, 42),
-                    padding: EdgeInsets.zero,
-                  ),
-                  child: const Text('取消'),
-                ),
-              ],
-            )
-          : null,
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -489,71 +521,87 @@ class NotePageState extends State<NotePage> with AutomaticKeepAliveClientMixin {
     final palette = context.noteTheme;
     return Scaffold(
       backgroundColor: palette.background,
-      body: NoteRefreshSurface(
-        lockScroll: _lockListScroll,
-        controller: scrollController,
-        color: palette.coral,
-        backgroundColor: palette.surface,
-        onRefresh: () => _load(refresh: true),
-        onNotification: _onScrollNotification,
-        slivers: <Widget>[
-          SliverToBoxAdapter(child: _buildSearchPanel()),
-          SliverToBoxAdapter(
-            child: NoteWeeklySummary(
-              total: _total,
-              activeDays: _weeklyActiveDays,
-            ),
+      body: Stack(
+        clipBehavior: Clip.hardEdge,
+        children: [
+          NoteRefreshSurface(
+            lockScroll: _lockListScroll,
+            controller: scrollController,
+            color: palette.coral,
+            backgroundColor: palette.surface,
+            onRefresh: () => _load(refresh: true),
+            onNotification: _onScrollNotification,
+            slivers: <Widget>[
+              SliverToBoxAdapter(
+                child: NoteWeeklySummary(
+                  total: _total,
+                  activeDays: _weeklyActiveDays,
+                ),
+              ),
+              SliverPersistentHeader(
+                pinned: true,
+                delegate: _NoteFilterHeaderDelegate(
+                  backgroundColor: palette.background,
+                  shadowColor: palette.border.withAlpha(80),
+                  child: NoteFilterStack(
+                    subject: _subject,
+                    status: _status,
+                    onSubjectChanged: _selectSubject,
+                    onStatusChanged: _selectStatus,
+                  ),
+                ),
+              ),
+              if (_notes.isEmpty)
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: _buildState(context),
+                )
+              else
+                SliverPadding(
+                  padding: EdgeInsets.fromLTRB(
+                    16,
+                    16,
+                    16,
+                    // _lockListScroll ? 72 : 96,
+                    0,
+                  ),
+                  sliver: SliverList.builder(
+                    itemCount: _notes.length + (_error == null ? 0 : 1),
+                    itemBuilder: (context, index) {
+                      if (index >= _notes.length) {
+                        return _buildLoadMoreError();
+                      }
+                      return _renderNoteItem(
+                        context,
+                        _notes[index],
+                        featured: _notes.length != 2 && index == 0,
+                      );
+                    },
+                  ),
+                ),
+            ],
           ),
-          SliverPersistentHeader(
-            pinned: true,
-            delegate: _NoteFilterHeaderDelegate(
-              backgroundColor: palette.background,
-              shadowColor: palette.border.withAlpha(80),
-              child: NoteFilterStack(
-                subject: _subject,
-                status: _status,
-                onSubjectChanged: _selectSubject,
-                onStatusChanged: _selectStatus,
-              ),
-            ),
-          ),
-          if (_notes.isEmpty)
-            SliverFillRemaining(
-              hasScrollBody: false,
-              child: _buildState(context),
-            )
-          else
-            SliverPadding(
-              padding: EdgeInsets.fromLTRB(
-                16,
-                16,
-                16,
-                // _lockListScroll ? 72 : 96,
-                0,
-              ),
-              sliver: SliverList.builder(
-                itemCount: _notes.length + (_error == null ? 0 : 1),
-                itemBuilder: (context, index) {
-                  if (index >= _notes.length) {
-                    return _buildLoadMoreError();
-                  }
-                  return _renderNoteItem(
-                    context,
-                    _notes[index],
-                    featured: _notes.length != 2 && index == 0,
-                  );
-                },
-              ),
-            ),
+          Positioned(top: 0, left: 0, right: 0, child: _buildSearchPanel()),
         ],
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: _loading ? null : _showUploadPage,
-        backgroundColor: palette.coral,
-        foregroundColor: Colors.white,
-        elevation: 2,
+        backgroundColor: Colors.transparent,
+        foregroundColor: Colors.transparent,
+        splashColor: Colors.transparent,
+        hoverColor: Colors.transparent,
+        focusColor: Colors.transparent,
+        elevation: 6,
+        highlightElevation: 10,
+        disabledElevation: 6,
         shape: const CircleBorder(),
-        child: const Icon(Icons.add_rounded, size: 30),
+        clipBehavior: Clip.antiAlias,
+        child: Image.asset(
+          _addNoteFabAsset,
+          width: 70,
+          height: 70,
+          fit: BoxFit.cover,
+        ),
       ),
     );
   }

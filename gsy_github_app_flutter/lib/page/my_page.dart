@@ -29,8 +29,8 @@ class MyPage extends StatefulWidget {
 
 class MyPageState extends State<MyPage> with AutomaticKeepAliveClientMixin {
   final ScrollController scrollController = ScrollController();
-  String? _renrenUsername;
-  String _versionName = 'v1.0.0';
+  final ValueNotifier<String?> _renrenUsername = ValueNotifier<String?>(null);
+  final ValueNotifier<String> _versionName = ValueNotifier<String>('v1.0.0');
 
   @override
   bool get wantKeepAlive => true;
@@ -50,12 +50,10 @@ class MyPageState extends State<MyPage> with AutomaticKeepAliveClientMixin {
       packageInfo = null;
     }
     if (!mounted) return;
-    setState(() {
-      _renrenUsername = username;
-      if (packageInfo != null && packageInfo.version.isNotEmpty) {
-        _versionName = 'v${packageInfo.version}';
-      }
-    });
+    _renrenUsername.value = username;
+    if (packageInfo != null && packageInfo.version.isNotEmpty) {
+      _versionName.value = 'v${packageInfo.version}';
+    }
   }
 
   void scrollToTop() {
@@ -70,6 +68,8 @@ class MyPageState extends State<MyPage> with AutomaticKeepAliveClientMixin {
   @override
   void dispose() {
     scrollController.dispose();
+    _renrenUsername.dispose();
+    _versionName.dispose();
     super.dispose();
   }
 
@@ -78,7 +78,8 @@ class MyPageState extends State<MyPage> with AutomaticKeepAliveClientMixin {
       context: context,
       builder: (context) => AboutDialog(
         applicationName: context.l10n.app_name,
-        applicationVersion: '${context.l10n.app_version}: $_versionName',
+        applicationVersion:
+            '${context.l10n.app_version}: ${_versionName.value}',
         applicationIcon: Image.asset(
           GSYICons.DEFAULT_USER_ICON,
           width: 50,
@@ -109,11 +110,6 @@ class MyPageState extends State<MyPage> with AutomaticKeepAliveClientMixin {
 
   Widget _buildHeader(BuildContext context, User user) {
     final palette = context.noteTheme;
-    final name = user.name?.trim().isNotEmpty == true
-        ? user.name!
-        : (user.login?.trim().isNotEmpty == true
-              ? user.login!
-              : (_renrenUsername ?? 'admin'));
     return Container(
       width: double.infinity,
       color: palette.header,
@@ -138,29 +134,39 @@ class MyPageState extends State<MyPage> with AutomaticKeepAliveClientMixin {
               ),
               const SizedBox(width: 16),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: NoteColors.porcelain,
-                        fontSize: 20,
-                        height: 1.2,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      '把每天的进步留下来',
-                      style: TextStyle(
-                        color: NoteColors.porcelain.withAlpha(175),
-                        fontSize: 12,
-                      ),
-                    ),
-                  ],
+                child: ValueListenableBuilder<String?>(
+                  valueListenable: _renrenUsername,
+                  builder: (context, renrenUsername, _) {
+                    final name = user.name?.trim().isNotEmpty == true
+                        ? user.name!
+                        : (user.login?.trim().isNotEmpty == true
+                              ? user.login!
+                              : (renrenUsername ?? 'admin'));
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: NoteColors.porcelain,
+                            fontSize: 20,
+                            height: 1.2,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          '把每天的进步留下来',
+                          style: TextStyle(
+                            color: NoteColors.porcelain.withAlpha(175),
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
+                    );
+                  },
                 ),
               ),
             ],
@@ -181,7 +187,6 @@ class MyPageState extends State<MyPage> with AutomaticKeepAliveClientMixin {
       builder: (context, ref, _) {
         final palette = context.noteTheme;
         final themeData = ref.watch(appThemeStateProvider);
-        final vibrationEnable = ref.watch(appVibrationStateProvider);
         final greyEnable = ref.watch(appGrepStateProvider);
         final forceFull = ref.watch(appForceFullScreenDetailStateProvider);
         final darkMode = themeData.brightness == Brightness.dark;
@@ -234,23 +239,6 @@ class MyPageState extends State<MyPage> with AutomaticKeepAliveClientMixin {
                               onTap: () => CommonUtils.showLanguageDialog(ref),
                               trailing: ValueChevron(
                                 value: _languageLabel(context),
-                              ),
-                            ),
-                            SettingsRow(
-                              label: context.l10n.home_vibration,
-                              delegateTrailingTap: true,
-                              onTap: () {
-                                ref
-                                    .read(appVibrationStateProvider.notifier)
-                                    .changeVibration(!vibrationEnable);
-                              },
-                              trailing: NotePreferenceSwitch(
-                                value: vibrationEnable,
-                                onChanged: (value) {
-                                  ref
-                                      .read(appVibrationStateProvider.notifier)
-                                      .changeVibration(value);
-                                },
                               ),
                             ),
                             SettingsRow(
@@ -317,7 +305,11 @@ class MyPageState extends State<MyPage> with AutomaticKeepAliveClientMixin {
                               onLongPress: () {
                                 NavigatorUtils.goDebugDataPage(context);
                               },
-                              trailing: ValueChevron(value: _versionName),
+                              trailing: ValueListenableBuilder<String>(
+                                valueListenable: _versionName,
+                                builder: (context, version, _) =>
+                                    ValueChevron(value: version),
+                              ),
                             ),
                           ],
                         ),

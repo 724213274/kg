@@ -67,6 +67,13 @@ class GSYTabBarWidget extends ConsumerStatefulWidget {
   /// Material NavigationRail / Cupertino / 第三方 adaptive 库的差异。
   final List<GSYAdaptiveDestination>? railDestinations;
 
+  /// 是否提前挂载全部 [tabViews] 并用 `IndexedStack` 切换。
+  ///
+  /// 首页只有“笔记/我的”两个 Tab，开启后可避免第一次点击时才创建
+  /// “我的”页面造成的 UI 线程掉帧；其它 Tab 容器（例如详情页顶部 Tab）
+  /// 继续保持默认 `PageView` 行为和原有契约。
+  final bool useIndexedStack;
+
   /// 只在**shell 顶层 host**（HomePage 那个 tabbar）传 true。
   ///
   /// 语义：这个 tabbar **切 tab 时**（`_navigationTapClick` /
@@ -118,6 +125,7 @@ class GSYTabBarWidget extends ConsumerStatefulWidget {
     this.onPageChanged,
     this.railDestinations,
     this.clearDetailStackOnDispose = false,
+    this.useIndexedStack = false,
   });
 
   @override
@@ -289,7 +297,13 @@ class _GSYTabBarState extends ConsumerState<GSYTabBarWidget>
     setState(() {
       _index = index;
     });
-    _tabController!.animateTo(index);
+    if (widget.type == TabType.top || widget.bottomBarBuilder == null) {
+      _tabController!.animateTo(index);
+    } else {
+      // 自定义底栏直接用 selectedIndex 绘制选中态，不消费 TabController。
+      // 跳过 300ms 隐藏动画，避免每次切 Tab 白跑约 20 帧。
+      _tabController!.index = index;
+    }
     // M2 修复（reviewer 2026-09-02）：与 _navigationPageChanged 对称，
     // 覆盖"用户 tap rail / 底部 tab"这条路径的 detail 清栈。
     // 顺序订正（reviewer 2026-09-03）：把 popDetailToRoot 放到
@@ -318,10 +332,12 @@ class _GSYTabBarState extends ConsumerState<GSYTabBarWidget>
     // 避免手算 MediaQuery.width * index 在横屏 / 分屏 / 折叠屏下算错。
     // 再包一层 addPostFrameCallback，保证在当前帧 layout 稳定后再跳，
     // 否则连续点 tab 时可能撞上旧的 viewportDimension。
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_pageController.hasClients) return;
-      _pageController.jumpToPage(index);
-    });
+    if (!(widget.type == TabType.bottom && widget.useIndexedStack)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || !_pageController.hasClients) return;
+        _pageController.jumpToPage(index);
+      });
+    }
     widget.onSinglePress?.call(index);
   }
 
@@ -382,12 +398,18 @@ class _GSYTabBarState extends ConsumerState<GSYTabBarWidget>
     // P1 阶段只切换导航容器（Rail vs BottomTabBar），
     // 卡片限宽推迟到 P2 逐页处理：直接对整 tabView 限宽会
     // 让 MyPage 顶部 5 列 stats 在 720dp 下右侧溢出。
-    final Widget pageBody = PageView(
-      controller: _pageController,
-      physics: const NeverScrollableScrollPhysics(),
-      onPageChanged: _navigationPageChanged,
-      children: widget.tabViews!,
-    );
+    final Widget pageBody = widget.useIndexedStack
+        ? IndexedStack(
+            index: _index,
+            sizing: StackFit.expand,
+            children: widget.tabViews!,
+          )
+        : PageView(
+            controller: _pageController,
+            physics: const NeverScrollableScrollPhysics(),
+            onPageChanged: _navigationPageChanged,
+            children: widget.tabViews!,
+          );
 
     if (useRail) {
       // medium / expanded 尺寸走 rail：
