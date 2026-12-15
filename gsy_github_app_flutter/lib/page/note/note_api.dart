@@ -53,6 +53,8 @@ class RenrenNote {
   final String? createDate;
   final String? updateDate;
 
+  bool get isDraft => status == '草稿';
+
   const new({
     required this.id,
     required this.title,
@@ -126,6 +128,7 @@ class RenrenNotePage {
 }
 
 class RenrenNoteDraft {
+  final String? id;
   final String title;
   final String subject;
   final String status;
@@ -133,6 +136,7 @@ class RenrenNoteDraft {
   final List<RenrenNoteMedia> media;
 
   const new({
+    this.id,
     required this.title,
     required this.subject,
     required this.status,
@@ -261,28 +265,76 @@ class RenrenNoteApi {
     try {
       final response = await _dio.post<dynamic>(
         '/note',
-        data: {
-          'title': draft.title,
-          'subject': draft.subject,
-          'status': draft.status,
-          'content': draft.content,
-          'media': draft.media
-              .map(
-                (item) => {
-                  'type': item.type,
-                  'name': item.name,
-                  'url': item.url,
-                  'size': item.size,
-                },
-              )
-              .toList(),
-        },
+        data: _draftPayload(draft),
         options: Options(headers: {'token': token}),
       );
       _responseData(response.data, fallback: '笔记保存失败');
     } on DioException catch (e) {
       throw _dioException(e, fallback: '笔记保存失败');
     }
+  }
+
+  static Future<void> update(RenrenNoteDraft draft) async {
+    final token = await RenrenApi.getToken();
+    if (token == null) {
+      throw const RenrenApiException(-1, '登录已失效，请重新登录');
+    }
+    final id = draft.id?.trim() ?? '';
+    if (id.isEmpty) {
+      throw const RenrenApiException(-1, '缺少笔记 ID，无法更新');
+    }
+
+    try {
+      final response = await _dio.put<dynamic>(
+        '/note',
+        data: <String, dynamic>{'id': id, ..._draftPayload(draft)},
+        options: Options(headers: {'token': token}),
+      );
+      _responseData(response.data, fallback: '笔记更新失败');
+    } on DioException catch (e) {
+      throw _dioException(e, fallback: '笔记更新失败');
+    }
+  }
+
+  static Future<void> delete(String id) async {
+    final token = await RenrenApi.getToken();
+    if (token == null) {
+      throw const RenrenApiException(-1, '登录已失效，请重新登录');
+    }
+    final normalizedId = id.trim();
+    if (normalizedId.isEmpty) {
+      throw const RenrenApiException(-1, '缺少笔记 ID，无法删除');
+    }
+
+    try {
+      final response = await _dio.delete<dynamic>(
+        '/note',
+        data: <String>[normalizedId],
+        options: Options(headers: {'token': token}),
+      );
+      _responseData(response.data, fallback: '笔记删除失败');
+    } on DioException catch (e) {
+      throw _dioException(e, fallback: '笔记删除失败');
+    }
+  }
+
+  static Map<String, dynamic> _draftPayload(RenrenNoteDraft draft) {
+    return <String, dynamic>{
+      'title': draft.title,
+      'subject': draft.subject,
+      'status': draft.status,
+      'content': draft.content,
+      'media': draft.media
+          .map(
+            (item) => <String, dynamic>{
+              'type': item.type,
+              'name': item.name,
+              'url': item.url,
+              'size': item.size,
+            },
+          )
+          .toList(growable: false),
+    };
   }
 
   static Map<String, dynamic> _responseData(

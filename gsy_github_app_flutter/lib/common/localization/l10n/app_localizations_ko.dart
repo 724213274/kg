@@ -13,7 +13,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get welcomeMessage => 'Flutter에 오신 것을 환영합니다';
 
   @override
-  String get app_name => 'GSYGithubApp';
+  String get app_name => '今日有进';
 
   @override
   String get app_ok => '확인';

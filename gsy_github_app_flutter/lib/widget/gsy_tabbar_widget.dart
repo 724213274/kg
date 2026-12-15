@@ -360,6 +360,7 @@ class _GSYTabBarState extends ConsumerState<GSYTabBarWidget>
         ),
         body: PageView(
           controller: _pageController,
+          physics: const NeverScrollableScrollPhysics(),
           onPageChanged: _navigationPageChanged,
           children: widget.tabViews!,
         ),
@@ -383,6 +384,7 @@ class _GSYTabBarState extends ConsumerState<GSYTabBarWidget>
     // 让 MyPage 顶部 5 列 stats 在 720dp 下右侧溢出。
     final Widget pageBody = PageView(
       controller: _pageController,
+      physics: const NeverScrollableScrollPhysics(),
       onPageChanged: _navigationPageChanged,
       children: widget.tabViews!,
     );

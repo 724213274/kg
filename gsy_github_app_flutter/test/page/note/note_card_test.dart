@@ -1,5 +1,6 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gsy_github_app_flutter/page/note/note_api.dart';
 import 'package:gsy_github_app_flutter/page/note/note_card.dart';
@@ -204,7 +205,13 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(393, 852));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
-    await tester.pumpWidget(const MaterialApp(home: NoteUploadDialog()));
+    await tester.pumpWidget(
+      const MaterialApp(
+        localizationsDelegates:
+            FlutterQuillLocalizations.localizationsDelegates,
+        home: NoteUploadDialog(),
+      ),
+    );
 
     expect(find.text('上传笔记'), findsOneWidget);
     expect(find.text('请填写标题后再发布'), findsNothing);
@@ -213,6 +220,144 @@ void main() {
     await tester.tap(find.text('发布'));
     await tester.pump();
     expect(find.text('请填写标题后再发布'), findsOneWidget);
+  });
+
+  testWidgets('NoteUploadDialog rich editor accepts keyboard input', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(393, 1100));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      const MaterialApp(
+        localizationsDelegates:
+            FlutterQuillLocalizations.localizationsDelegates,
+        home: NoteUploadDialog(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final rawEditor = tester.state<QuillRawEditorState>(
+      find.byType(QuillRawEditor),
+    );
+    rawEditor.requestKeyboard();
+    await tester.pumpAndSettle();
+    tester.testTextInput.updateEditingValue(
+      const TextEditingValue(
+        text: '富文本输入测试\n',
+        selection: TextSelection.collapsed(offset: 7),
+      ),
+    );
+    await tester.pump();
+
+    final state = tester.state<NoteUploadDialogState>(
+      find.byType(NoteUploadDialog),
+    );
+    expect(state.contentController.document.toPlainText(), contains('富文本输入测试'));
+    expect(rawEditor.widget.config.focusNode.hasFocus, isTrue);
+  });
+
+  testWidgets('富文本可全屏编辑并恢复原大小，内容保持不变', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(393, 852));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      const MaterialApp(
+        localizationsDelegates:
+            FlutterQuillLocalizations.localizationsDelegates,
+        home: NoteUploadDialog(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final state = tester.state<NoteUploadDialogState>(
+      find.byType(NoteUploadDialog),
+    );
+    state.contentController.replaceText(
+      0,
+      0,
+      '全屏编辑内容',
+      const TextSelection.collapsed(offset: 6),
+    );
+    await tester.pump();
+    final normalHeight = tester.getSize(find.byType(QuillEditor)).height;
+
+    await tester.tap(find.byTooltip('全屏编辑'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('全屏编辑'), findsOneWidget);
+    expect(find.byTooltip('恢复原大小'), findsOneWidget);
+    expect(
+      tester.getSize(find.byType(QuillEditor)).height,
+      greaterThan(normalHeight),
+    );
+
+    final fullscreenEditor = tester.state<QuillRawEditorState>(
+      find.byType(QuillRawEditor),
+    );
+    fullscreenEditor.requestKeyboard();
+    await tester.pumpAndSettle();
+    tester.testTextInput.updateEditingValue(
+      const TextEditingValue(
+        text: '全屏编辑内容新增\n',
+        selection: TextSelection.collapsed(offset: 8),
+      ),
+    );
+    await tester.pump();
+    expect(fullscreenEditor.widget.config.focusNode.hasFocus, isTrue);
+
+    await tester.tap(find.byTooltip('恢复原大小'));
+    await tester.pumpAndSettle();
+
+    expect(find.byTooltip('全屏编辑'), findsOneWidget);
+    expect(find.byTooltip('恢复原大小'), findsNothing);
+    expect(
+      state.contentController.document.toPlainText(),
+      contains('全屏编辑内容新增'),
+    );
+  });
+
+  testWidgets('NoteUploadDialog supports editing with prefilled fields', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(393, 852));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    const note = RenrenNote(
+      id: '123',
+      title: '草稿标题',
+      subject: '行测',
+      status: '草稿',
+      type: '图文',
+      cover: '',
+      summary: '草稿摘要',
+      content: '待继续编辑的正文',
+      media: [
+        RenrenNoteMedia(
+          type: 'image',
+          name: 'draft.png',
+          url: 'https://example.com/draft.png',
+        ),
+      ],
+      creatorName: 'admin',
+      creatorNameID: 1,
+    );
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        localizationsDelegates:
+            FlutterQuillLocalizations.localizationsDelegates,
+        home: NoteUploadDialog(initialNote: note),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('编辑笔记'), findsOneWidget);
+    expect(find.text('更新草稿'), findsOneWidget);
+    expect(find.text('更新发布'), findsOneWidget);
+    final state = tester.state<NoteUploadDialogState>(
+      find.byType(NoteUploadDialog),
+    );
+    expect(state.titleController.text, '草稿标题');
+    expect(state.contentController.document.toPlainText().trim(), '待继续编辑的正文');
+    expect(find.text('draft.png'), findsOneWidget);
   });
 
   testWidgets('NoteMediaCarousel uses half-height 8:5 layout', (tester) async {

@@ -48,8 +48,7 @@ void main() {
                           Center(child: Text('tabA')),
                           Center(child: Text('tabB')),
                         ],
-                        clearDetailStackOnDispose:
-                            clearDetailStackOnDispose,
+                        clearDetailStackOnDispose: clearDetailStackOnDispose,
                       ),
                     ),
                   ),
@@ -90,40 +89,46 @@ void main() {
   }
 
   group('_navigationTapClick 门控（tap tab 切换）', () {
-    testWidgets(
-        'clearDetailStackOnDispose=false（detail 内嵌 tabbar）'
-        '→ tap 切 tab 不弹 detail 栈，宿主保留',
-        (tester) async {
+    testWidgets('clearDetailStackOnDispose=false（detail 内嵌 tabbar）'
+        '→ tap 切 tab 不弹 detail 栈，宿主保留', (tester) async {
       final masterNavKey = GlobalKey<NavigatorState>();
-      await tester.pumpWidget(buildHarness(
-        clearDetailStackOnDispose: false,
-        masterNavKey: masterNavKey,
-      ));
+      await tester.pumpWidget(
+        buildHarness(
+          clearDetailStackOnDispose: false,
+          masterNavKey: masterNavKey,
+        ),
+      );
       await tester.pumpAndSettle();
       await pushSentinelDetail();
       await tester.pumpAndSettle();
-      expect(detailStackHasSentinel(), true,
-          reason: '前置：detail 栈里已挂了 sentinel route');
+      expect(
+        detailStackHasSentinel(),
+        true,
+        reason: '前置：detail 栈里已挂了 sentinel route',
+      );
 
       // tap 第二个 tab（TabBar 的 onTap → _navigationTapClick）
       await tester.tap(find.text('B'));
       await tester.pumpAndSettle();
 
-      expect(detailStackHasSentinel(), true,
-          reason:
-              'flag=false 时 tap 切 tab 不应调用 popDetailToRoot，'
-              '否则会把宿主 RepositoryDetailPage 自己弹掉');
+      expect(
+        detailStackHasSentinel(),
+        true,
+        reason:
+            'flag=false 时 tap 切 tab 不应调用 popDetailToRoot，'
+            '否则会把宿主 RepositoryDetailPage 自己弹掉',
+      );
     });
 
-    testWidgets(
-        'clearDetailStackOnDispose=true（shell 顶层 host）'
-        '→ tap 切 tab 触发 popDetailToRoot，跨 master tab 语义收敛',
-        (tester) async {
+    testWidgets('clearDetailStackOnDispose=true（shell 顶层 host）'
+        '→ tap 切 tab 触发 popDetailToRoot，跨 master tab 语义收敛', (tester) async {
       final masterNavKey = GlobalKey<NavigatorState>();
-      await tester.pumpWidget(buildHarness(
-        clearDetailStackOnDispose: true,
-        masterNavKey: masterNavKey,
-      ));
+      await tester.pumpWidget(
+        buildHarness(
+          clearDetailStackOnDispose: true,
+          masterNavKey: masterNavKey,
+        ),
+      );
       await tester.pumpAndSettle();
       await pushSentinelDetail();
       await tester.pumpAndSettle();
@@ -132,33 +137,95 @@ void main() {
       await tester.tap(find.text('B'));
       await tester.pumpAndSettle();
 
-      expect(detailStackHasSentinel(), false,
-          reason:
-              'flag=true 时 shell 顶层 tabbar 切 tab 应清空 detail 栈，'
-              '避免"Trend 打开 A → 切 Dynamic tab 右列仍显示 A"的错位');
+      expect(
+        detailStackHasSentinel(),
+        false,
+        reason:
+            'flag=true 时 shell 顶层 tabbar 切 tab 应清空 detail 栈，'
+            '避免"Trend 打开 A → 切 Dynamic tab 右列仍显示 A"的错位',
+      );
     });
   });
 
-  group('_navigationPageChanged 门控（PageView 滑动切换）', () {
-    testWidgets(
-        'clearDetailStackOnDispose=false 时 PageView 滑动不弹 detail 栈',
-        (tester) async {
+  group('Tab PageView 只允许点击切换', () {
+    testWidgets('底部 tab 左右拖动不切页，点击仍可切换', (tester) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            home: MediaQuery(
+              data: const MediaQueryData(size: Size(393, 852)),
+              child: GSYTabBarWidget(
+                type: TabType.bottom,
+                tabItems: const [
+                  Tab(text: 'A'),
+                  Tab(text: 'B'),
+                ],
+                tabViews: const [
+                  Center(child: Text('tabA')),
+                  Center(child: Text('tabB')),
+                ],
+                bottomBarBuilder: (_, _, onTap, _) => Row(
+                  children: [
+                    Expanded(
+                      child: TextButton(
+                        onPressed: () => onTap(0),
+                        child: const Text('A'),
+                      ),
+                    ),
+                    Expanded(
+                      child: TextButton(
+                        onPressed: () => onTap(1),
+                        child: const Text('B'),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final pageView = tester.widget<PageView>(find.byType(PageView));
+      expect(pageView.physics, isA<NeverScrollableScrollPhysics>());
+      expect(pageView.controller!.page, 0);
+
+      await tester.drag(find.text('tabA'), const Offset(-400, 0));
+      await tester.pumpAndSettle();
+      expect(pageView.controller!.page, 0);
+
+      await tester.tap(find.text('B'));
+      await tester.pumpAndSettle();
+      expect(pageView.controller!.page, 1);
+      expect(find.text('tabB'), findsOneWidget);
+    });
+
+    testWidgets('左右拖动不切换 tab，也不会触发 detail 栈清理', (tester) async {
       final masterNavKey = GlobalKey<NavigatorState>();
-      await tester.pumpWidget(buildHarness(
-        clearDetailStackOnDispose: false,
-        masterNavKey: masterNavKey,
-      ));
+      await tester.pumpWidget(
+        buildHarness(
+          clearDetailStackOnDispose: false,
+          masterNavKey: masterNavKey,
+        ),
+      );
       await tester.pumpAndSettle();
       await pushSentinelDetail();
       await tester.pumpAndSettle();
 
-      // 水平滑动 PageView 到第二页；PageView 的 onPageChanged →
-      // _navigationPageChanged，flag=false 应不清栈
+      final pageView = tester.widget<PageView>(find.byType(PageView));
+      expect(pageView.physics, isA<NeverScrollableScrollPhysics>());
+      expect(pageView.controller!.page, 0);
+
       await tester.drag(find.text('tabA'), const Offset(-600, 0));
       await tester.pumpAndSettle();
 
-      expect(detailStackHasSentinel(), true,
-          reason: 'flag=false 时 pageChange 也不应清 detail 栈');
+      expect(pageView.controller!.page, 0);
+      expect(
+        detailStackHasSentinel(),
+        true,
+        reason: '横向拖动被禁用后不应触发 PageView 切页及 detail 栈清理',
+      );
     });
   });
 }

@@ -97,6 +97,11 @@ dependencies:
   # Dart 官方 HTML 解析器，用于把 GitHub 评论 body 里内嵌的 HTML 白名单标签
   # 前置转成 Markdown 等价语法（flutter_markdown_plus 本身不支持 inline HTML）
   html: 0.15.5
+  # 笔记正文富文本编辑：Quill 存编辑态，保存时转回后端已有的 HTML 格式。
+  flutter_quill: 11.6.0
+  flutter_quill_delta_from_html: 1.5.3
+  # 笔记详情按后端 HTML 做富文本渲染。
+  flutter_widget_from_html: 0.18.0
   device_info_plus: 13.2.0
   url_launcher: 6.3.2
   google_fonts: 6.2.1
@@ -143,7 +148,7 @@ dev_dependencies:
     sdk: flutter
 
 patrol:
-  app_name: GSYGithubApp
+  app_name: 今日有进
   test_directory: patrol_test
   android:
     package_name: com.shuyu.gsygithub.gsygithubappflutter

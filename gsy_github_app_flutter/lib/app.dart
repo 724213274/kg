@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter_quill/flutter_quill.dart'
+    show FlutterQuillLocalizations;
 import 'package:flutter_redux/flutter_redux.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gsy_github_app_flutter/common/event/http_error_event.dart';
@@ -138,7 +140,10 @@ class _FlutterReduxAppState extends State<FlutterReduxApp>
 
                     ///多语言实现代理
                     localizationsDelegates:
-                        AppLocalizations.localizationsDelegates,
+                        const <LocalizationsDelegate<dynamic>>[
+                          ...AppLocalizations.localizationsDelegates,
+                          FlutterQuillLocalizations.delegate,
+                        ],
                     supportedLocales: [effectiveLocale],
                     locale: effectiveLocale,
                     theme: themeData,

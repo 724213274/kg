@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_quill/flutter_quill.dart';
 import 'package:gsy_github_app_flutter/common/net/renren_api.dart';
 import 'package:gsy_github_app_flutter/common/style/note_style.dart';
 
@@ -6,11 +7,15 @@ import 'note_api.dart';
 import 'note_design.dart';
 import 'note_file_picker_stub.dart'
     if (dart.library.html) 'note_file_picker_web.dart';
+import 'note_rich_text.dart';
+import 'note_rich_text_editor.dart';
 
-enum NoteUploadResult { created, authExpired }
+enum NoteUploadResult { created, updated, authExpired }
 
 class NoteUploadDialog extends StatefulWidget {
-  const new({super.key});
+  final RenrenNote? initialNote;
+
+  const new({super.key, this.initialNote});
 
   @override
   NoteUploadDialogState createState() => NoteUploadDialogState();
@@ -18,10 +23,11 @@ class NoteUploadDialog extends StatefulWidget {
 
 class NoteUploadDialogState extends State<NoteUploadDialog> {
   static const int _maxFileSize = 100 * 1024 * 1024;
+  static const int _maxContentLength = 5000;
 
   final TextEditingController titleController = TextEditingController();
-  final TextEditingController contentController = TextEditingController();
   final List<RenrenNoteMedia> media = <RenrenNoteMedia>[];
+  late final QuillController contentController;
 
   String subject = '申论';
   String? error;
@@ -30,10 +36,25 @@ class NoteUploadDialogState extends State<NoteUploadDialog> {
   bool uploading = false;
 
   bool get busy => saving || uploading;
+  bool get editing => widget.initialNote != null;
 
   @override
   void initState() {
     super.initState();
+    final initial = widget.initialNote;
+    final delta = noteHtmlToDelta(initial?.content ?? '');
+    final document = Document.fromJson(delta.toJson());
+    contentController = QuillController(
+      document: document,
+      selection: TextSelection.collapsed(offset: document.length - 1),
+    );
+    if (initial != null) {
+      titleController.text = initial.title;
+      if (initial.subject == '行测' || initial.subject == '申论') {
+        subject = initial.subject;
+      }
+      media.addAll(initial.media);
+    }
     titleController.addListener(_onTitleChanged);
     contentController.addListener(_onContentChanged);
   }
@@ -54,7 +75,9 @@ class NoteUploadDialogState extends State<NoteUploadDialog> {
     setState(() => showTitleError = false);
   }
 
-  void _onContentChanged() => setState(() {});
+  void _onContentChanged() {
+    if (mounted) setState(() {});
+  }
 
   bool _isAuthFailure(RenrenApiException exception) {
     final message = exception.message;
@@ -139,24 +162,35 @@ class NoteUploadDialogState extends State<NoteUploadDialog> {
       setState(() => showTitleError = true);
       return;
     }
+    final plainContent = contentController.document.toPlainText().trim();
+    if (plainContent.length > _maxContentLength) {
+      setState(() => error = '正文不能超过 $_maxContentLength 字');
+      return;
+    }
     if (uploading) return;
+    final htmlContent = noteDeltaToHtml(contentController.document.toDelta());
 
     setState(() {
       saving = true;
       error = null;
     });
     try {
-      await RenrenNoteApi.create(
-        RenrenNoteDraft(
-          title: title.isEmpty ? '未命名学习笔记' : title,
-          subject: subject,
-          status: status,
-          content: contentController.text.trim(),
-          media: List<RenrenNoteMedia>.unmodifiable(media),
-        ),
+      final draft = RenrenNoteDraft(
+        id: widget.initialNote?.id,
+        title: title.isEmpty ? '未命名学习笔记' : title,
+        subject: subject,
+        status: status,
+        content: htmlContent,
+        media: List<RenrenNoteMedia>.unmodifiable(media),
       );
+      if (editing) {
+        await RenrenNoteApi.update(draft);
+      } else {
+        await RenrenNoteApi.create(draft);
+      }
       if (!mounted) return;
-      Navigator.of(context).pop(NoteUploadResult.created);
+      Navigator.of(context)
+          .pop(editing ? NoteUploadResult.updated : NoteUploadResult.created);
     } on RenrenApiException catch (exception) {
       if (_isAuthFailure(exception)) {
         await _closeWithAuthExpired();
@@ -176,156 +210,147 @@ class NoteUploadDialogState extends State<NoteUploadDialog> {
     return Scaffold(
       backgroundColor: palette.background,
       resizeToAvoidBottomInset: true,
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            NoteChromeBar(
-              title: '上传笔记',
-              onBack: busy ? null : () => Navigator.of(context).maybePop(),
-            ),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(16, 22, 16, 112),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _label('标题'),
-                    const SizedBox(height: 8),
-                    TextField(
-                      controller: titleController,
-                      enabled: !busy,
-                      maxLength: 80,
-                      style: TextStyle(color: palette.text, fontSize: 16),
-                      decoration: _inputDecoration(
-                        hint: '给这篇笔记起个标题',
-                        invalid: showTitleError,
-                      ).copyWith(counterText: ''),
-                    ),
-                    if (showTitleError)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 7),
-                        child: Row(
-                          children: [
-                            _ErrorDot(),
-                            SizedBox(width: 8),
-                            Text(
-                              '请填写标题后再发布',
-                              style: TextStyle(
-                                color: palette.coral,
-                                fontSize: 13,
-                              ),
-                            ),
-                          ],
+      body: Column(
+        children: [
+          NoteChromeBar(
+            title: editing ? '编辑笔记' : '上传笔记',
+            onBack: busy ? null : () => Navigator.of(context).maybePop(),
+          ),
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(16, 22, 16, 112),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _label('标题'),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: titleController,
+                    enabled: !busy,
+                    maxLength: 80,
+                    style: TextStyle(color: palette.text, fontSize: 16),
+                    decoration:
+                        _inputDecoration(
+                          hint: '给这篇笔记起个标题',
+                          invalid: showTitleError,
+                        ).copyWith(
+                          counterText: '',
+                          contentPadding: const EdgeInsets.symmetric(
+                            vertical: 10,
+                            horizontal: 12,
+                          ), // 加这里
                         ),
-                      ),
-                    const SizedBox(height: 22),
-                    _label('科目'),
-                    const SizedBox(height: 4),
-                    Container(
-                      height: 45,
-                      decoration: BoxDecoration(
-                        border: Border(
-                          bottom: BorderSide(color: palette.border),
-                        ),
-                      ),
+                  ),
+                  if (showTitleError)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 7),
                       child: Row(
                         children: [
-                          _subjectTab('行测'),
-                          const SizedBox(width: 24),
-                          _subjectTab('申论'),
+                          _ErrorDot(),
+                          SizedBox(width: 8),
+                          Text(
+                            '请填写标题后再发布',
+                            style: TextStyle(
+                              color: palette.coral,
+                              fontSize: 13,
+                            ),
+                          ),
                         ],
                       ),
                     ),
-                    const SizedBox(height: 22),
-                    _label('正文'),
-                    const SizedBox(height: 8),
-                    TextField(
-                      controller: contentController,
-                      enabled: !busy,
-                      minLines: 7,
-                      maxLines: 12,
-                      maxLength: 5000,
-                      style: TextStyle(
-                        color: palette.text,
-                        fontSize: 16,
-                        height: 1.75,
-                      ),
-                      decoration: _inputDecoration(hint: '记录要点、结构和易错点……')
-                          .copyWith(
-                            counterText:
-                                '${contentController.text.length}/5000',
-                            counterStyle: NoteTextStyles.meta.copyWith(
-                              color: palette.subtext,
-                            ),
-                            contentPadding: const EdgeInsets.fromLTRB(
-                              16,
-                              12,
-                              16,
-                              28,
-                            ),
-                          ),
+                  const SizedBox(height: 22),
+                  _label('科目'),
+                  const SizedBox(height: 4),
+                  Container(
+                    height: 45,
+                    decoration: BoxDecoration(
+                      border: Border(bottom: BorderSide(color: palette.border)),
                     ),
-                    const SizedBox(height: 14),
-                    _label('附件'),
-                    const SizedBox(height: 8),
-                    Row(
+                    child: Row(
                       children: [
-                        Expanded(
-                          child: _attachButton(
-                            icon: Icons.image_outlined,
-                            label: '添加图片',
-                            onTap: busy ? null : _pickImages,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: _attachButton(
-                            icon: Icons.videocam_outlined,
-                            label: '添加视频',
-                            onTap: busy ? null : _pickVideo,
-                          ),
-                        ),
+                        _subjectTab('行测'),
+                        const SizedBox(width: 24),
+                        _subjectTab('申论'),
                       ],
                     ),
-                    const SizedBox(height: 8),
-                    Text(
-                      uploading ? '素材上传中…' : '支持 JPG、PNG、MP4 格式，单个文件不超过 100MB',
-                      style: NoteTextStyles.meta.copyWith(
-                        color: palette.subtext,
-                        fontSize: 13,
-                      ),
-                    ),
-                    if (media.isNotEmpty) ...[
-                      const SizedBox(height: 12),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: media
-                            .map(
-                              (item) => _mediaChip(
-                                item,
-                                onRemove: busy
-                                    ? null
-                                    : () => setState(() => media.remove(item)),
-                              ),
-                            )
-                            .toList(growable: false),
-                      ),
-                    ],
-                    if (error != null) ...[
-                      const SizedBox(height: 14),
+                  ),
+                  const SizedBox(height: 22),
+                  Row(
+                    children: [
+                      _label('正文'),
+                      const Spacer(),
                       Text(
-                        error!,
-                        style: TextStyle(color: palette.coral, fontSize: 13),
+                        '${contentController.document.toPlainText().trim().length}/$_maxContentLength',
+                        style: NoteTextStyles.meta.copyWith(
+                          color: palette.subtext,
+                        ),
                       ),
                     ],
+                  ),
+                  const SizedBox(height: 8),
+                  NoteRichTextEditor(
+                    controller: contentController,
+                    enabled: !busy,
+                  ),
+                  const SizedBox(height: 14),
+                  _label('附件'),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _attachButton(
+                          icon: Icons.image_outlined,
+                          label: '添加图片',
+                          onTap: busy ? null : _pickImages,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _attachButton(
+                          icon: Icons.videocam_outlined,
+                          label: '添加视频',
+                          onTap: busy ? null : _pickVideo,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    uploading ? '素材上传中…' : '支持 JPG、PNG、MP4 格式，单个文件不超过 100MB',
+                    style: NoteTextStyles.meta.copyWith(
+                      color: palette.subtext,
+                      fontSize: 13,
+                    ),
+                  ),
+                  if (media.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: media
+                          .map(
+                            (item) => _mediaChip(
+                              item,
+                              onRemove: busy
+                                  ? null
+                                  : () => setState(() => media.remove(item)),
+                            ),
+                          )
+                          .toList(growable: false),
+                    ),
                   ],
-                ),
+                  if (error != null) ...[
+                    const SizedBox(height: 14),
+                    Text(
+                      error!,
+                      style: TextStyle(color: palette.coral, fontSize: 13),
+                    ),
+                  ],
+                ],
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
       bottomNavigationBar: SafeArea(
         top: false,
@@ -349,9 +374,19 @@ class NoteUploadDialogState extends State<NoteUploadDialog> {
                 ),
               ),
               const SizedBox(width: 12),
-              Expanded(child: _footerOutline('草稿', () => _submit('草稿'))),
+              Expanded(
+                child: _footerOutline(
+                  editing ? '更新草稿' : '草稿',
+                  () => _submit('草稿'),
+                ),
+              ),
               const SizedBox(width: 12),
-              Expanded(child: _footerPrimary('发布', () => _submit('已发布'))),
+              Expanded(
+                child: _footerPrimary(
+                  editing ? '更新发布' : '发布',
+                  () => _submit('已发布'),
+                ),
+              ),
             ],
           ),
         ),
@@ -506,7 +541,7 @@ class NoteUploadDialogState extends State<NoteUploadDialog> {
         ),
         textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
       ),
-      child: Text(saving ? '保存中' : label),
+      child: Text(saving ? (editing ? '更新中' : '保存中') : label),
     );
   }
 
@@ -523,7 +558,7 @@ class NoteUploadDialogState extends State<NoteUploadDialog> {
         ),
         textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
       ),
-      child: Text(saving ? '发布中' : label),
+      child: Text(saving ? (editing ? '更新中' : '发布中') : label),
     );
   }
 }

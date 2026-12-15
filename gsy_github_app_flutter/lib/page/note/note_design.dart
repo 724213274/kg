@@ -18,10 +18,15 @@ class NoteChromeBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.noteTheme;
+    final topInset = MediaQuery.paddingOf(context).top;
     return Container(
-      height: NoteMetrics.headerHeight,
+      height: NoteMetrics.headerHeight + topInset,
       color: palette.header,
-      padding: EdgeInsets.only(left: onBack == null ? 16 : 4, right: 8),
+      padding: EdgeInsets.only(
+        top: topInset,
+        left: onBack == null ? 16 : 4,
+        right: 8,
+      ),
       child: Row(
         children: [
           if (onBack != null)

@@ -111,7 +111,7 @@ abstract class AppLocalizations {
   /// No description provided for @app_name.
   ///
   /// In en, this message translates to:
-  /// **'GSYGithubApp'**
+  /// **'今日有进'**
   String get app_name;
 
   /// No description provided for @app_ok.

@@ -4,9 +4,9 @@ import 'package:gsy_github_app_flutter/common/style/note_style.dart';
 import 'package:gsy_github_app_flutter/page/login/login_page.dart';
 
 import 'note_api.dart';
-import 'note_content_utils.dart';
 import 'note_design.dart';
 import 'note_media_carousel.dart';
+import 'note_rich_text_view.dart';
 
 class NoteDetailPage extends StatefulWidget {
   final String noteId;
@@ -111,17 +111,14 @@ class _DetailStateScaffold extends StatelessWidget {
     final palette = context.noteTheme;
     return Scaffold(
       backgroundColor: palette.background,
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            NoteChromeBar(
-              title: '你今天又进步了一点点',
-              onBack: () => Navigator.of(context).maybePop(),
-            ),
-            Expanded(child: Center(child: child)),
-          ],
-        ),
+      body: Column(
+        children: [
+          NoteChromeBar(
+            title: '你今天又进步了一点点',
+            onBack: () => Navigator.of(context).maybePop(),
+          ),
+          Expanded(child: Center(child: child)),
+        ],
       ),
     );
   }
@@ -135,78 +132,56 @@ class NoteDetailContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.noteTheme;
-    final paragraphs = noteParagraphs(note.content);
     return Scaffold(
       backgroundColor: palette.surface,
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            NoteChromeBar(
-              title: '你今天又进步了一点点',
-              onBack: () => Navigator.of(context).maybePop(),
-            ),
-            Expanded(
-              child: ListView(
-                padding: EdgeInsets.zero,
-                children: [
-                  NoteMediaCarousel(media: note.media),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            if (note.subject.isNotEmpty)
-                              NoteSubjectBadge(subject: note.subject),
-                            if (note.subject.isNotEmpty)
-                              const SizedBox(width: 12),
-                            if (note.displayDate.isNotEmpty)
-                              Text(
-                                note.displayDate,
-                                style: NoteTextStyles.meta.copyWith(
-                                  color: palette.subtext,
-                                  fontSize: 13,
-                                ),
-                              ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          note.title.isEmpty ? '未命名笔记' : note.title,
-                          style: NoteTextStyles.detailTitle.copyWith(
-                            color: palette.text,
-                          ),
-                        ),
-                        const SizedBox(height: 24),
-                        if (paragraphs.isEmpty)
-                          Text(
-                            '暂无正文内容',
-                            style: NoteTextStyles.body.copyWith(
-                              color: palette.text,
-                            ),
-                          )
-                        else
-                          ...paragraphs.map(
-                            (paragraph) => Padding(
-                              padding: const EdgeInsets.only(bottom: 20),
-                              child: Text(
-                                paragraph,
-                                style: NoteTextStyles.body.copyWith(
-                                  color: palette.text,
-                                ),
+      body: Column(
+        children: [
+          NoteChromeBar(
+            title: '你今天又进步了一点点',
+            onBack: () => Navigator.of(context).maybePop(),
+          ),
+          Expanded(
+            child: ListView(
+              padding: EdgeInsets.zero,
+              children: [
+                NoteMediaCarousel(media: note.media),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          if (note.subject.isNotEmpty)
+                            NoteSubjectBadge(subject: note.subject),
+                          if (note.subject.isNotEmpty)
+                            const SizedBox(width: 12),
+                          if (note.displayDate.isNotEmpty)
+                            Text(
+                              note.displayDate,
+                              style: NoteTextStyles.meta.copyWith(
+                                color: palette.subtext,
+                                fontSize: 13,
                               ),
                             ),
-                          ),
-                      ],
-                    ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        note.title.isEmpty ? '未命名笔记' : note.title,
+                        style: NoteTextStyles.detailTitle.copyWith(
+                          color: palette.text,
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      NoteRichTextView(html: note.content),
+                    ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

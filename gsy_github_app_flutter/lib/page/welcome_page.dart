@@ -54,7 +54,7 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
     });
     Future.delayed(const Duration(seconds: 1, milliseconds: 500), () {
       setState(() {
-        text = "GSYGithubApp";
+        text = "今日有进";
         fontSize = 60;
       });
     });

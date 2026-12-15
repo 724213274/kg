@@ -13,7 +13,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get welcomeMessage => 'Welcome To Flutter';
 
   @override
-  String get app_name => 'GSYGithubApp';
+  String get app_name => '今日有进';
 
   @override
   String get app_ok => 'ok';

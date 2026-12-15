@@ -84,7 +84,7 @@ class MyPageState extends State<MyPage> with AutomaticKeepAliveClientMixin {
           width: 50,
           height: 50,
         ),
-        applicationLegalese: 'http://github.com/CarGuo',
+        applicationLegalese: '',
       ),
     );
   }
@@ -117,7 +117,12 @@ class MyPageState extends State<MyPage> with AutomaticKeepAliveClientMixin {
     return Container(
       width: double.infinity,
       color: palette.header,
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
+      padding: EdgeInsets.fromLTRB(
+        16,
+        MediaQuery.paddingOf(context).top + 16,
+        16,
+        20,
+      ),
       child: Column(
         children: [
           Row(
@@ -186,170 +191,164 @@ class MyPageState extends State<MyPage> with AutomaticKeepAliveClientMixin {
             final user = store.state.userInfo ?? User.empty();
             return ColoredBox(
               color: palette.background,
-              child: SafeArea(
-                bottom: false,
-                child: ListView(
-                  controller: scrollController,
-                  padding: EdgeInsets.zero,
-                  children: [
-                    _buildHeader(context, user),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 24, 16, 32),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          SettingsSection(
-                            label: '偏好设置',
-                            children: [
-                              SettingsRow(
-                                label: context.l10n.home_change_theme,
-                                delegateTrailingTap: true,
-                                onTap: () {
+              child: ListView(
+                controller: scrollController,
+                padding: EdgeInsets.zero,
+                children: [
+                  _buildHeader(context, user),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 24, 16, 32),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SettingsSection(
+                          label: '偏好设置',
+                          children: [
+                            SettingsRow(
+                              label: context.l10n.home_change_theme,
+                              delegateTrailingTap: true,
+                              onTap: () {
+                                ref
+                                    .read(appThemeStateProvider.notifier)
+                                    .changeBrightness(!darkMode);
+                                LocalStorage.save(
+                                  Config.THEME_COLOR,
+                                  darkMode ? '0' : 'dark',
+                                );
+                              },
+                              trailing: NotePreferenceSwitch(
+                                value: darkMode,
+                                onChanged: (value) {
                                   ref
                                       .read(appThemeStateProvider.notifier)
-                                      .changeBrightness(!darkMode);
+                                      .changeBrightness(value);
                                   LocalStorage.save(
                                     Config.THEME_COLOR,
-                                    darkMode ? '0' : 'dark',
+                                    value ? 'dark' : '0',
                                   );
                                 },
-                                trailing: NotePreferenceSwitch(
-                                  value: darkMode,
-                                  onChanged: (value) {
-                                    ref
-                                        .read(appThemeStateProvider.notifier)
-                                        .changeBrightness(value);
-                                    LocalStorage.save(
-                                      Config.THEME_COLOR,
-                                      value ? 'dark' : '0',
-                                    );
-                                  },
-                                ),
                               ),
-                              SettingsRow(
-                                label: context.l10n.home_change_language,
-                                onTap: () =>
-                                    CommonUtils.showLanguageDialog(ref),
-                                trailing: ValueChevron(
-                                  value: _languageLabel(context),
-                                ),
+                            ),
+                            SettingsRow(
+                              label: context.l10n.home_change_language,
+                              onTap: () => CommonUtils.showLanguageDialog(ref),
+                              trailing: ValueChevron(
+                                value: _languageLabel(context),
                               ),
-                              SettingsRow(
-                                label: context.l10n.home_vibration,
-                                delegateTrailingTap: true,
-                                onTap: () {
+                            ),
+                            SettingsRow(
+                              label: context.l10n.home_vibration,
+                              delegateTrailingTap: true,
+                              onTap: () {
+                                ref
+                                    .read(appVibrationStateProvider.notifier)
+                                    .changeVibration(!vibrationEnable);
+                              },
+                              trailing: NotePreferenceSwitch(
+                                value: vibrationEnable,
+                                onChanged: (value) {
                                   ref
                                       .read(appVibrationStateProvider.notifier)
-                                      .changeVibration(!vibrationEnable);
+                                      .changeVibration(value);
                                 },
-                                trailing: NotePreferenceSwitch(
-                                  value: vibrationEnable,
-                                  onChanged: (value) {
-                                    ref
-                                        .read(
-                                          appVibrationStateProvider.notifier,
-                                        )
-                                        .changeVibration(value);
-                                  },
-                                ),
                               ),
-                              SettingsRow(
-                                label: context
-                                    .l10n
-                                    .home_force_full_screen_detail_title,
-                                delegateTrailingTap: true,
-                                subtitle: context
-                                    .l10n
-                                    .home_force_full_screen_detail_subtitle,
-                                onTap: () {
+                            ),
+                            SettingsRow(
+                              label: context
+                                  .l10n
+                                  .home_force_full_screen_detail_title,
+                              delegateTrailingTap: true,
+                              subtitle: context
+                                  .l10n
+                                  .home_force_full_screen_detail_subtitle,
+                              onTap: () {
+                                ref
+                                    .read(
+                                      appForceFullScreenDetailStateProvider
+                                          .notifier,
+                                    )
+                                    .change(!forceFull);
+                              },
+                              trailing: NotePreferenceSwitch(
+                                value: forceFull,
+                                onChanged: (value) {
                                   ref
                                       .read(
                                         appForceFullScreenDetailStateProvider
                                             .notifier,
                                       )
-                                      .change(!forceFull);
+                                      .change(value);
                                 },
-                                trailing: NotePreferenceSwitch(
-                                  value: forceFull,
-                                  onChanged: (value) {
-                                    ref
-                                        .read(
-                                          appForceFullScreenDetailStateProvider
-                                              .notifier,
-                                        )
-                                        .change(value);
-                                  },
-                                ),
                               ),
-                              SettingsRow(
-                                label: context.l10n.home_change_grey,
-                                delegateTrailingTap: true,
-                                onTap: () {
+                            ),
+                            SettingsRow(
+                              label: context.l10n.home_change_grey,
+                              delegateTrailingTap: true,
+                              onTap: () {
+                                ref
+                                    .read(appGrepStateProvider.notifier)
+                                    .changeGrey(!greyEnable);
+                              },
+                              trailing: NotePreferenceSwitch(
+                                value: greyEnable,
+                                onChanged: (value) {
                                   ref
                                       .read(appGrepStateProvider.notifier)
-                                      .changeGrey(!greyEnable);
+                                      .changeGrey(value);
                                 },
-                                trailing: NotePreferenceSwitch(
-                                  value: greyEnable,
-                                  onChanged: (value) {
-                                    ref
-                                        .read(appGrepStateProvider.notifier)
-                                        .changeGrey(value);
-                                  },
-                                ),
                               ),
-                            ],
-                          ),
-                          const SizedBox(height: 24),
-                          SettingsSection(
-                            label: '关于进步笔记',
-                            children: [
-                              SettingsRow(
-                                label: context.l10n.home_check_update,
-                                onTap: () {
-                                  ReposRepository.getNewsVersion(context, true);
-                                },
-                                trailing: const ValueChevron(value: '已是最新版本'),
-                              ),
-                              SettingsRow(
-                                label: context.l10n.home_about,
-                                onTap: () => _showAbout(context),
-                                onLongPress: () {
-                                  NavigatorUtils.goDebugDataPage(context);
-                                },
-                                trailing: ValueChevron(value: _versionName),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 24),
-                          SizedBox(
-                            width: double.infinity,
-                            child: OutlinedButton(
-                              onPressed: () => _confirmLogout(store),
-                              style: OutlinedButton.styleFrom(
-                                foregroundColor: NoteColors.graphite,
-                                minimumSize: const Size.fromHeight(48),
-                                side: const BorderSide(
-                                  color: NoteColors.graphite,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(
-                                    NoteMetrics.controlRadius,
-                                  ),
-                                ),
-                                textStyle: const TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                              child: Text(context.l10n.login_out),
                             ),
+                          ],
+                        ),
+                        const SizedBox(height: 20),
+                        SettingsSection(
+                          label: '关于今日有进',
+                          children: [
+                            SettingsRow(
+                              label: context.l10n.home_check_update,
+                              onTap: () {
+                                ReposRepository.getNewsVersion(context, true);
+                              },
+                              trailing: const ValueChevron(value: '已是最新版本'),
+                            ),
+                            SettingsRow(
+                              label: context.l10n.home_about,
+                              onTap: () => _showAbout(context),
+                              onLongPress: () {
+                                NavigatorUtils.goDebugDataPage(context);
+                              },
+                              trailing: ValueChevron(value: _versionName),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 20),
+                        SizedBox(
+                          width: double.infinity,
+                          child: OutlinedButton(
+                            onPressed: () => _confirmLogout(store),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: NoteColors.graphite,
+                              minimumSize: const Size.fromHeight(48),
+                              side: const BorderSide(
+                                color: NoteColors.graphite,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(
+                                  NoteMetrics.controlRadius,
+                                ),
+                              ),
+                              textStyle: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            child: Text(context.l10n.login_out),
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             );
           },
@@ -415,9 +414,9 @@ class MyPageState extends State<MyPage> with AutomaticKeepAliveClientMixin {
             ),
             child: const Text('取消'),
           ),
-          FilledButton(
+          OutlinedButton(
             onPressed: () => Navigator.of(context).pop(true),
-            style: FilledButton.styleFrom(
+            style: OutlinedButton.styleFrom(
               backgroundColor: palette.coral,
               foregroundColor: Colors.white,
               minimumSize: const Size(72, 40),

@@ -5,13 +5,15 @@ import 'package:gsy_github_app_flutter/common/net/renren_api.dart';
 import 'package:gsy_github_app_flutter/common/style/gsy_adaptive_shell.dart';
 import 'package:gsy_github_app_flutter/common/style/note_style.dart';
 import 'package:gsy_github_app_flutter/common/utils/navigator_utils.dart';
-import 'package:gsy_github_app_flutter/widget/pull/nested/nested_refresh.dart';
 
 import 'note_api.dart';
 import 'note_card.dart';
 import 'note_content_utils.dart';
+import 'note_delete_dialog.dart';
 import 'note_design.dart';
 import 'note_detail_page.dart';
+import 'note_scroll_behavior.dart';
+import 'note_swipe_actions.dart';
 import 'note_upload_dialog.dart';
 
 /// First home tab: notes from renren-admin `/note/page`.
@@ -28,8 +30,6 @@ class NotePageState extends State<NotePage> with AutomaticKeepAliveClientMixin {
   final ScrollController scrollController = ScrollController();
   final TextEditingController _searchController = TextEditingController();
   final FocusNode _searchFocusNode = FocusNode();
-  final GlobalKey<NestedScrollViewRefreshIndicatorState> refreshIndicatorKey =
-      GlobalKey<NestedScrollViewRefreshIndicatorState>();
   final List<RenrenNote> _notes = <RenrenNote>[];
 
   bool _loading = false;
@@ -42,9 +42,11 @@ class NotePageState extends State<NotePage> with AutomaticKeepAliveClientMixin {
   bool _searchOpen = false;
   int _page = 1;
   int _total = 0;
+  String? _openSwipeNoteId;
   Timer? _searchDebounce;
 
   bool get _hasMore => _notes.length < _total;
+  bool get _lockListScroll => _notes.length <= 2;
 
   int get _weeklyActiveDays {
     if (_notes.isEmpty) return 0;
@@ -118,6 +120,9 @@ class NotePageState extends State<NotePage> with AutomaticKeepAliveClientMixin {
   }
 
   bool _onScrollNotification(ScrollNotification notification) {
+    if (_openSwipeNoteId != null && notification is ScrollUpdateNotification) {
+      setState(() => _openSwipeNoteId = null);
+    }
     if (_loading || _loadingMore || !_hasMore) return false;
     if (notification.metrics.extentAfter < 180) {
       _load();
@@ -142,6 +147,7 @@ class NotePageState extends State<NotePage> with AutomaticKeepAliveClientMixin {
         _loading = true;
         _error = null;
         _page = 1;
+        _openSwipeNoteId = null;
       } else {
         _loadingMore = true;
       }
@@ -205,6 +211,79 @@ class NotePageState extends State<NotePage> with AutomaticKeepAliveClientMixin {
     }
   }
 
+  Future<void> _editNote(RenrenNote note) async {
+    if (!mounted) return;
+    final result = await _openNotePage<NoteUploadResult>(
+      NoteUploadDialog(initialNote: note),
+      'note/${note.id}/edit',
+    );
+    if (!mounted) return;
+    if (result == NoteUploadResult.authExpired) {
+      if (!_redirectingToLogin) {
+        _redirectingToLogin = true;
+        NavigatorUtils.goLogin(context);
+      }
+      return;
+    }
+    if (result == NoteUploadResult.created ||
+        result == NoteUploadResult.updated) {
+      await _load(refresh: true);
+    }
+  }
+
+  void _handleNoteTap(RenrenNote note) {
+    if (note.isDraft) {
+      unawaited(_editNote(note));
+      return;
+    }
+    _openNoteDetail(note);
+  }
+
+  Future<bool> _deleteNote(RenrenNote note) async {
+    final confirmed = await showNoteDeleteDialog(context, title: note.title);
+    if (!confirmed || !mounted) return false;
+
+    try {
+      await RenrenNoteApi.delete(note.id);
+      return true;
+    } on RenrenApiException catch (error) {
+      if (_isAuthFailure(error)) {
+        await RenrenApi.clearLocalSession();
+        if (!mounted || _redirectingToLogin) return false;
+        _redirectingToLogin = true;
+        NavigatorUtils.goLogin(context);
+        return false;
+      }
+      if (mounted) _showNoteMessage(error.message);
+      return false;
+    } catch (_) {
+      if (mounted) _showNoteMessage('删除失败，请稍后重试');
+      return false;
+    }
+  }
+
+  void _removeDeletedNote(RenrenNote note) {
+    if (!mounted) return;
+    setState(() {
+      _notes.removeWhere((item) => item.id == note.id);
+      if (_total > 0) _total -= 1;
+      if (_openSwipeNoteId == note.id) _openSwipeNoteId = null;
+    });
+    _showNoteMessage('笔记已删除');
+  }
+
+  void _showNoteMessage(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(message),
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 2),
+        ),
+      );
+  }
+
   void _openNoteDetail(RenrenNote note) {
     final detail = NoteDetailPage(noteId: note.id);
     unawaited(_openNotePage<void>(detail, 'note/${note.id}'));
@@ -219,10 +298,29 @@ class NotePageState extends State<NotePage> with AutomaticKeepAliveClientMixin {
       );
     }
     return Navigator.of(context, rootNavigator: true).push<T>(
-      MaterialPageRoute<T>(
+      PageRouteBuilder<T>(
         settings: RouteSettings(name: routeName),
-        builder: (routeContext) =>
+        transitionDuration: const Duration(milliseconds: 280),
+        reverseTransitionDuration: const Duration(milliseconds: 210),
+        pageBuilder: (routeContext, animation, secondaryAnimation) =>
             NavigatorUtils.pageContainer(page, routeContext),
+        transitionsBuilder: (context, animation, secondaryAnimation, child) {
+          final curved = CurvedAnimation(
+            parent: animation,
+            curve: Curves.easeOutCubic,
+            reverseCurve: Curves.easeInCubic,
+          );
+          return FadeTransition(
+            opacity: curved,
+            child: SlideTransition(
+              position: Tween<Offset>(
+                begin: const Offset(0, 0.045),
+                end: Offset.zero,
+              ).animate(curved),
+              child: child,
+            ),
+          );
+        },
       ),
     );
   }
@@ -247,18 +345,19 @@ class NotePageState extends State<NotePage> with AutomaticKeepAliveClientMixin {
     final summary = note.summary.isNotEmpty
         ? note.summary
         : plainNoteText(note.content);
-    final card = Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+    return NoteSwipeActionTile(
+      key: ValueKey<String>('note-swipe-${note.id}'),
+      open: _openSwipeNoteId == note.id,
+      showEdit: !note.isDraft,
+      onOpenRequested: () {
+        if (_openSwipeNoteId == note.id) return;
+        setState(() => _openSwipeNoteId = note.id);
+      },
+      onTap: () => _handleNoteTap(note),
+      onEdit: () => unawaited(_editNote(note)),
+      onDelete: () => _deleteNote(note),
+      onDeleted: () => _removeDeletedNote(note),
       child: NoteCard(note: note, summary: summary, featured: featured),
-    );
-    return InkWell(
-      onTap: () => _openNoteDetail(note),
-      splashColor: Colors.transparent,
-      highlightColor: Colors.transparent,
-      hoverColor: Colors.transparent,
-      focusColor: Colors.transparent,
-      overlayColor: const WidgetStatePropertyAll<Color>(Colors.transparent),
-      child: card,
     );
   }
 
@@ -390,62 +489,63 @@ class NotePageState extends State<NotePage> with AutomaticKeepAliveClientMixin {
     final palette = context.noteTheme;
     return Scaffold(
       backgroundColor: palette.background,
-      body: NestedScrollViewRefreshIndicator(
-        key: refreshIndicatorKey,
+      body: NoteRefreshSurface(
+        lockScroll: _lockListScroll,
+        controller: scrollController,
         color: palette.coral,
         backgroundColor: palette.surface,
         onRefresh: () => _load(refresh: true),
-        child: NestedScrollView(
-          controller: scrollController,
-          physics: const AlwaysScrollableScrollPhysics(),
-          headerSliverBuilder: (context, innerBoxIsScrolled) {
-            return <Widget>[
-              SliverToBoxAdapter(child: _buildSearchPanel()),
-              SliverToBoxAdapter(
-                child: NoteWeeklySummary(
-                  total: _total,
-                  activeDays: _weeklyActiveDays,
-                ),
-              ),
-              SliverPersistentHeader(
-                pinned: true,
-                delegate: _NoteFilterHeaderDelegate(
-                  backgroundColor: palette.background,
-                  shadowColor: palette.border.withAlpha(80),
-                  child: NoteFilterStack(
-                    subject: _subject,
-                    status: _status,
-                    onSubjectChanged: _selectSubject,
-                    onStatusChanged: _selectStatus,
-                  ),
-                ),
-              ),
-            ];
-          },
-          body: NotificationListener<ScrollNotification>(
-            onNotification: _onScrollNotification,
-            child: _notes.isEmpty
-                ? ListView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    children: <Widget>[_buildState(context)],
-                  )
-                : ListView.builder(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
-                    itemCount: _notes.length + (_error == null ? 0 : 1),
-                    itemBuilder: (context, index) {
-                      if (index >= _notes.length) {
-                        return _buildLoadMoreError();
-                      }
-                      return _renderNoteItem(
-                        context,
-                        _notes[index],
-                        featured: index == 0,
-                      );
-                    },
-                  ),
+        onNotification: _onScrollNotification,
+        slivers: <Widget>[
+          SliverToBoxAdapter(child: _buildSearchPanel()),
+          SliverToBoxAdapter(
+            child: NoteWeeklySummary(
+              total: _total,
+              activeDays: _weeklyActiveDays,
+            ),
           ),
-        ),
+          SliverPersistentHeader(
+            pinned: true,
+            delegate: _NoteFilterHeaderDelegate(
+              backgroundColor: palette.background,
+              shadowColor: palette.border.withAlpha(80),
+              child: NoteFilterStack(
+                subject: _subject,
+                status: _status,
+                onSubjectChanged: _selectSubject,
+                onStatusChanged: _selectStatus,
+              ),
+            ),
+          ),
+          if (_notes.isEmpty)
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: _buildState(context),
+            )
+          else
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(
+                16,
+                16,
+                16,
+                // _lockListScroll ? 72 : 96,
+                0,
+              ),
+              sliver: SliverList.builder(
+                itemCount: _notes.length + (_error == null ? 0 : 1),
+                itemBuilder: (context, index) {
+                  if (index >= _notes.length) {
+                    return _buildLoadMoreError();
+                  }
+                  return _renderNoteItem(
+                    context,
+                    _notes[index],
+                    featured: _notes.length != 2 && index == 0,
+                  );
+                },
+              ),
+            ),
+        ],
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: _loading ? null : _showUploadPage,
