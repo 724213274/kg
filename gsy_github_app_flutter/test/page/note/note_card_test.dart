@@ -191,6 +191,8 @@ void main() {
     expect(find.text('已发布'), findsNothing);
     expect(find.text('说点什么...'), findsNothing);
     expect(find.byType(CircleAvatar), findsNothing);
+    expect(find.byType(NoteMediaCarousel), findsNothing);
+    expect(find.byIcon(Icons.photo_library_outlined), findsNothing);
     final titleTop = tester.getTopLeft(find.text('行测错题整理')).dy;
     expect(tester.getTopLeft(find.text('行测')).dy, lessThan(titleTop));
     expect(
@@ -259,6 +261,7 @@ void main() {
   testWidgets('富文本可全屏编辑并恢复原大小，内容保持不变', (tester) async {
     await tester.binding.setSurfaceSize(const Size(393, 852));
     addTearDown(() => tester.binding.setSurfaceSize(null));
+    addTearDown(() => tester.view.resetViewInsets());
     await tester.pumpWidget(
       const MaterialApp(
         localizationsDelegates:
@@ -289,6 +292,17 @@ void main() {
       tester.getSize(find.byType(QuillEditor)).height,
       greaterThan(normalHeight),
     );
+    final fullscreenHeight = tester.getSize(find.byType(QuillEditor)).height;
+
+    tester.view.viewInsets = const FakeViewPadding(bottom: 360);
+    await tester.pump();
+    expect(
+      tester.getSize(find.byType(QuillEditor)).height,
+      fullscreenHeight,
+      reason: '全屏富文本不能因为键盘弹出而压缩高度',
+    );
+    tester.view.resetViewInsets();
+    await tester.pump();
 
     final fullscreenEditor = tester.state<QuillRawEditorState>(
       find.byType(QuillRawEditor),
@@ -313,6 +327,30 @@ void main() {
       state.contentController.document.toPlainText(),
       contains('全屏编辑内容新增'),
     );
+  });
+
+  testWidgets('富文本工具栏图标和按钮尺寸更紧凑', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(393, 852));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      const MaterialApp(
+        localizationsDelegates:
+            FlutterQuillLocalizations.localizationsDelegates,
+        home: NoteUploadDialog(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final boldIcon = tester.widget<Icon>(find.byIcon(Icons.format_bold));
+    expect(boldIcon.size, closeTo(14 * 1.35, 0.01));
+
+    final boldButton = find
+        .ancestor(
+          of: find.byIcon(Icons.format_bold),
+          matching: find.byType(IconButton),
+        )
+        .first;
+    expect(tester.getSize(boldButton), const Size(34, 32));
   });
 
   testWidgets('NoteUploadDialog supports editing with prefilled fields', (

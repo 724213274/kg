@@ -167,13 +167,13 @@ class NoteFilterStack extends StatelessWidget {
   final ValueChanged<String> onStatusChanged;
 
   static const List<NoteFilterOption> subjectOptions = <NoteFilterOption>[
-    NoteFilterOption('全部科目', ''),
+    NoteFilterOption('全部', ''),
     NoteFilterOption('行测', '行测'),
     NoteFilterOption('申论', '申论'),
   ];
 
   static const List<NoteFilterOption> statusOptions = <NoteFilterOption>[
-    NoteFilterOption('全部状态', ''),
+    NoteFilterOption('全部', ''),
     NoteFilterOption('已发布', '已发布'),
     NoteFilterOption('草稿', '草稿'),
   ];

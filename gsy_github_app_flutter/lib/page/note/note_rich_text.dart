@@ -2,15 +2,20 @@ import 'dart:convert';
 
 import 'package:flutter_quill/quill_delta.dart';
 import 'package:flutter_quill_delta_from_html/flutter_quill_delta_from_html.dart';
+import 'package:html/dom.dart' as dom;
+import 'package:html/parser.dart' as html_parser;
 
 const HtmlEscape _htmlEscape = HtmlEscape();
 
 /// Converts backend/editor HTML into a valid Quill Delta.
 Delta noteHtmlToDelta(String html) {
-  final source = _sourceForHtmlToDelta(html);
+  final source = _preserveHtmlTextLineBreaks(_sourceForHtmlToDelta(html));
   final delta = source.trim().isEmpty
       ? Delta()
-      : HtmlToDelta(replaceNormalNewLinesToBr: true).convert(source);
+      : HtmlToDelta(
+          replaceNormalNewLinesToBr: true,
+          isBlockValidator: _isHtmlBlock,
+        ).convert(source);
   final operations = delta.toList();
   if (operations.isEmpty) {
     delta.insert('\n');
@@ -31,6 +36,65 @@ String _sourceForHtmlToDelta(String html) {
   if (trimmed.isEmpty) return '';
   if (trimmed.contains('<')) return trimmed;
   return trimmed.split(RegExp(r'\r?\n')).map(_htmlEscape.convert).join('<br>');
+}
+
+bool _isHtmlBlock(String localName) {
+  switch (localName) {
+    case 'p':
+    case 'div':
+    case 'ul':
+    case 'ol':
+    case 'li':
+    case 'blockquote':
+    case 'pre':
+    case 'code':
+      return true;
+  }
+  return RegExp(r'^h[1-6]$').hasMatch(localName);
+}
+
+/// The upstream converter strips every raw `\n` from HTML before parsing,
+/// while its default block detector also excludes `<p>`. Convert text-node
+/// newlines to `<br>` here so paragraphs and manual line breaks both survive
+/// the HTML -> Delta editing round-trip.
+String _preserveHtmlTextLineBreaks(String html) {
+  if (!html.contains('\n') && !html.contains('\r')) return html;
+  final fragment = html_parser.parseFragment(html);
+  var changed = false;
+
+  void visit(dom.Node node) {
+    if (node is dom.Text) {
+      final value = node.data;
+      if ((!value.contains('\n') && !value.contains('\r')) ||
+          value.trim().isEmpty) {
+        return;
+      }
+      final normalized = value.replaceAll('\r\n', '\n').replaceAll('\r', '\n');
+      final parts = normalized.split('\n');
+      final replacements = <dom.Node>[];
+      for (var index = 0; index < parts.length; index++) {
+        if (parts[index].isNotEmpty) {
+          replacements.add(dom.Text(parts[index]));
+        }
+        if (index < parts.length - 1) {
+          replacements.add(dom.Element.tag('br'));
+        }
+      }
+      final parent = node.parentNode;
+      if (parent == null) return;
+      final nodeIndex = parent.nodes.indexOf(node);
+      if (nodeIndex < 0) return;
+      parent.nodes.replaceRange(nodeIndex, nodeIndex + 1, replacements);
+      changed = true;
+      return;
+    }
+    for (final child in List<dom.Node>.from(node.nodes)) {
+      visit(child);
+    }
+  }
+
+  visit(fragment);
+  return changed ? fragment.outerHtml : html;
 }
 
 /// Converts the limited rich-text feature set used by the note editor back to

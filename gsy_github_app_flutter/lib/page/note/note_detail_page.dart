@@ -144,7 +144,7 @@ class NoteDetailContent extends StatelessWidget {
             child: ListView(
               padding: EdgeInsets.zero,
               children: [
-                NoteMediaCarousel(media: note.media),
+                if (note.media.isNotEmpty) NoteMediaCarousel(media: note.media),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
                   child: Column(

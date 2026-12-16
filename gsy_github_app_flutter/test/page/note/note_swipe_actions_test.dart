@@ -109,4 +109,27 @@ void main() {
     expect(deleteCount, 1);
     expect(deletedCount, 1);
   });
+
+  testWidgets('操作托盘展开后轻微右滑即可关闭', (tester) async {
+    await pumpTile(
+      tester,
+      showEdit: true,
+      onTap: () {},
+      onEdit: () {},
+      onDelete: () async => false,
+      onDeleted: () {},
+    );
+
+    final cardFinder = find.byKey(const ValueKey('note-card-body'));
+    final closedLeft = tester.getTopLeft(cardFinder).dx;
+
+    await tester.drag(cardFinder, const Offset(-180, 0));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(cardFinder).dx, lessThan(closedLeft));
+
+    // 从操作按钮区域右滑也能被整行手势捕获并关闭。
+    await tester.drag(find.text('删除'), const Offset(26, 0));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(cardFinder).dx, closeTo(closedLeft, 0.5));
+  });
 }

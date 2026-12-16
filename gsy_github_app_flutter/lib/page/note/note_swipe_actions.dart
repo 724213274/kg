@@ -42,6 +42,7 @@ class _NoteSwipeActionTileState extends State<NoteSwipeActionTile>
   late final AnimationController _removeController;
   bool _deleting = false;
   bool _pressed = false;
+  bool _dragStartedOpen = false;
 
   double get _actionExtent => (widget.showEdit ? 2 : 1) * _actionWidth;
   bool get _busy => _deleting;
@@ -95,8 +96,11 @@ class _NoteSwipeActionTileState extends State<NoteSwipeActionTile>
 
   void _handleDragStart(DragStartDetails details) {
     if (_busy) return;
+    _dragStartedOpen = _swipeController.value > 0.01;
     if (_pressed) setState(() => _pressed = false);
-    widget.onOpenRequested();
+    if (!_dragStartedOpen) {
+      widget.onOpenRequested();
+    }
   }
 
   void _handleDragUpdate(DragUpdateDetails details) {
@@ -110,11 +114,25 @@ class _NoteSwipeActionTileState extends State<NoteSwipeActionTile>
   void _handleDragEnd(DragEndDetails details) {
     if (_busy) return;
     final velocity = details.primaryVelocity ?? 0;
+    if (_dragStartedOpen) {
+      // 托盘已展开时，轻微右滑或直接松手都立即收起，不再复用打开阈值。
+      if (velocity < -160) {
+        unawaited(_open());
+      } else {
+        unawaited(_close());
+      }
+      _dragStartedOpen = false;
+      return;
+    }
     if (velocity < -650 || _swipeController.value > 0.34) {
       unawaited(_open());
     } else {
       unawaited(_close());
     }
+  }
+
+  void _handleDragCancel() {
+    _dragStartedOpen = false;
   }
 
   void _handleTap() {
@@ -161,92 +179,99 @@ class _NoteSwipeActionTileState extends State<NoteSwipeActionTile>
       alignment: Alignment.topCenter,
       child: FadeTransition(
         opacity: ReverseAnimation(_removeController),
-        child: Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(NoteMetrics.cardRadius),
-                  child: ColoredBox(
-                    color: palette.surface,
-                    child: Align(
-                      alignment: Alignment.centerRight,
-                      child: SizedBox(
-                        width: _actionExtent,
-                        child: AnimatedBuilder(
-                          animation: _swipeController,
-                          builder: (context, child) {
-                            final value = _swipeController.value;
-                            final editProgress = const Interval(
-                              0,
-                              0.66,
-                              curve: Curves.easeOutCubic,
-                            ).transform(value);
-                            final deleteProgress = Interval(
-                              widget.showEdit ? 0.34 : 0,
-                              1,
-                              curve: Curves.easeOutCubic,
-                            ).transform(value);
-                            return Row(
-                              children: [
-                                if (widget.showEdit)
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onHorizontalDragStart: _handleDragStart,
+          onHorizontalDragUpdate: _handleDragUpdate,
+          onHorizontalDragEnd: _handleDragEnd,
+          onHorizontalDragCancel: _handleDragCancel,
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(NoteMetrics.cardRadius),
+                    child: ColoredBox(
+                      color: palette.surface,
+                      child: Align(
+                        alignment: Alignment.centerRight,
+                        child: SizedBox(
+                          width: _actionExtent,
+                          child: AnimatedBuilder(
+                            animation: _swipeController,
+                            builder: (context, child) {
+                              final value = _swipeController.value;
+                              final editProgress = const Interval(
+                                0,
+                                0.66,
+                                curve: Curves.easeOutCubic,
+                              ).transform(value);
+                              final deleteProgress = Interval(
+                                widget.showEdit ? 0.34 : 0,
+                                1,
+                                curve: Curves.easeOutCubic,
+                              ).transform(value);
+                              return Row(
+                                children: [
+                                  if (widget.showEdit)
+                                    _buildAction(
+                                      label: '编辑',
+                                      icon: Icons.edit_outlined,
+                                      color: palette.olive,
+                                      progress: editProgress,
+                                      onTap: _handleEdit,
+                                    ),
                                   _buildAction(
-                                    label: '编辑',
-                                    icon: Icons.edit_outlined,
-                                    color: palette.olive,
-                                    progress: editProgress,
-                                    onTap: _handleEdit,
+                                    label: '删除',
+                                    icon: Icons.delete_outline_rounded,
+                                    color: palette.coral,
+                                    progress: deleteProgress,
+                                    onTap: _handleDelete,
+                                    busy: _deleting,
                                   ),
-                                _buildAction(
-                                  label: '删除',
-                                  icon: Icons.delete_outline_rounded,
-                                  color: palette.coral,
-                                  progress: deleteProgress,
-                                  onTap: _handleDelete,
-                                  busy: _deleting,
-                                ),
-                              ],
-                            );
-                          },
+                                ],
+                              );
+                            },
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ),
-              ),
-              AnimatedBuilder(
-                animation: _swipeController,
-                child: widget.child,
-                builder: (context, child) {
-                  return Transform.translate(
-                    offset: Offset(-_swipeController.value * _actionExtent, 0),
-                    child: AnimatedScale(
-                      scale: _pressed ? 0.985 : 1,
-                      duration: const Duration(milliseconds: 110),
-                      curve: Curves.easeOut,
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTapDown: _busy
-                            ? null
-                            : (_) => setState(() => _pressed = true),
-                        onTapUp: _busy
-                            ? null
-                            : (_) => setState(() => _pressed = false),
-                        onTapCancel: _busy
-                            ? null
-                            : () => setState(() => _pressed = false),
-                        onTap: _busy ? null : _handleTap,
-                        onHorizontalDragStart: _handleDragStart,
-                        onHorizontalDragUpdate: _handleDragUpdate,
-                        onHorizontalDragEnd: _handleDragEnd,
-                        child: child,
+                AnimatedBuilder(
+                  animation: _swipeController,
+                  child: widget.child,
+                  builder: (context, child) {
+                    return Transform.translate(
+                      offset: Offset(
+                        -_swipeController.value * _actionExtent,
+                        0,
                       ),
-                    ),
-                  );
-                },
-              ),
-            ],
+                      child: AnimatedScale(
+                        scale: _pressed ? 0.985 : 1,
+                        duration: const Duration(milliseconds: 110),
+                        curve: Curves.easeOut,
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTapDown: _busy
+                              ? null
+                              : (_) => setState(() => _pressed = true),
+                          onTapUp: _busy
+                              ? null
+                              : (_) => setState(() => _pressed = false),
+                          onTapCancel: _busy
+                              ? null
+                              : () => setState(() => _pressed = false),
+                          onTap: _busy ? null : _handleTap,
+                          child: child,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ],
+            ),
           ),
         ),
       ),

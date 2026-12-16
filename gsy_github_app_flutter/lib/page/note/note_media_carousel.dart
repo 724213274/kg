@@ -35,15 +35,7 @@ class _NoteMediaCarouselState extends State<NoteMediaCarousel> {
   Widget build(BuildContext context) {
     final palette = context.noteTheme;
     if (widget.media.isEmpty) {
-      return AspectRatio(
-        aspectRatio: 8 / 5,
-        child: ColoredBox(
-          color: palette.surface,
-          child: const Center(
-            child: Icon(Icons.photo_library_outlined, size: 64),
-          ),
-        ),
-      );
+      return const SizedBox.shrink();
     }
 
     return LayoutBuilder(

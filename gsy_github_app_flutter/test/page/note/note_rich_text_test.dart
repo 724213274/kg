@@ -26,11 +26,28 @@ void main() {
     final html = noteDeltaToHtml(delta);
     final text = Document.fromJson(delta.toJson()).toPlainText();
 
-    expect(text, contains('第一行'));
-    expect(text, contains('第二行'));
-    expect(html, contains('第一行'));
-    expect(html, contains('第二行'));
-    expect(html, contains('<p'));
+    expect(text, '第一行\n第二行\n');
+    expect(html, '<p>第一行</p><p>第二行</p>');
+  });
+
+  test('相邻段落重新编辑时保留换行', () {
+    final delta = noteHtmlToDelta('<p>第一行</p><p>第二行</p>');
+    final text = Document.fromJson(delta.toJson()).toPlainText();
+
+    expect(text, '第一行\n第二行\n');
+    expect(noteDeltaToHtml(delta), '<p>第一行</p><p>第二行</p>');
+  });
+
+  test('空段落和 HTML 内部原始换行不会在再次编辑时丢失', () {
+    final withBlankLine = noteHtmlToDelta('<p>第一行</p><p><br></p><p>第二行</p>');
+    expect(
+      Document.fromJson(withBlankLine.toJson()).toPlainText(),
+      '第一行\n\n第二行\n',
+    );
+    expect(noteDeltaToHtml(withBlankLine), '<p>第一行</p><p><br></p><p>第二行</p>');
+
+    final rawNewline = noteHtmlToDelta('<p>第一行\n第二行</p>');
+    expect(Document.fromJson(rawNewline.toJson()).toPlainText(), '第一行\n第二行\n');
   });
 
   test('空笔记保存为空 HTML', () {

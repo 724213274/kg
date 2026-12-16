@@ -86,6 +86,44 @@ class _NoteRichTextEditorState extends State<NoteRichTextEditor> {
   @override
   Widget build(BuildContext context) {
     final palette = context.noteTheme;
+    final compactToolbarIconTheme = QuillIconTheme(
+      iconButtonUnselectedData: IconButtonData(
+        color: palette.subtext,
+        padding: EdgeInsets.zero,
+        constraints: const BoxConstraints.tightFor(width: 34, height: 32),
+        style: IconButton.styleFrom(
+          foregroundColor: palette.subtext,
+          minimumSize: const Size(34, 32),
+          padding: EdgeInsets.zero,
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        ),
+      ),
+      iconButtonSelectedData: IconButtonData(
+        color: palette.text,
+        padding: EdgeInsets.zero,
+        constraints: const BoxConstraints.tightFor(width: 34, height: 32),
+        style: IconButton.styleFrom(
+          foregroundColor: palette.text,
+          backgroundColor: palette.background,
+          minimumSize: const Size(34, 32),
+          padding: EdgeInsets.zero,
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        ),
+      ),
+    );
+    final compactHeaderStyleDropdownTheme = QuillIconTheme(
+      iconButtonUnselectedData: IconButtonData(
+        color: palette.subtext,
+        padding: EdgeInsets.zero,
+        constraints: const BoxConstraints.tightFor(height: 32),
+        style: IconButton.styleFrom(
+          foregroundColor: palette.subtext,
+          minimumSize: const Size(0, 32),
+          padding: EdgeInsets.zero,
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        ),
+      ),
+    );
     return Theme(
       data: Theme.of(context).copyWith(
         canvasColor: palette.surface,
@@ -144,6 +182,20 @@ class _NoteRichTextEditorState extends State<NoteRichTextEditor> {
                     showDividers: true,
                     color: palette.background,
                     sectionDividerColor: palette.border,
+                    sectionDividerSpace: 8,
+                    toolbarSectionSpacing: 2,
+                    toolbarRunSpacing: 2,
+                    buttonOptions: QuillSimpleToolbarButtonOptions(
+                      base: QuillToolbarBaseButtonOptions(
+                        iconSize: 14,
+                        iconButtonFactor: 1.35,
+                        iconTheme: compactToolbarIconTheme,
+                      ),
+                      selectHeaderStyleDropdownButton:
+                          QuillToolbarSelectHeaderStyleDropdownButtonOptions(
+                            iconTheme: compactHeaderStyleDropdownTheme,
+                          ),
+                    ),
                     showFontFamily: false,
                     showFontSize: false,
                     showBoldButton: true,
@@ -296,33 +348,37 @@ class _NoteRichTextFullscreenPageState
       },
       child: Scaffold(
         backgroundColor: palette.background,
-        resizeToAvoidBottomInset: true,
-        body: Column(
-          children: [
-            NoteChromeBar(
-              title: '全屏编辑',
-              onBack: _requestClose,
-              trailing: IconButton(
-                tooltip: '恢复原大小',
-                onPressed: _requestClose,
-                icon: const Icon(
-                  Icons.close_fullscreen_rounded,
-                  color: NoteColors.porcelain,
-                  size: 24,
+        resizeToAvoidBottomInset: false,
+        body: MediaQuery.removeViewInsets(
+          context: context,
+          removeBottom: true,
+          child: Column(
+            children: [
+              NoteChromeBar(
+                title: '全屏编辑',
+                onBack: _requestClose,
+                trailing: IconButton(
+                  tooltip: '恢复原大小',
+                  onPressed: _requestClose,
+                  icon: const Icon(
+                    Icons.close_fullscreen_rounded,
+                    color: NoteColors.porcelain,
+                    size: 24,
+                  ),
                 ),
               ),
-            ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-                child: NoteRichTextEditor(
-                  controller: _controller,
-                  enabled: widget.enabled,
-                  fullscreen: true,
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+                  child: NoteRichTextEditor(
+                    controller: _controller,
+                    enabled: widget.enabled,
+                    fullscreen: true,
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

@@ -386,7 +386,8 @@ class NotePageState extends State<NotePage> with AutomaticKeepAliveClientMixin {
     if (_error != null) {
       return NoteEmptyState(
         title: '笔记加载失败',
-        message: _error!,
+        // message: _error!,
+        message: '请稍后重试',
         onRetry: () => _load(refresh: true),
       );
     }
