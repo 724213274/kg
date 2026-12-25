@@ -25,6 +25,9 @@ target
 # local build tools
 .tools/
 
+# 本地生成的部署交付包（JAR、SQL 打包件、说明文件）
+releases/
+
 # local runtime secrets
 config/renren.env
 

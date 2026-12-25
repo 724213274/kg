@@ -12,6 +12,7 @@ import cn.hutool.core.io.file.FileNameUtil;
 import io.renren.common.annotation.LogOperation;
 import io.renren.common.constant.Constant;
 import io.renren.common.exception.ErrorCode;
+import io.renren.common.exception.RenException;
 import io.renren.common.page.PageData;
 import io.renren.common.utils.JsonUtils;
 import io.renren.common.utils.Result;
@@ -36,7 +37,9 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * 文件上传
@@ -48,6 +51,12 @@ import java.util.Map;
 @Tag(name = "文件上传")
 @AllArgsConstructor
 public class SysOssController {
+    private static final Set<String> VIDEO_SUFFIXES =
+            Set.of("mp4", "mov", "m4v", "webm", "3gp", "avi", "mkv");
+    private static final Set<String> IMAGE_SUFFIXES =
+            Set.of("jpg", "jpeg", "png", "gif", "webp", "bmp");
+    private static final long MAX_UPLOAD_SIZE = 100L * 1024 * 1024;
+
     private final SysOssService sysOssService;
     private final SysParamsService sysParamsService;
     private final VideoCompatibilityService videoCompatibilityService;
@@ -98,14 +107,25 @@ public class SysOssController {
 
     @PostMapping("upload")
     @Operation(summary = "上传文件")
-    @RequiresPermissions("sys:oss:all")
+    // 普通登录用户也需要上传笔记图片/视频和头像；仅允许图片/视频且限制 100MB。
+    // 文件列表、云存储配置、删除等管理能力仍由 sys:oss:all 控制。
     public Result<Map<String, Object>> upload(@RequestParam("file") MultipartFile file) throws Exception {
         if (file.isEmpty()) {
             return new Result<Map<String, Object>>().error(ErrorCode.UPLOAD_FILE_EMPTY);
         }
+        if (file.getSize() > MAX_UPLOAD_SIZE) {
+            throw new RenException("单个文件不能超过 100MB");
+        }
 
         //上传文件
-        String suffix = FileNameUtil.getSuffix(file.getOriginalFilename());
+        String originalName = file.getOriginalFilename() == null ? "" : file.getOriginalFilename();
+        String suffix = FileNameUtil.getSuffix(originalName);
+        String normalizedSuffix = suffix == null ? "" : suffix.toLowerCase(Locale.ROOT);
+        boolean isVideo = VIDEO_SUFFIXES.contains(normalizedSuffix);
+        boolean isImage = IMAGE_SUFFIXES.contains(normalizedSuffix);
+        if (!isVideo && !isImage) {
+            throw new RenException("仅支持图片或视频文件");
+        }
         byte[] uploadData = videoCompatibilityService.ensureBrowserCompatible(file.getBytes(), suffix);
         String url = OSSFactory.build().uploadSuffix(uploadData, suffix);
 
@@ -115,8 +135,28 @@ public class SysOssController {
         ossEntity.setCreateDate(new Date());
         sysOssService.insert(ossEntity);
 
-        Map<String, Object> data = new HashMap<>(1);
+        Map<String, Object> data = new HashMap<>(6);
         data.put("src", url);
+        data.put("name", originalName);
+        data.put("type", isVideo ? "video" : "image");
+        data.put("size", uploadData.length);
+
+        if (isVideo) {
+            VideoCompatibilityService.VideoMetadata metadata =
+                    videoCompatibilityService.extractMetadata(uploadData);
+            if (metadata.getDuration() != null) {
+                data.put("duration", metadata.getDuration());
+            }
+            if (metadata.getPosterBytes() != null && metadata.getPosterBytes().length > 0) {
+                String posterUrl = OSSFactory.build().uploadSuffix(metadata.getPosterBytes(), "jpg");
+                data.put("poster", posterUrl);
+
+                SysOssEntity posterEntity = new SysOssEntity();
+                posterEntity.setUrl(posterUrl);
+                posterEntity.setCreateDate(new Date());
+                sysOssService.insert(posterEntity);
+            }
+        }
 
         return new Result<Map<String, Object>>().ok(data);
     }

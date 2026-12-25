@@ -1,0 +1,899 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>今日有进 · 添加笔记 FAB 图标方案 16 选</title>
+  <style>
+    :root {
+      --pine: #1e2b27;
+      --graphite: #1b2220;
+      --slate: #5e6b68;
+      --paper: #f4f7f8;
+      --surface: #ffffff;
+      --hairline: #dde3e3;
+      --card: #fffefb;
+      --blue: #3f527a;
+      --shadow: 0 20px 60px rgba(27, 34, 32, 0.11);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      color: var(--graphite);
+      font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 4% 3%, rgba(63, 82, 122, 0.13), transparent 26%),
+        radial-gradient(circle at 95% 4%, rgba(221, 163, 59, 0.16), transparent 24%),
+        radial-gradient(circle at 88% 92%, rgba(125, 136, 103, 0.12), transparent 26%),
+        var(--paper);
+    }
+
+    .page {
+      width: min(1460px, calc(100% - 44px));
+      margin: 0 auto;
+      padding: 42px 0 60px;
+    }
+
+    header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 32px;
+      margin-bottom: 26px;
+    }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(30px, 4vw, 50px);
+      line-height: 1.08;
+      letter-spacing: -0.04em;
+    }
+
+    .lead {
+      max-width: 760px;
+      margin: 14px 0 0;
+      color: var(--slate);
+      font-size: 15px;
+      line-height: 1.75;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+      max-width: 420px;
+    }
+
+    .chip {
+      padding: 8px 12px;
+      border: 1px solid var(--hairline);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.8);
+      color: var(--slate);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(390px, 0.92fr);
+      gap: 22px;
+      margin-bottom: 24px;
+    }
+
+    .panel {
+      border: 1px solid rgba(27, 34, 32, 0.08);
+      border-radius: 28px;
+      background: var(--card);
+      box-shadow: var(--shadow);
+    }
+
+    .stage-main {
+      display: grid;
+      grid-template-columns: 1.02fr 0.98fr;
+      align-items: center;
+      gap: 28px;
+      padding: 28px;
+    }
+
+    .showcase {
+      display: grid;
+      place-items: center;
+      min-height: 420px;
+      border-radius: 24px;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.16), transparent 38%),
+        #e7ecee;
+    }
+
+    .hero-fab {
+      width: 188px;
+      height: 188px;
+      filter: drop-shadow(0 22px 28px rgba(27, 34, 32, 0.24));
+    }
+
+    .selected-family {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: rgba(63, 82, 122, 0.08);
+      color: var(--blue);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .selected-copy h2 {
+      margin: 0;
+      font-size: clamp(24px, 2.6vw, 36px);
+      line-height: 1.12;
+      letter-spacing: -0.035em;
+    }
+
+    .selected-copy p {
+      margin: 10px 0 0;
+      color: var(--slate);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 14px;
+    }
+
+    .tag {
+      padding: 5px 9px;
+      border: 1px solid var(--hairline);
+      border-radius: 999px;
+      color: var(--slate);
+      font-size: 11px;
+    }
+
+    .tag.recommended {
+      border-color: rgba(63, 82, 122, 0.24);
+      background: rgba(63, 82, 122, 0.08);
+      color: var(--blue);
+      font-weight: 700;
+    }
+
+    .palette-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin-top: 15px;
+    }
+
+    .swatch {
+      width: 22px;
+      height: 22px;
+      border: 2px solid #fff;
+      border-radius: 50%;
+      box-shadow: 0 0 0 1px rgba(27, 34, 32, 0.14);
+    }
+
+    .palette-hex {
+      margin-left: 3px;
+      color: var(--slate);
+      font-family: Consolas, monospace;
+      font-size: 10px;
+    }
+
+    .sizes {
+      display: flex;
+      align-items: flex-end;
+      gap: 26px;
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .size-item {
+      display: grid;
+      justify-items: center;
+      gap: 7px;
+      color: var(--slate);
+      font-size: 11px;
+    }
+
+    .size-56 {
+      width: 56px;
+      height: 56px;
+    }
+
+    .size-48 {
+      width: 48px;
+      height: 48px;
+    }
+
+    .size-32 {
+      width: 32px;
+      height: 32px;
+    }
+
+    .phone-column {
+      display: grid;
+      place-items: center;
+      padding: 28px;
+      background: #e9eef0;
+    }
+
+    .phone {
+      position: relative;
+      width: min(322px, 100%);
+      aspect-ratio: 393 / 852;
+      overflow: hidden;
+      border: 8px solid var(--graphite);
+      border-radius: 42px;
+      background: var(--paper);
+      box-shadow: 0 28px 56px rgba(27, 34, 32, 0.2);
+    }
+
+    .phone::before {
+      position: absolute;
+      z-index: 2;
+      top: 9px;
+      left: 50%;
+      width: 82px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--graphite);
+      content: "";
+      transform: translateX(-50%);
+    }
+
+    .phone-head {
+      height: 74px;
+      padding: 24px 18px 0;
+      background: var(--pine);
+      color: #f4f7f8;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .phone-content {
+      padding: 14px;
+    }
+
+    .summary-card,
+    .note-card {
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      background: var(--surface);
+      box-shadow: 0 1px 2px rgba(30, 43, 39, 0.06);
+    }
+
+    .summary-card {
+      height: 96px;
+      margin-bottom: 12px;
+      padding: 15px;
+    }
+
+    .summary-card b {
+      display: block;
+      font-size: 15px;
+    }
+
+    .summary-card span {
+      display: block;
+      margin-top: 6px;
+      color: var(--slate);
+      font-size: 11px;
+    }
+
+    .note-card {
+      height: 136px;
+      margin-bottom: 12px;
+      padding: 15px;
+    }
+
+    .note-card strong {
+      display: block;
+      font-size: 15px;
+    }
+
+    .note-card p {
+      margin: 8px 0 0;
+      color: var(--slate);
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    .phone-fab {
+      position: absolute;
+      right: 18px;
+      bottom: 76px;
+      width: 56px;
+      height: 56px;
+      filter: drop-shadow(0 9px 15px rgba(27, 34, 32, 0.24));
+    }
+
+    .phone-bottom {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      height: 64px;
+      border-top: 1px solid var(--hairline);
+      background: var(--surface);
+      color: var(--slate);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .phone-bottom span {
+      display: grid;
+      place-items: center;
+      padding-top: 6px;
+    }
+
+    .phone-bottom span:first-child {
+      color: var(--graphite);
+      font-weight: 700;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      margin: 30px 0 14px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 24px;
+      letter-spacing: -0.03em;
+    }
+
+    .section-head p {
+      margin: 0;
+      color: var(--slate);
+      font-size: 13px;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .filter {
+      padding: 8px 13px;
+      border: 1px solid var(--hairline);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.78);
+      color: var(--slate);
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .filter.active {
+      border-color: var(--blue);
+      background: var(--blue);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .option {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      align-items: center;
+      gap: 13px;
+      min-height: 140px;
+      padding: 14px;
+      border: 1px solid rgba(27, 34, 32, 0.09);
+      border-radius: 20px;
+      background: var(--card);
+      box-shadow: 0 8px 24px rgba(27, 34, 32, 0.06);
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+    }
+
+    .option:hover {
+      transform: translateY(-2px);
+      border-color: rgba(63, 82, 122, 0.28);
+      box-shadow: 0 14px 30px rgba(27, 34, 32, 0.09);
+    }
+
+    .option.active {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(63, 82, 122, 0.11);
+    }
+
+    .option.hidden {
+      display: none;
+    }
+
+    .option-art {
+      width: 60px;
+      height: 60px;
+      filter: drop-shadow(0 7px 9px rgba(27, 34, 32, 0.18));
+      pointer-events: none;
+    }
+
+    .option-meta {
+      min-width: 0;
+    }
+
+    .option-topline {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .option-index {
+      color: var(--blue);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+    }
+
+    .family-pill {
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(63, 82, 122, 0.08);
+      color: var(--blue);
+      font-size: 9px;
+      font-weight: 700;
+    }
+
+    .badge {
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: var(--blue);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 700;
+    }
+
+    .option strong {
+      display: block;
+      overflow: hidden;
+      font-size: 14px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .option p {
+      margin: 5px 0 0;
+      color: var(--slate);
+      font-size: 10px;
+      line-height: 1.45;
+    }
+
+    .mini-palette {
+      display: flex;
+      gap: 4px;
+      margin-top: 8px;
+    }
+
+    .mini-palette i {
+      width: 12px;
+      height: 12px;
+      border: 1.5px solid #fff;
+      border-radius: 50%;
+      box-shadow: 0 0 0 1px rgba(27, 34, 32, 0.12);
+    }
+
+    .references {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      margin-top: 28px;
+      padding: 19px 22px;
+      border: 1px solid var(--hairline);
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.64);
+    }
+
+    .references p {
+      margin: 0;
+      color: var(--slate);
+      font-size: 12px;
+      line-height: 1.65;
+    }
+
+    .reference-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .references a {
+      flex: 0 0 auto;
+      padding: 8px 12px;
+      border: 1px solid var(--hairline);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--graphite);
+      font-size: 11px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .references a:hover {
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      margin-top: 18px;
+      color: var(--slate);
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    @media (max-width: 1080px) {
+      header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .chips {
+        justify-content: flex-start;
+      }
+
+      .stage {
+        grid-template-columns: 1fr;
+      }
+
+      .options {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 680px) {
+      .page {
+        width: min(100% - 28px, 560px);
+        padding-top: 30px;
+      }
+
+      .stage-main,
+      .options {
+        grid-template-columns: 1fr;
+      }
+
+      .references,
+      footer {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .reference-actions {
+        justify-content: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <div>
+        <p class="eyebrow">TODAY'S PROGRESS · FAB EXPLORATION · 16 OPTIONS</p>
+        <h1>添加笔记按钮 · 16 个方案选择</h1>
+        <p class="lead">
+          这一版把“配色 + 材质 + 纸页图形”一起彻底重做：包含纸感扁平、柔和立体、玻璃光感、复古印刷四组，
+          共 16 套方案，颜色覆盖绿、蓝、黄、紫、青、暖橙与黑金，不再局限于珊瑚红。
+        </p>
+      </div>
+      <div class="chips">
+        <span class="chip">16 个完整 FAB</span>
+        <span class="chip">4 种设计语言</span>
+        <span class="chip">512px PNG · 56px 实机</span>
+      </div>
+    </header>
+
+    <section class="stage">
+      <article class="panel stage-main">
+        <div class="showcase">
+          <img class="hero-fab" id="hero-icon" src="fab/01-pine-stack.png" alt="">
+        </div>
+        <div class="selected-copy">
+          <span class="selected-family" id="selected-family">纸感扁平</span>
+          <h2 id="selected-name">01 · 松墨叠笺</h2>
+          <p id="selected-desc"></p>
+          <div class="tags" id="selected-tags"></div>
+          <div class="palette-row" id="selected-palette"></div>
+          <div class="sizes">
+            <div class="size-item">
+              <img class="size-56" id="size-56-icon" src="fab/01-pine-stack.png" alt="">
+              <span>56px · 实机 FAB</span>
+            </div>
+            <div class="size-item">
+              <img class="size-48" id="size-48-icon" src="fab/01-pine-stack.png" alt="">
+              <span>48px · 紧凑</span>
+            </div>
+            <div class="size-item">
+              <img class="size-32" id="size-32-icon" src="fab/01-pine-stack.png" alt="">
+              <span>32px · 极小</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel phone-column">
+        <div class="phone">
+          <div class="phone-head">你今天又进步了一点点</div>
+          <div class="phone-content">
+            <div class="summary-card">
+              <b>本周已学 4 天</b>
+              <span>累计 18 篇</span>
+            </div>
+            <div class="note-card">
+              <strong>行测复盘：资料分析速算</strong>
+              <p>先看问题定位数据，再判断是否需要精算，最后核对单位与时间。</p>
+            </div>
+            <div class="note-card">
+              <strong>申论素材：基层治理</strong>
+              <p>用群众需求、协同机制和反馈闭环三个层次整理今天的阅读。</p>
+            </div>
+          </div>
+          <img class="phone-fab" id="phone-icon" src="fab/01-pine-stack.png" alt="">
+          <div class="phone-bottom">
+            <span>笔记</span>
+            <span>我的</span>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <div class="section-head">
+      <h2>16 个候选方案</h2>
+      <p>点击卡片查看实机尺寸；按风格筛选可以更快比较。</p>
+    </div>
+    <div class="filters" id="filters"></div>
+    <section class="options" id="options"></section>
+
+    <section class="references">
+      <p>
+        全部为原创绘制与渲染，构图参考 Ant Design Icons（MIT）、Alibaba Iconfont、Material Symbols（Apache-2.0）、
+        Lucide（ISC）、Tabler（MIT）；支持跳转前几版对比。
+      </p>
+      <div class="reference-actions">
+        <a href="../note-fab-icons/index.html">第一版</a>
+        <a href="../note-fab-icons-v2/index.html">第二版</a>
+        <a href="../note-fab-icons-v3/index.html">第三版</a>
+      </div>
+    </section>
+
+    <footer>
+      <span>当前已接入本版方案 01“松墨叠笺”：static/images/note_add_pine_stack.png。</span>
+      <span>NotePage FAB 已改为透明圆形承载 56px 图标，位置、尺寸和点击上传逻辑保持不变。</span>
+    </footer>
+  </main>
+
+  <script>
+    const options = [
+      {
+        id: '01', file: 'fab/01-pine-stack.png', name: '松墨叠笺', family: '纸感扁平',
+        desc: '深松墨绿底配鼠尾草、暖灰与象牙叠页，珊瑚书签点缀，延续“墨叠笺”品牌识别，稳重耐看。',
+        tags: ['品牌同源', '纸感', '已接入', '推荐首选'], recommended: true,
+        palette: ['#3D564C', '#172820', '#E7DFCE', '#DF6255'],
+      },
+      {
+        id: '02', file: 'fab/02-butter-note.png', name: '奶油便笺', family: '纸感扁平',
+        desc: '奶油黄底配象牙折角纸页、青绿书签和深墨加号，温暖轻盈，不靠红色也能有醒目操作感。',
+        tags: ['奶油暖色', '轻盈'],
+        palette: ['#F7E4AE', '#D2A652', '#F1E3C1', '#3E8E85'],
+      },
+      {
+        id: '03', file: 'fab/03-oat-cards.png', name: '燕麦卡片', family: '纸感扁平',
+        desc: '燕麦色背景叠放两张便笺卡，钴蓝加号负责强调，低调、安静，适合长期学习场景。',
+        tags: ['低饱和', '卡片叠放'],
+        palette: ['#D4C2A8', '#8F7862', '#FFFAEF', '#4B6F9E'],
+      },
+      {
+        id: '04', file: 'fab/04-sage-bookmark.png', name: '鼠尾草书签', family: '纸感扁平',
+        desc: '鼠尾草绿底配一整枚象牙书签、金色横签和深墨加号，清爽有植物气，书签符号最完整。',
+        tags: ['自然绿', '书签'],
+        palette: ['#B4C3A5', '#6D8161', '#E2B24B', '#29483D'],
+      },
+      {
+        id: '05', file: 'fab/05-sky-clay-stack.png', name: '雾蓝软糖', family: '柔和立体',
+        desc: '雾蓝软糖底配立体叠页、金色衬页和珊瑚书签，阴影与高光更柔和，像一颗可触摸的按钮。',
+        tags: ['柔和立体', '蓝色系'],
+        palette: ['#9AB9EF', '#3A5C9B', '#F0DBB8', '#EF7665'],
+      },
+      {
+        id: '06', file: 'fab/06-mint-clay-book.png', name: '薄荷奶冻', family: '柔和立体',
+        desc: '薄荷奶冻底配摊开的立体书页和金色加号，清爽但带一点奶感，最突出“学习笔记”。',
+        tags: ['清爽', '立体开卷'],
+        palette: ['#85D4C6', '#2C817A', '#F2B953', '#245049'],
+      },
+      {
+        id: '07', file: 'fab/07-peach-clay-note.png', name: '杏桃果冻', family: '柔和立体',
+        desc: '杏桃色果冻底配象牙折角便笺、鼠尾草书签和葡萄紫加号，是暖色与紫色的大胆撞色。',
+        tags: ['暖桃色', '软糖质感'],
+        palette: ['#F7C3A3', '#D77961', '#F4DCBF', '#543B67'],
+      },
+      {
+        id: '08', file: 'fab/08-grape-clay-seal.png', name: '葡萄软糖', family: '柔和立体',
+        desc: '葡萄软糖底配浅色墨印和金色加号，右下薄荷小点打破对称，整体最像一颗精致徽章。',
+        tags: ['紫色', '墨印'],
+        palette: ['#B28BC6', '#66447D', '#F1B94F', '#A7C6A8'],
+      },
+      {
+        id: '09', file: 'fab/09-aurora-glass-stack.png', name: '极光松墨', family: '玻璃光感',
+        desc: '极光青绿玻璃底加磨砂叠页和珊瑚书签，内发光与细描边带来通透感，最有科技与高级感。',
+        tags: ['玻璃', '极光绿'],
+        palette: ['#0F322D', '#3A8A78', '#8DE7C8', '#FF8B73'],
+      },
+      {
+        id: '10', file: 'fab/10-glacier-glass-book.png', name: '冰川靛蓝', family: '玻璃光感',
+        desc: '冰川靛蓝玻璃底配磨砂开卷和琥珀加号，冷蓝与暖金形成平衡，专注感最强。',
+        tags: ['冰川蓝', '开卷'],
+        palette: ['#15285E', '#4C86C9', '#8CDDF7', '#FFD66B'],
+      },
+      {
+        id: '11', file: 'fab/11-amber-glass-note.png', name: '琥珀玻璃', family: '玻璃光感',
+        desc: '琥珀棕玻璃底配半透明金色便笺、青绿书签与白色发光加号，像封存了阳光的琥珀。',
+        tags: ['琥珀', '玻璃光感'],
+        palette: ['#4A2C11', '#B57B25', '#FFE2A0', '#2F6F6A'],
+      },
+      {
+        id: '12', file: 'fab/12-plum-glass-bookmark.png', name: '梅子星云', family: '玻璃光感',
+        desc: '梅子紫玻璃底配磨砂书签、金色星芒和深紫加号，色彩最有想象力和个性。',
+        tags: ['梅子紫', '星芒'],
+        palette: ['#311849', '#964FA9', '#FF9BCB', '#FFD166'],
+      },
+      {
+        id: '13', file: 'fab/13-pine-print-stack.png', name: '墨绿刊物', family: '复古印刷',
+        desc: '米纸白底、深墨粗描边与硬边投影，鼠尾草和珊瑚纸页像印刷海报，复古又有秩序。',
+        tags: ['复古印刷', '高对比'],
+        palette: ['#F5ECD9', '#20372F', '#7D8867', '#DF6255'],
+      },
+      {
+        id: '14', file: 'fab/14-cobalt-print-book.png', name: '钴蓝海报', family: '复古印刷',
+        desc: '钴蓝底叠米白书页、金色横线和硬边暗影，像一张蓝晒学习海报，学院感最强。',
+        tags: ['钴蓝', '海报感'],
+        palette: ['#2F4E9B', '#F6E7BD', '#FFD66B', '#17264C'],
+      },
+      {
+        id: '15', file: 'fab/15-mustard-print-note.png', name: '芥末报纸', family: '复古印刷',
+        desc: '芥末黄底配深墨便笺、青绿折角和珊瑚书签，复古出版物质感，在浅色页面里非常醒目。',
+        tags: ['芥末黄', '报纸感'],
+        palette: ['#E3B541', '#263D35', '#4C8F85', '#D96854'],
+      },
+      {
+        id: '16', file: 'fab/16-violet-print-seal.png', name: '紫罗兰印章', family: '复古印刷',
+        desc: '紫罗兰底叠奶油墨印、明黄加号和鼠尾草圆点，像一枚贴纸式印章，个性最强。',
+        tags: ['紫罗兰', '印章'],
+        palette: ['#6D4BA3', '#F8EBD6', '#F2C84B', '#29183E'],
+      },
+    ];
+
+    const families = ['全部', '纸感扁平', '柔和立体', '玻璃光感', '复古印刷'];
+    let selected = options[0];
+    let activeFamily = '全部';
+    const filtersEl = document.getElementById('filters');
+    const optionsEl = document.getElementById('options');
+    const optionButtons = [];
+
+    function renderFilters() {
+      families.forEach((family) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = `filter${family === activeFamily ? ' active' : ''}`;
+        button.textContent = family === '全部' ? `全部 ${options.length}` : family;
+        button.addEventListener('click', () => {
+          activeFamily = family;
+          document.querySelectorAll('.filter').forEach((el) => {
+            el.classList.toggle('active', el.textContent.startsWith(family));
+          });
+          optionButtons.forEach(({ button, option }) => {
+            button.classList.toggle(
+              'hidden',
+              activeFamily !== '全部' && option.family !== activeFamily,
+            );
+          });
+        });
+        filtersEl.appendChild(button);
+      });
+    }
+
+    function renderPalette(palette, compact = false) {
+      if (compact) {
+        return `<div class="mini-palette">${palette
+          .map((color) => `<i style="background:${color}"></i>`)
+          .join('')}</div>`;
+      }
+      return `
+        ${palette
+          .map((color) => `<span class="swatch" style="background:${color}"></span>`)
+          .join('')}
+        <span class="palette-hex">${palette.join(' · ')}</span>
+      `;
+    }
+
+    function renderOptions() {
+      options.forEach((option) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'option';
+        button.dataset.family = option.family;
+        button.innerHTML = `
+          <img class="option-art" src="${option.file}" alt="">
+          <div class="option-meta">
+            <div class="option-topline">
+              <span class="option-index">${option.id}</span>
+              <span class="family-pill">${option.family}</span>
+              ${option.recommended ? '<span class="badge">推荐</span>' : ''}
+            </div>
+            <strong>${option.name}</strong>
+            <p>${option.desc.split('，')[0]}。</p>
+            ${renderPalette(option.palette, true)}
+          </div>
+        `;
+        button.addEventListener('click', () => selectOption(option));
+        optionsEl.appendChild(button);
+        optionButtons.push({ button, option });
+      });
+    }
+
+    function selectOption(option) {
+      selected = option;
+      document.getElementById('hero-icon').src = option.file;
+      document.getElementById('size-56-icon').src = option.file;
+      document.getElementById('size-48-icon').src = option.file;
+      document.getElementById('size-32-icon').src = option.file;
+      document.getElementById('phone-icon').src = option.file;
+      document.getElementById('selected-family').textContent = option.family;
+      document.getElementById('selected-name').textContent = `${option.id} · ${option.name}`;
+      document.getElementById('selected-desc').textContent = option.desc;
+      document.getElementById('selected-tags').innerHTML = option.tags
+        .map((tag, index) => {
+          const cls = option.recommended && index === option.tags.length - 1
+            ? 'tag recommended'
+            : 'tag';
+          return `<span class="${cls}">${tag}</span>`;
+        })
+        .join('');
+      document.getElementById('selected-palette').innerHTML =
+        renderPalette(option.palette);
+      optionButtons.forEach(({ button, option: item }) => {
+        button.classList.toggle('active', item.id === option.id);
+      });
+    }
+
+    renderFilters();
+    renderOptions();
+    selectOption(selected);
+  </script>
+</body>
+</html>

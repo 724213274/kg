@@ -39,3 +39,5 @@ renren:
   oss:
     type: qcloud
     ffmpeg-path: /usr/bin/ffmpeg
+    qcloud:
+      apk-domain: https://download.lucky-boy.xyz

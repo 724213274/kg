@@ -9,6 +9,8 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -18,6 +20,9 @@ import java.util.concurrent.TimeUnit;
  */
 @Service
 public class VideoCompatibilityService {
+    private static final Pattern DURATION_PATTERN =
+            Pattern.compile("Duration:\\s*(\\d+):(\\d+):(\\d+(?:\\.\\d+)?)");
+
     @Value("${renren.oss.ffmpeg-path:ffmpeg}")
     private String ffmpegPath;
 
@@ -65,6 +70,120 @@ public class VideoCompatibilityService {
         } finally {
             deleteQuietly(input);
             deleteQuietly(output);
+        }
+    }
+
+    /**
+     * Reads duration from FFmpeg output and extracts a first-frame poster.
+     * Metadata failure never blocks upload; callers receive null fields.
+     */
+    public VideoMetadata extractMetadata(byte[] videoData) {
+        Path input = null;
+        try {
+            input = Files.createTempFile("renren-video-meta-", ".mp4");
+            Files.write(input, videoData);
+            Double duration = parseDuration(probe(input));
+            byte[] posterBytes = extractPoster(input);
+            return new VideoMetadata(duration, posterBytes);
+        } catch (Exception e) {
+            if (e instanceof InterruptedException) {
+                Thread.currentThread().interrupt();
+            }
+            return new VideoMetadata(null, null);
+        } finally {
+            deleteQuietly(input);
+        }
+    }
+
+    private String probe(Path input) throws IOException, InterruptedException {
+        Process process = new ProcessBuilder(
+                ffmpegPath, "-hide_banner", "-i", input.toString()
+        ).redirectErrorStream(true).start();
+        String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+        process.waitFor(20, TimeUnit.SECONDS);
+        return output;
+    }
+
+    private byte[] extractPoster(Path input) {
+        Path output = null;
+        try {
+            output = Files.createTempFile("renren-video-poster-", ".jpg");
+            if (renderPoster(input, output, "0.3") || renderPoster(input, output, "0")) {
+                if (Files.exists(output) && Files.size(output) > 0) {
+                    return Files.readAllBytes(output);
+                }
+            }
+        } catch (Exception e) {
+            if (e instanceof InterruptedException) {
+                Thread.currentThread().interrupt();
+            }
+        } finally {
+            deleteQuietly(output);
+        }
+        return null;
+    }
+
+    private boolean renderPoster(Path input, Path output, String seekSeconds) {
+        try {
+            Files.deleteIfExists(output);
+            Process process = new ProcessBuilder(
+                    ffmpegPath,
+                    "-y",
+                    "-ss", seekSeconds,
+                    "-i", input.toString(),
+                    "-frames:v", "1",
+                    "-vf", "scale=720:-2",
+                    "-q:v", "4",
+                    output.toString()
+            ).redirectErrorStream(true).start();
+            process.getInputStream().readAllBytes();
+            boolean finished = process.waitFor(30, TimeUnit.SECONDS);
+            if (!finished) {
+                process.destroyForcibly();
+                return false;
+            }
+            return process.exitValue() == 0 && Files.exists(output) && Files.size(output) > 0;
+        } catch (Exception e) {
+            if (e instanceof InterruptedException) {
+                Thread.currentThread().interrupt();
+            }
+            return false;
+        }
+    }
+
+    private Double parseDuration(String output) {
+        if (output == null) {
+            return null;
+        }
+        Matcher matcher = DURATION_PATTERN.matcher(output);
+        if (!matcher.find()) {
+            return null;
+        }
+        try {
+            int hours = Integer.parseInt(matcher.group(1));
+            int minutes = Integer.parseInt(matcher.group(2));
+            double seconds = Double.parseDouble(matcher.group(3));
+            return hours * 3600.0 + minutes * 60.0 + seconds;
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    public static class VideoMetadata {
+        private final Double duration;
+        private final byte[] posterBytes;
+
+        public VideoMetadata(Double duration, byte[] posterBytes) {
+            this.duration = duration;
+            this.posterBytes = posterBytes;
+        }
+
+        public Double getDuration() {
+            return duration;
+        }
+
+        public byte[] getPosterBytes() {
+            return posterBytes;
         }
     }
 

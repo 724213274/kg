@@ -51,4 +51,16 @@ public class NoteDTO implements Serializable {
 
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private Date updateDate;
+
+    /** 当前登录用户是否已收藏 */
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    private Boolean favorited;
+
+    /** 全部用户收藏次数 */
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    private Integer favoriteCount;
+
+    /** 当前登录用户最近一次收藏该笔记的时间 */
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    private Date favoriteTime;
 }

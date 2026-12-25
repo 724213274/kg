@@ -100,11 +100,13 @@ renren-security（人人权限系统）v5.5.0 是一款前后端分离的 Java �
   - Web 文件选择使用原生 `input type=file`，移动端使用 `image_picker`。
   - Web 视频使用 HTML5 `<video>`，Android/iOS 使用 `video_player`。
   - App 根层使用 `GSYMediaQuery` 修正小米自由窗口异常安全区，避免小窗口黑屏。
-- 后端地址按构建模式自动切换：
+- 后端地址按构建模式与运行平台自动切换：
   - Debug + Web：`http://127.0.0.1:8080/renren-admin`。
-  - Debug + Android/iOS：`http://192.168.215.249:8080/renren-admin`，手机与电脑需处于同一局域网。
+  - Debug + Android 模拟器：`http://127.0.0.1:8080/renren-admin`；Gradle 在 `preDebugBuild` 前自动执行 `adb reverse tcp:8080 tcp:8080`。
+  - Debug + iOS 模拟器：`http://127.0.0.1:8080/renren-admin`。
+  - Debug + 真机：通过 `--dart-define=RENREN_API=http://<电脑局域网IP>:8080/renren-admin` 指定，手机与电脑需处于同一局域网。
   - Release：`https://lucky-boy.xyz/renren-admin`。
-  - 可通过 `--dart-define=RENREN_API=http://host/renren-admin` 覆盖。
+  - `RENREN_API` 覆盖始终拥有最高优先级，不要在代码中写死会变化的局域网 IP。
 - Android：
   - `compileSdk 36`、`targetSdk 35`、Java/Kotlin 17。
   - 当前 Release APK 限定 `arm64-v8a`。
@@ -565,7 +567,10 @@ $env:PATH = "D:\fvm\versions\3.47.0\bin;D:\Android\Sdk\platform-tools;D:\Android
 
 cd D:\project\gk\gsy_github_app_flutter
 
-D:\fvm\versions\3.47.0\bin\flutter.bat build apk --release -t lib/main_prod.dart --target-platform=android-arm64 --no-shrink
+fvm flutter build apk --release `
+  -t lib/main_prod.dart `
+  --target-platform=android-arm64 `
+  --no-shrink `
 ```
 
 构建产物：
@@ -582,15 +587,17 @@ Windows 不构建 iOS；iOS 构建必须在 macOS 和 Xcode 环境中执行。
 后端开发：http://127.0.0.1:8080/renren-admin
 PC 开发：http://127.0.0.1:8001/
 移动端 Debug Web：http://127.0.0.1:8090/
-移动端 Debug Android/iOS：http://192.168.215.249:8080/renren-admin
+移动端 Debug Android 模拟器：http://127.0.0.1:8080/renren-admin（自动 adb reverse）
+移动端 Debug Web 后端：http://127.0.0.1:8080/renren-admin
+移动端 Debug iOS 模拟器后端：http://127.0.0.1:8080/renren-admin
 生产 HTTPS：https://lucky-boy.xyz/
 生产 API：https://lucky-boy.xyz/renren-admin
 ```
 
-临时联调其他后端时才需要覆盖地址：
+Android/iOS 真机或临时联调其他后端时覆盖地址：
 
 ```powershell
---dart-define=RENREN_API=http://host:8080/renren-admin
+--dart-define=RENREN_API=http://192.168.193.249:8080/renren-admin
 ```
 
 ## 原型与需求

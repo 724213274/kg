@@ -1,0 +1,8 @@
+<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs><linearGradient id="clayBlue" x1="9" y1="7" x2="38" y2="42" gradientUnits="userSpaceOnUse"><stop stop-color="#9AB9EF"/><stop offset="1" stop-color="#3A5C9B"/></linearGradient><linearGradient id="clayCream" x1="16" y1="10" x2="34" y2="39" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF9EA"/><stop offset="1" stop-color="#EFD9B4"/></linearGradient></defs>
+  <circle cx="24" cy="24" r="18" fill="url(#clayBlue)"/>
+  <circle cx="24" cy="19.5" r="5.2" fill="url(#clayCream)"/>
+  <path d="M13.2 35.8C14.8 29.5 18.7 26.2 24 26.2C29.3 26.2 33.2 29.5 34.8 35.8" fill="url(#clayCream)"/>
+  <path d="M11.8 17.5C12.5 13.6 15.1 10.8 18.8 9.2" stroke="#FFFFFF" stroke-opacity="0.38" stroke-width="2.1" stroke-linecap="round"/>
+  <circle cx="35.5" cy="12.3" r="2.1" fill="#EF7665"/>
+</svg>

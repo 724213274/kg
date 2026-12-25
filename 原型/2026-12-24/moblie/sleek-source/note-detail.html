@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>笔记详情</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@100;200;300;400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@100;200;300;400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@100;200;300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://code.iconify.design/iconify-icon/3.0.0/iconify-icon.min.js"></script>
+    <style type="text/tailwindcss">
+      @theme inline {
+        --color-background: var(--background);
+        --color-foreground: var(--foreground);
+        --color-primary: var(--primary);
+        --color-primary-foreground: var(--primary-foreground);
+        --color-secondary: var(--secondary);
+        --color-secondary-foreground: var(--secondary-foreground);
+        --color-muted: var(--muted);
+        --color-muted-foreground: var(--muted-foreground);
+        --color-accent: var(--accent);
+        --color-accent-foreground: var(--accent-foreground);
+        --color-destructive: var(--destructive);
+        --color-destructive-foreground: var(--destructive-foreground);
+        --color-card: var(--card);
+        --color-card-foreground: var(--card-foreground);
+        --color-popover: var(--popover);
+        --color-popover-foreground: var(--popover-foreground);
+        --color-border: var(--border);
+        --color-input: var(--input);
+        --color-ring: var(--ring);
+        --color-chart-1: var(--chart-1);
+        --color-chart-2: var(--chart-2);
+        --color-chart-3: var(--chart-3);
+        --color-chart-4: var(--chart-4);
+        --color-chart-5: var(--chart-5);
+
+        --font-sans: var(--font-sans);
+        --font-heading: var(--font-heading, var(--font-sans));
+        --font-serif: var(--font-serif);
+        --font-mono: var(--font-mono);
+      }
+
+      @theme {
+        --radius-xs: calc(var(--radius) - 8px);
+        --radius-sm: calc(var(--radius) - 4px);
+        --radius-md: calc(var(--radius) - 2px);
+        --radius-lg: var(--radius);
+        --radius-xl: calc(var(--radius) + 4px);
+        --radius-2xl: calc(var(--radius) + 8px);
+        --radius-3xl: calc(var(--radius) + 16px);
+        --radius-4xl: calc(var(--radius) + 24px);
+      }
+
+      * {
+        corner-shape: var(--shape, round);
+      }
+
+      .rounded-full,
+      .rounded-none,
+      .rounded-t-full,
+      .rounded-t-none,
+      .rounded-r-full,
+      .rounded-r-none,
+      .rounded-b-full,
+      .rounded-b-none,
+      .rounded-l-full,
+      .rounded-l-none,
+      .rounded-s-full,
+      .rounded-s-none,
+      .rounded-e-full,
+      .rounded-e-none,
+      .rounded-tl-full,
+      .rounded-tl-none,
+      .rounded-tr-full,
+      .rounded-tr-none,
+      .rounded-bl-full,
+      .rounded-bl-none,
+      .rounded-br-full,
+      .rounded-br-none,
+      .rounded-ss-full,
+      .rounded-ss-none,
+      .rounded-se-full,
+      .rounded-se-none,
+      .rounded-es-full,
+      .rounded-es-none,
+      .rounded-ee-full,
+      .rounded-ee-none {
+        corner-shape: round;
+      }
+
+      @utility rounded-* {
+        border-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-t-* {
+        border-top-left-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+        border-top-right-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-r-* {
+        border-top-right-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+        border-bottom-right-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-b-* {
+        border-bottom-right-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+        border-bottom-left-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-l-* {
+        border-top-left-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+        border-bottom-left-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-tl-* {
+        border-top-left-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-tr-* {
+        border-top-right-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-bl-* {
+        border-bottom-left-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-br-* {
+        border-bottom-right-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-s-* {
+        border-start-start-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+        border-end-start-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-e-* {
+        border-start-end-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+        border-end-end-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-ss-* {
+        border-start-start-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-se-* {
+        border-start-end-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-es-* {
+        border-end-start-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-ee-* {
+        border-end-end-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+
+      @layer base {
+        * {
+          --color-background: var(--background);
+          --color-foreground: var(--foreground);
+          --color-primary: var(--primary);
+          --color-primary-foreground: var(--primary-foreground);
+          --color-secondary: var(--secondary);
+          --color-secondary-foreground: var(--secondary-foreground);
+          --color-muted: var(--muted);
+          --color-muted-foreground: var(--muted-foreground);
+          --color-accent: var(--accent);
+          --color-accent-foreground: var(--accent-foreground);
+          --color-destructive: var(--destructive);
+          --color-destructive-foreground: var(--destructive-foreground);
+          --color-card: var(--card);
+          --color-card-foreground: var(--card-foreground);
+          --color-popover: var(--popover);
+          --color-popover-foreground: var(--popover-foreground);
+          --color-border: var(--border);
+          --color-input: var(--input);
+          --color-ring: var(--ring);
+          --color-chart-1: var(--chart-1);
+          --color-chart-2: var(--chart-2);
+          --color-chart-3: var(--chart-3);
+          --color-chart-4: var(--chart-4);
+          --color-chart-5: var(--chart-5);
+          --radius-xs: calc(var(--radius) - 8px);
+          --radius-sm: calc(var(--radius) - 4px);
+          --radius-md: calc(var(--radius) - 2px);
+          --radius-lg: var(--radius);
+          --radius-xl: calc(var(--radius) + 4px);
+          --radius-2xl: calc(var(--radius) + 8px);
+          --radius-3xl: calc(var(--radius) + 16px);
+          --radius-4xl: calc(var(--radius) + 24px);
+          --font-body: var(--font-sans);
+          @apply border-border outline-ring/50;
+        }
+        body {
+          @apply bg-background text-foreground font-sans;
+        }
+      }
+
+      :root {
+        --shape: round;
+        --shape-multiplier: 1;
+
+        --background: #f4f7f8;
+        --foreground: #1b2220;
+        --primary: #e2574c;
+        --primary-foreground: #ffffff;
+        --secondary: #1e2b27;
+        --secondary-foreground: #f4f7f8;
+        --muted: #eef2f2;
+        --muted-foreground: #5e6b68;
+        --accent: #6f7b3a;
+        --accent-foreground: #ffffff;
+        --destructive: #e2574c;
+        --destructive-foreground: #ffffff;
+        --card: #ffffff;
+        --card-foreground: #1b2220;
+        --popover: #ffffff;
+        --popover-foreground: #1b2220;
+        --border: #dde3e3;
+        --input: #ffffff;
+        --ring: #e2574c;
+        --chart-1: oklch(0.5583 0.1276 42.9956);
+        --chart-2: oklch(0.6898 0.1581 290.4107);
+        --chart-3: oklch(0.8816 0.0276 93.128);
+        --chart-4: oklch(0.8822 0.0403 298.1792);
+        --chart-5: oklch(0.5608 0.1348 42.0584);
+
+        --font-sans: "Noto Sans SC", sans-serif;
+        --font-heading: "Noto Serif SC", sans-serif;
+        --font-serif: "Playfair Display", serif;
+        --font-mono: "JetBrains Mono", monospace;
+
+        --radius: 0.875rem;
+      }
+
+      /* Prevent layout shift for icons without explicit dimensions */
+      iconify-icon:not([width]):not([height]) {
+        display: inline-block;
+        width: 1em;
+        height: 1em;
+      }
+
+      /* Hide scrollbars */
+      *,
+      *::before,
+      *::after {
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+      }
+      *::-webkit-scrollbar {
+        display: none;
+      }
+    </style>
+    <style>
+      /*! tailwindcss v4.1.18 | MIT License | https://tailwindcss.com */
+      :root {
+        --pine-ink: #1e2b27;
+        --porcelain: #f4f7f8;
+        --paper: #ffffff;
+        --graphite: #1b2220;
+        --slate: #5e6b68;
+        --coral: #e2574c;
+        --olive: #6f7b3a;
+        --hairline: #dde3e3;
+        --rule: #c9d6db;
+        --ruled-paper: #fbfcfc;
+        --ink-hand: #22313a;
+        --radius-card: 14px;
+        --radius-sheet: 16px;
+        --font-heading: "Noto Serif SC", serif;
+        --font-sans: "Noto Sans SC", system-ui, sans-serif;
+      }
+      .chrome-bar {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 56px;
+        padding: 0 16px;
+        background: var(--pine-ink);
+        color: var(--porcelain);
+      }
+      .chrome-bar__title {
+        font-family: var(--font-sans);
+        font-weight: 700;
+        font-size: 17px;
+        letter-spacing: -0.01em;
+        color: var(--porcelain);
+      }
+      .chrome-bar__action {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        margin-right: -12px;
+        color: var(--porcelain);
+        background: none;
+        border: 0;
+      }
+      .week-summary {
+        margin: 16px 16px 0;
+        padding: 16px;
+        background: var(--paper);
+        border: 1px solid var(--hairline);
+        border-radius: var(--radius-card);
+        box-shadow: 0 1px 2px rgba(30, 43, 39, 0.06);
+      }
+      .week-summary__head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .week-summary__stat {
+        font-family: var(--font-sans);
+        font-weight: 700;
+        font-size: 17px;
+        color: var(--graphite);
+        font-variant-numeric: tabular-nums;
+      }
+      .week-summary__meta {
+        font-size: 13px;
+        letter-spacing: 0.02em;
+        color: var(--slate);
+        font-variant-numeric: tabular-nums;
+      }
+      .mark-strip {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid var(--hairline);
+      }
+      .mark-strip__day {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+      }
+      .mark-strip__tick {
+        display: block;
+        width: 2px;
+        height: 20px;
+        background: var(--graphite);
+        border-radius: 1px;
+      }
+      .mark-strip__tick--missed {
+        height: 8px;
+        background: var(--hairline);
+      }
+      .mark-strip__tick--today {
+        background: var(--coral);
+      }
+      .mark-strip__label {
+        font-size: 12px;
+        letter-spacing: 0.02em;
+        color: var(--slate);
+      }
+      .mark-strip__day--today .mark-strip__label {
+        color: var(--graphite);
+        font-weight: 700;
+      }
+      .filter-bar {
+        position: sticky;
+        top: 56px;
+        z-index: 10;
+        background: var(--porcelain);
+        border-bottom: 1px solid var(--hairline);
+        padding: 0 16px;
+      }
+      .filter-row {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        height: 44px;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      .filter-row::-webkit-scrollbar {
+        display: none;
+      }
+      .filter-row + .filter-row {
+        border-top: 1px solid var(--hairline);
+      }
+      .filter-option {
+        position: relative;
+        flex: none;
+        height: 44px;
+        display: inline-flex;
+        align-items: center;
+        font-size: 15px;
+        font-weight: 500;
+        color: var(--slate);
+        background: none;
+        border: 0;
+        white-space: nowrap;
+      }
+      .filter-option[aria-selected="true"] {
+        font-weight: 700;
+        color: var(--graphite);
+      }
+      .filter-option[aria-selected="true"]::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 2px;
+        background: var(--graphite);
+      }
+      .filter-row__label {
+        flex: none;
+        font-size: 12px;
+        letter-spacing: 0.02em;
+        color: var(--slate);
+        width: 32px;
+      }
+      .feed {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 16px 16px 96px;
+      }
+      .subject-label {
+        display: inline-flex;
+        align-items: center;
+        height: 20px;
+        padding: 0 6px;
+        border: 1px solid var(--graphite);
+        border-radius: 2px;
+        font-size: 12px;
+        letter-spacing: 0.02em;
+        color: var(--graphite);
+        font-weight: 400;
+      }
+      .subject-label--xingce {
+        font-weight: 500;
+      }
+      .subject-label--shenlun {
+        font-weight: 700;
+      }
+      .status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+      }
+      .status::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        flex: none;
+      }
+      .status--published {
+        color: var(--olive);
+        font-weight: 700;
+      }
+      .status--published::before {
+        background: var(--olive);
+      }
+      .status--draft {
+        color: var(--slate);
+        font-weight: 400;
+      }
+      .status--draft::before {
+        border: 1px solid var(--slate);
+        background: transparent;
+        box-sizing: border-box;
+      }
+      .note-card {
+        display: block;
+        padding: 16px;
+        background: var(--paper);
+        border: 1px solid var(--hairline);
+        border-radius: var(--radius-card);
+        box-shadow: 0 1px 2px rgba(30, 43, 39, 0.06);
+        color: var(--graphite);
+        text-decoration: none;
+      }
+      .note-card__title {
+        font-family: var(--font-heading);
+        font-weight: 700;
+        font-size: 18px;
+        line-height: 1.35;
+        letter-spacing: -0.01em;
+        color: var(--graphite);
+        margin: 0;
+      }
+      .note-card__summary {
+        margin: 4px 0 0;
+        font-size: 15px;
+        line-height: 1.6;
+        color: var(--slate);
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .note-card__meta {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px 12px;
+        margin-top: 12px;
+        font-size: 12px;
+        letter-spacing: 0.02em;
+        color: var(--slate);
+        font-variant-numeric: tabular-nums;
+      }
+      .note-card__meta .meta-sep {
+        color: var(--hairline);
+      }
+      .note-card__time {
+        margin-left: auto;
+      }
+      .note-card--featured {
+        padding: 0;
+        overflow: hidden;
+      }
+      .note-card--featured .note-card__body {
+        padding: 16px;
+      }
+      .ruled-preview {
+        position: relative;
+        height: 176px;
+        background-color: var(--ruled-paper);
+        background-image: repeating-linear-gradient(
+          to bottom,
+          transparent 0,
+          transparent 23px,
+          var(--rule) 23px,
+          var(--rule) 24px
+        );
+        border-bottom: 1px solid var(--hairline);
+        overflow: hidden;
+      }
+      .ruled-preview::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 40px;
+        width: 1px;
+        background: var(--coral);
+        opacity: 0.55;
+      }
+      .ruled-preview__text {
+        position: absolute;
+        left: 52px;
+        right: 16px;
+        top: 14px;
+        margin: 0;
+        font-family: var(--font-sans);
+        font-size: 13px;
+        line-height: 24px;
+        color: var(--ink-hand);
+        font-weight: 500;
+      }
+      .ruled-preview__text u {
+        text-decoration: underline;
+        text-decoration-color: var(--ink-hand);
+        text-underline-offset: 4px;
+        text-decoration-thickness: 1px;
+      }
+      .ruled-preview__annot {
+        position: absolute;
+        color: var(--coral);
+      }
+      .ruled-preview__annot svg {
+        display: block;
+      }
+      .btn-primary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 48px;
+        padding: 0 20px;
+        border-radius: 10px;
+        background: var(--coral);
+        color: var(--paper);
+        font-family: var(--font-sans);
+        font-weight: 700;
+        font-size: 16px;
+        border: 0;
+      }
+      .btn-outline {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 48px;
+        padding: 0 20px;
+        border-radius: 10px;
+        background: var(--paper);
+        color: var(--graphite);
+        border: 1px solid var(--graphite);
+        font-family: var(--font-sans);
+        font-weight: 700;
+        font-size: 16px;
+      }
+      .fab {
+        position: fixed;
+        right: 16px;
+        bottom: 80px;
+        z-index: 30;
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--coral);
+        color: var(--paper);
+        border: 0;
+        box-shadow: 0 4px 12px rgba(30, 43, 39, 0.16);
+      }
+      .tab-bar {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 40;
+        display: flex;
+        height: calc(56px + env(safe-area-inset-bottom, 0px));
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        background: var(--paper);
+        border-top: 1px solid var(--hairline);
+      }
+      .tab-bar__item {
+        position: relative;
+        flex: 1 1 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        font-family: var(--font-sans);
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--slate);
+        text-decoration: none;
+      }
+      .tab-bar__item[aria-current="page"] {
+        color: var(--graphite);
+        font-weight: 700;
+      }
+      .tab-bar__item[aria-current="page"]::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        width: 24px;
+        height: 2px;
+        background: var(--graphite);
+      }
+      .hairline {
+        border-top: 1px solid var(--hairline);
+      }
+    </style>
+  </head>
+  <body>
+    <div>
+      <header class="chrome-bar">
+        <div class="flex items-center gap-1">
+          <a
+            href="note-list.html"
+            style="margin-left: -12px"
+            class="chrome-bar__action"
+            aria-label="返回"
+            ><iconify-icon icon="ph:caret-left" width="24" height="24"></iconify-icon
+          ></a>
+          <h1 style="margin: 0" class="chrome-bar__title">你今天又进步了一点点</h1>
+        </div>
+      </header>
+      <main class="pb-8">
+        <section aria-label="笔记图片">
+          <div style="scrollbar-width: none" class="flex overflow-x-auto">
+            <figure style="aspect-ratio: 8/5" class="relative shrink-0 w-full snap-start m-0">
+              <img
+                alt="资料分析表格笔记"
+                src="https://ggrhecslgdflloszjkwl.supabase.co/storage/v1/object/public/user-assets/R4I3ZXUO2kp/components/EKrNHX4h8wp.png"
+                class="w-full h-full object-cover"
+              />
+            </figure>
+            <figure style="aspect-ratio: 8/5" class="relative shrink-0 w-full snap-start m-0">
+              <img
+                alt="申论提纲笔记"
+                src="https://ggrhecslgdflloszjkwl.supabase.co/storage/v1/object/public/user-assets/R4I3ZXUO2kp/components/dH5Erpaj9FP.png"
+                class="w-full h-full object-cover"
+              />
+            </figure>
+            <figure style="aspect-ratio: 8/5" class="relative shrink-0 w-full snap-start m-0">
+              <img
+                alt="复盘视频封面"
+                src="https://ggrhecslgdflloszjkwl.supabase.co/storage/v1/object/public/user-assets/R4I3ZXUO2kp/components/lzbH1iKdk8q.png"
+                class="w-full h-full object-cover"
+              /><span class="absolute inset-0 flex items-center justify-center"
+                ><span
+                  style="width: 56px; height: 56px; opacity: 0.92"
+                  class="flex items-center justify-center rounded-full bg-secondary text-secondary-foreground"
+                  ><iconify-icon icon="ph:play-fill" width="24" height="24"></iconify-icon></span
+              ></span>
+              <figcaption
+                class="absolute left-4 bottom-4 px-2 h-6 flex items-center text-[12px] tracking-[0.02em] bg-secondary text-secondary-foreground tabular-nums"
+              >
+                视频 · 00:42
+              </figcaption>
+            </figure>
+          </div>
+          <div class="flex items-center justify-center gap-2 py-3" aria-hidden>
+            <span style="width: 20px; height: 2px" class="block rounded-full bg-foreground"></span
+            ><span style="width: 12px; height: 2px" class="block rounded-full bg-border"></span
+            ><span style="width: 12px; height: 2px" class="block rounded-full bg-border"></span>
+          </div>
+        </section>
+        <article class="px-4">
+          <div class="flex items-center gap-3 text-[13px] tracking-[0.02em] text-muted-foreground">
+            <span class="subject-label subject-label--shenlun">申论</span
+            ><span class="tabular-nums">今天 21:40</span>
+          </div>
+          <h1
+            class="font-heading font-bold text-[24px] leading-[1.35] tracking-[-0.01em] text-foreground mt-3 mb-0"
+          >
+            城乡基层治理的申论结构与对策要点
+          </h1>
+          <div
+            class="font-sans font-medium text-[17px] leading-[1.75] text-foreground mt-6 space-y-5"
+          >
+            <p class="m-0">
+              申论大作文的核心是“立意明确、结构清晰”。以城乡基层治理为题时，开头可以用材料中的一个具体场景切入，点出<u>“精准”与“温度”并举</u>的基本判断，再用一句话亮明全文观点。
+            </p>
+            <p class="m-0">
+              中间部分建议采用“分论点并列”的写法。第一层写<u>信息线上化</u>，关注数据共享与事项办理减负；第二层写<u>服务网格化</u>，强调网格员与居民的日常联系；第三层写<u>居民参与制度化</u>，说明议事协商和监督机制如何落地。
+            </p>
+            <p class="m-0">
+              每个分论点按“问题—原因—对策”展开。问题要用材料中的数字或事例支撑，例如“某街道三类事项平均办理时长约
+              7 个工作日”；原因控制在两点以内；对策要可操作，避免空泛口号。
+            </p>
+            <p class="m-0">
+              结尾回到总论点，落在群众感受上：治理的成效，最终要体现在<u>“急难愁盼”能否及时回应</u>。一句收束即可，不必再列新的措施。
+            </p>
+            <p class="m-0">
+              复习时可以把本文结构抄成三行提纲：总—分—总，每个分论点配一个关键词，考场上按提纲补充材料即可。
+            </p>
+          </div>
+        </article>
+      </main>
+    </div>
+  </body>
+</html>
+

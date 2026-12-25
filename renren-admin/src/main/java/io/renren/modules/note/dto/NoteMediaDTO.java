@@ -18,4 +18,8 @@ public class NoteMediaDTO implements Serializable {
     private String name;
     private String url;
     private Long size;
+    /** 视频封面（由上传接口生成） */
+    private String poster;
+    /** 视频时长（秒） */
+    private Double duration;
 }

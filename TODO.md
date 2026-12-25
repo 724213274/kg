@@ -8,6 +8,7 @@
 
 ## 已完成
 
+- [x] 2026-12-24 生成通用版《Java + Vue 全栈工程师 5 年经验》简历（不引用当前仓库项目），交付 Word 与 Markdown 版本，姓名已定制为“叶炜轩”，包含其余个人信息占位符、两段工作经历、三个代表性项目和量化结果示例
 - [x] 创建数据库 `renren_security`（utf8mb4）
 - [x] 导入 `renren-admin/db/mysql.sql`，共 27 张表
 - [x] 将 `application-dev.yml` 数据库账号改为 `root` / `123456`
@@ -24,13 +25,57 @@
 - [x] 使用 `lark-apps` + `unslop` 重新设计去模板化的 iPhone 16 笔记高保真原型（`原型/2026-12-12/note-mobile-redesign2/`）
 - [x] 参考当前 Flutter 笔记页真实功能，彻底重做精致化 iPhone 16 高保真交互原型，加入本地笔记媒体素材与全新卡片层级（`原型/2026-12-12/note-mobile-redesign3/`）
 - [x] 按 `design-mobile-apps` Skill 使用 Sleek 重新设计“进步笔记”四屏高保真方案，并落成离线原生 HTML 原型（`原型/2026-12-12/note-mobile-redesign3/index.html`）
+- [x] 2026-12-24 保留 Figma 原版「进步笔记 · Sleek 复刻」及 `原型/2026-12-24/moblie/sleek-source/` 原始 HTML，新增「新视觉 v2」四屏原型（靛蓝紫渐变头卡、珊瑚橙强调、圆点打卡、精简笔记卡、重点荧光标注），交付 `原型/2026-12-24/moblie/v2/index.html`、`preview.png`、`preview-search.png`、`preview-fullscreen.png` 与 `原型说明.md`；已按浏览器批注移除列表提纲预览与详情底部操作栏、压缩成长头卡、上传页正文增加全屏编辑与缩小返回，并补充列表搜索面板（最近/热门/结果过滤）与卡片编辑/删除操作；Figma 新文件 `进步笔记 · 新视觉 v2` 已创建，因 Figma MCP 写入临时限流待同步
+- [x] 2026-12-24 新增版本化原型 `原型/2026-12-24/moblie/v3/`（v2 保留不再修改）：按批注去掉列表卡片底部「编辑/删除」行；将搜索改为头卡下方内联搜索（含最近/热门词、关键词实时筛选、命中数量、清空与取消，不铺满全屏、不遮挡列表）；新增三条笔记数据供筛选验证；交付 `index.html`、`preview.png`、`preview-search.png`、`preview-search-results.png`、`preview-fullscreen.png` 与 `原型说明.md`
+- [x] 2026-12-24 新增版本化原型 `原型/2026-12-24/moblie/v4/`（v2、v3 均保留不再修改）：按批注去掉「我的」页偏好设置中的「强制全屏详情」一行；重新生成四张预览图并更新同目录 `原型说明.md`
+- [x] 2026-12-24 新增版本化原型 `原型/2026-12-24/moblie/v5/`（v2、v3、v4 均保留不再修改）：修正为去掉「震动反馈」、保留「强制全屏详情」；`index.html` 内除主四屏外新增 INTERACTION STATES 展示区，直接呈现搜索展开、搜索结果筛选、正文全屏编辑、退出确认弹窗；交付 `index.html`、`preview.png` 等预览与 `原型说明.md`
+- [x] 2026-12-24 新增版本化原型 `原型/2026-12-24/moblie/v6/`（v2–v5 均保留不再修改）：按方案1实现列表卡片右上角常驻「⋯」更多按钮 + 编辑/删除小菜单 + 删除二次确认，并保留左滑快捷操作；重新设计登录页，包含账号、密码显隐、可刷新验证码、记住密码、登录加载反馈；`index.html` 同步展示 5 个主界面与 8 组交互状态（含更多菜单、删除确认、左滑操作、登录显示密码/取消记住）
+- [x] 2026-12-24 新增版本化原型 `原型/2026-12-24/moblie/v7/`（v2–v6 均保留不再修改）：详情页新增媒体缩略图条（图1/图2/视频），新增图片查看器（缩放/重置/计数）与视频播放器（播放暂停/进度/倍速/全屏按钮）；`index.html` 交互状态区新增「详情·图片查看（150%）」「详情·视频播放」；交付 `index.html`、`preview.png` 与 `原型说明.md`
+- [x] 2026-12-24 新增版本化原型 `原型/2026-12-24/moblie/v8/`（v2–v7 均保留不再修改）：压缩登录页初始高度；输入聚焦时自动折叠品牌区并支持登录区域滚动与模拟软键盘，保证验证码和登录按钮保持在键盘上方；验证码改为 6 位随机字母数字字符并可点击刷新；记住密码移至密码与验证码之间；`index.html` 交互状态区新增「登录·键盘弹起」
+- [x] 2026-12-24 新增版本化原型 `原型/2026-12-24/moblie/v9/`（v2–v8 均保留不再修改）：按批注删除记住密码行右侧「账号由管理员开通」、移除验证码图片内刷新图标、将提示改为「看不清？点击图片刷新」并置于验证码下方；交付 `index.html`、`preview.png`、登录预览与 `原型说明.md`
+- [x] 2026-12-24 新增版本化原型 `原型/2026-12-24/moblie/v10/`（v2–v9 均保留不再修改）：验证码行改为 `minmax(0,1fr) 122px` 两列网格，使验证码框右边缘与账号、密码输入框右边缘严格对齐；重新生成登录预览
+- [x] 2026-12-24 新增版本化原型 `原型/2026-12-24/moblie/v11/`（v2–v10 均保留不再修改）：视频播放器新增播放速度浮层（0.75x / 1.0x / 1.25x / 1.5x / 2.0x，选中高亮勾选）；`index.html` 交互状态区新增「详情·视频倍速选择」，并导出 `preview-video-speed.png`
+- [x] 2026-12-24 Flutter 移动端按 `v11` 原型完成整套界面重设计（仅改界面、不改后端）：统一浅灰蓝背景 `#F4F6FC`、靛蓝紫渐变头卡、珊瑚橙 FAB、白色大圆角卡片和悬浮圆角底部 Dock；登录页重做为「欢迎回来」+ 记住密码 + 密码显隐 + 5 位图片验证码（点击图片刷新、提示在验证码下方、验证码框与输入框右对齐）+ 聚焦自动折叠品牌区防键盘遮挡；笔记列表为渐变头卡 + 七日打卡 + 科目/状态筛选 + 内联搜索（最近/热门词、实时筛选、结果计数、不遮挡列表）+ 卡片右上角「⋯」编辑/删除菜单（保留左滑操作与删除二次确认）+ 头部总览统计不随搜索/筛选变化；详情页为 8:5 媒体 + 缩略图条 + 深色图片查看器（1x–2.5x 缩放）+ 视频查看页（播放/暂停/进度/时间/0.75x–2.0x 倍速浮层/控制条自动隐藏/全屏）；上传页为标题 0/40 + 科目切换 + 正文 0/500 + 全屏富文本编辑/缩小返回 + 附件区 + 悬浮取消/草稿/发布；「我的」页为渐变个人卡（三统计与七日圆点）+ 偏好设置（切换主题/语言/强制全屏详情/灰度模式，已移除震动反馈）+ 检测更新/关于/退出登录；列表入场、搜索展开、筛选切换、登录折叠、全屏编辑与媒体查看均带轻量过渡动画
+- [x] 2026-12-24 以上 Flutter 视觉重设计已在 `emulator-5554`（1080×2400，420dpi）真实运行逐屏校验：登录（含记住密码回填、聚焦折叠、真实登录成功）、列表、内联搜索与结果、卡片「⋯」菜单、删除确认、左滑操作、详情、图片查看器、视频查看页、上传页（0/500 且一屏显示附件）、正文全屏编辑与缩小、我的页与退出确认；本轮定向回归 `flutter test test/page/note test/page/login test/widget/note_bottom_bar_test.dart --no-pub` 27 项全部通过，`flutter analyze --no-pub` 无本轮新增告警（仍剩项目既有的 `test/widget_test.dart` 引用 `MyApp` 报错）
+- [x] 2026-12-25 后端补齐笔记模块缺口（只改业务模块与增量 SQL，不破坏旧表）：新增 `note_favorite`、`note_search_history`、`note_hot_keyword` 三张表及 `note_upgrade_20261224.sql`；新增 `GET/PUT /note/profile`（当前用户昵称/头像、加入天数、总笔记/已发布/草稿/收藏、连续学习天数、本周打卡）、`POST/DELETE /note/{id}/favorite`（收藏切换/取消，返回收藏状态与总数）、`GET /note/search/suggestions`、`POST/GET /note/search/history`、`GET/POST/DELETE /note/hot-keyword`；`POST /note` 返回新建 ID 以支持草稿自动保存；`GET /note/page` 支持 `favorite=1/0` 并返回 `favorited/favoriteCount`；关键词搜索同时匹配标题、摘要、正文和科目；上传接口对视频自动用 FFmpeg 提取 `duration` 与首帧 `poster` 并回传，笔记无图片时可用视频封面兜底
+- [x] 2026-12-25 PC 管理端接入：`renren-ui/src/views/note/index.vue` 新增收藏记录统计卡、搜索热词管理（添加/移除）、最近搜索记录展示、收藏状态筛选、收藏数/收藏切换操作、视频封面与时长展示；`add-or-update.vue` 新增 1.5s 防抖草稿自动保存（新建自动拿 ID 后继续更新、关闭前刷新保存）并保存视频 `poster/duration`
+- [x] 2026-12-25 Flutter App 接入：`RenrenNoteApi` 新增 profile/updateProfile/toggleFavorite/searchSuggestions/recordSearchHistory 并解析 `favorited/favoriteCount/poster/duration`；「我的」页改用真实统计与资料，支持编辑昵称与上传头像；详情页书签真实收藏、更多菜单支持复制正文/编辑/删除；上传页实现 1.2s 防抖自动保存与返回前保存，顶部状态实时显示；搜索面板从服务端加载最近/热门词并记录搜索历史；视频封面与时长用于详情/轮播展示；列表详情返回后自动刷新统计与收藏状态
+- [x] 2026-12-25 全链路验证：`mvn -q -pl renren-admin -am -DskipTests package` 成功；本机 MySQL 执行增量 SQL 成功；接口实测 profile/overview/search suggestions/record/favorite/page favorite filter/hot keyword 增删/草稿创建更新删除/资料修改/video upload 返回 `duration=2.0` 与 `poster` 全部通过；`renren-ui npm run build:prod` 成功；`emulator-5554` 实测我的页真实统计、个人资料编辑面板、收藏图标与数量、详情更多菜单、草稿自动保存（已删除测试草稿）、视频播放/1.0x→1.25x 倍速浮层/全屏切换；Flutter 定向测试 29 项通过（新增模型解析用例）
+- [x] 2026-12-25 笔记模块权限隔离：`GET /note/page` 对普通登录用户强制追加 `creator=当前用户`，`GET /note/{id}`、`PUT/DELETE /note`、收藏只允许访问/操作自己的笔记；`POST /note` 强制写入当前用户为 creator；`GET/PUT /note/profile` 只统计与修改当前用户；个人接口去掉 `note:all` 限制使普通用户可正常使用 App。`GET /note/overview`、`GET /note/search/history`、热词管理、`PUT /note/publish` 继续要求 `note:all` 并在服务层二次校验（仅内置 `super_admin=1` 或获得 `note:all` 授权角色的超级管理员可读全量）；`/sys/oss/upload` 允许所有登录用户上传，但服务端限制仅图片/视频且不超过 100MB，避免普通用户通过上传接口越权
+- [x] 2026-12-25 权限回归实测：使用临时无角色普通用户 token 验证——`page` 返回 0 条、`profile.total=0`、`overview/searchHistory/hotKeywordList/hotKeywordSave/publish` 均 403、读取/修改/删除/收藏管理员笔记均被拒绝、创建并删除自己的笔记成功、上传 PNG 成功而 SQL 文件被拒绝（仅支持图片/视频）；管理员 `admin` 仍可查看全部 9 条并正常执行 overview/searchHistory/hotKeyword/create/delete；测试用户与测试数据已清理
+- [x] 2026-12-25 新增 APP 版本控制（Android APK）：`renren-admin/db/app_version.sql` 新增 `app_version` 表（版本号、下载地址、文件名、文件大小、更新说明、是否强制更新、发布状态）并新增 PC 菜单「APP版本控制」（`app/version`，权限 `app:version:all`，已授权 superadmin 角色，内置 admin 自动拥有）；后端新增 `GET /app/version/latest`（App 公开只读）以及管理员接口 `page/info/upload/save/update/delete/publish/unpublish`，APK 上传通过 COS 独立前缀 `app/versions/yyyyMMdd/随机.apk` 存储并返回 URL，限制 `.apk`、300MB、ZIP 文件头；同一时间仅保留一个已发布版本
+- [x] 2026-12-25 PC 管理端新增 `renren-ui/src/views/app/version.vue` 与 `version-add-or-update.vue`：版本列表/搜索/状态筛选/分页、新增编辑、APK 上传（上传进度并自动回填下载地址，地址允许手动改）、更新说明、强制更新开关、草稿/发布状态、发布/下架/删除/复制下载地址
+- [x] 2026-12-25 App 端版本更新已接入：新增 `app_version_api.dart / app_update_service.dart / app_update_dialog.dart / app_update_storage* / app_update_installer.dart`；`WelcomePage` 启动静默检查更新（有更新才弹窗，失败不打扰），`我的 → 检测更新` 改为调用自有后端；更新弹窗显示版本号、当前版本、更新说明、安装包大小，强制更新不可跳过；Android 使用 Dio 下载到应用外部目录，显示实时进度/字节数，下载完成后申请未知来源安装权限并通过 MethodChannel + FileProvider 调起系统安装器；非 Android/Web 回退为外部浏览器打开下载地址
+- [x] 2026-12-25 Android 原生更新支持：`AndroidManifest.xml` 增加 `REQUEST_INSTALL_PACKAGES` 与 `FileProvider`，新增 `res/xml/file_paths.xml`，`MainActivity.kt` 增加 `app_update/install` 通道的 `installApk` 实现
+- [x] 2026-12-25 版本更新全链路验证：后端 APK 上传返回 COS `app/versions/...apk` 地址；创建/发布/公开 latest/下架/删除与非法文件拒绝均通过；`renren-ui npm run build:prod` 成功且 `vue-tsc` 对 `views/app` 无报错；`emulator-5554` 实测启动自动弹出 v99.0.0 更新弹窗、非强制/强制两种样式、Android 下载进度 5%→完成、未知来源授权页、系统安装器「Update this app? 今日有进」调起成功；Flutter `flutter analyze` 无新增问题、定向测试 31 项通过（新增 2 个版本解析/比较用例）；测试版本记录与 token 已清理
+- [x] 2026-12-25 按要求将 App 版本号统一重置为 `1.0.0`：Android `versionName 1.0.0` / `versionCode 73`（递增以支持覆盖安装），iOS `CFBundleShortVersionString 1.0.0` / `CURRENT_PROJECT_VERSION 36`，`pubspec.yaml` `1.0.0+73`；发布 APK 时 PC「APP版本控制」填写版本号 `1.0.0`
+- [x] 2026-12-25 App 版本统一升级到 `1.0.2`：`pubspec.yaml` `1.0.2+75`，Android `versionName 1.0.2` / `versionCode 75`，iOS `CFBundleShortVersionString 1.0.2` / `CURRENT_PROJECT_VERSION 38`，启动页与“我的”默认版本占位同步为 `v1.0.2`
+- [x] 2026-12-25 App 界面问题修复：①登录验证码输入框恢复与账号/密码一致的 prefixIcon 约束，图标左对齐并补充布局测试断言；②头像选择后立即本地缓存并用 `FileImage` 显示，不依赖网络即时回显，同时继续保存 COS URL 到后端；③「我的 → 关于」点击改为 Toast「暂无关于」；④详情正文卡片改上下对称内边距，单段 HTML 自动去外层 `<p>`，正文在框内上下居中；⑤列表底部留白从 112 缩到 20，滚动区域显式使用页面背景色；⑥新建笔记默认科目改为「行测」，上传页滚动底部留白从 108 缩到 20，素材上传进度改为显示在对应文件缩略图正下方，附件恢复横排缩略图：图片点击放大（InteractiveViewer）、视频显示播放按钮并进入播放器、右上角圆形关闭/移除按钮，附件按上传先后顺序排列（后上传在后）
+- [x] 2026-12-25 上述界面修复验证：`flutter analyze` 无新增问题；定向测试 31 项全部通过（含验证码三个输入框图标横向对齐断言）；模拟器逐项核对登录图标对齐、我的关于提示、详情正文居中、列表底部留白与背景、新建默认行测、附件横排缩略图/关闭按钮/图片预览页；本轮测试草稿已清理
+- [x] 2026-12-24 修复 Android 模拟器登录验证码不可用：`RenrenApi` Debug 不再写死公网地址，Web、Android 模拟器和 iOS 模拟器均使用 `127.0.0.1:8080`；`android/app/build.gradle` 新增 `configureFlutterDebugReverse`，在 `preDebugBuild` 前自动对单设备执行 `adb reverse tcp:8080 tcp:8080`，多设备按 `ANDROID_SERIAL`/`-d` 目标选择，真机仍通过 `--dart-define=RENREN_API=...` 覆盖；`renren_api_test.dart` 5 项通过，Gradle 任务和默认 `fvm flutter run` 实测成功并显示验证码
 - [x] 2026-12-15 使用 MIT 开源 `anhao/icon-generator-skill` 生成并迭代“Ink Stack / 墨叠笺”App 打包图标：暖炭黑、三层错位纸页、珊瑚书签和七日页脚点阵；交付 Android 自适应图标、五档 mipmap、Play Store 512、iOS AppIcon 全套及 1024 母版，共 41 个 PNG，位于 `原型/2026-12-15/moblie/app-icons/`
+- [x] 2026-12-15 生成并替换“今日有进”头像与欢迎页视觉素材：原型位于 `原型/2026-12-15/moblie/brand-images/`，已覆盖 `gsy_github_app_flutter/static/images/logo.png`（596×574 透明纸页角色头像）与 `welcome.png`（1242×2208 欢迎图，主体非白边界保持 `(324,618)–(888,1061)`、中心 `(606,839.5)`）；旧图备份在 `.trash/brand-images-before-20261215/`，附离线预览 `index.html` 与需求说明
+- [x] 2026-12-15 设计笔记页“添加笔记”FAB 图标方案集：原型位于 `原型/2026-12-15/moblie/note-fab-icons/`，输出 8 个 48×48 原创 SVG 方案（纸页加号、叠页加号、书签加号、线圈笔记加号、折角徽章加号、实心墨笺加号、柔和粗加号、TDesign 极简页），附可点击切换的离线对比页 `index.html`、`preview.png` 和需求说明；保持 56px 珊瑚 FAB 位置/尺寸与 30px 图标约束，当前未替换 Flutter 工程图标
+- [x] 2026-12-15 生成添加笔记 FAB 图标第二版方案：位于 `原型/2026-12-15/moblie/note-fab-icons-v2/`，包含 8 个原创 SVG（叠页负形、便笺折角、实心书签、开卷、墨印、清单新增、圆框轻加号、翻页双笺）以及离线交互对比页、`preview.png` 和需求说明；第一版 `note-fab-icons/` 保留不覆盖，第二版推荐方案 01，当前均未替换 Flutter 工程图标
+- [x] 2026-12-15 生成添加笔记 FAB 图标第三版多配色方案：`原型/2026-12-15/moblie/note-fab-icons-v3/`，8 套完整全彩 FAB（松墨、鼠尾草、靛蓝、琥珀、石墨、青绿、陶土、梅子紫）及离线对比页；Sleek 因免费额度已用尽未重复调用，改由本地原创 SVG 绘制
+- [x] 2026-12-15 生成添加笔记 FAB 图标第四版 16 方案并完成接入：`原型/2026-12-15/moblie/note-fab-icons-v4/` 输出 16 个 512×512 完整彩色 PNG FAB，分纸感扁平、柔和立体、玻璃光感、复古印刷四组各 4 个；最终选定方案 01“松墨叠笺”，资源已复制为 `static/images/note_add_pine_stack.png`，`NotePage` FAB 改为透明圆形容器承载 56px 图标并保留原位与上传逻辑；雾蓝软糖候选文件保存在 `.trash/note-fab-selection-20261215/`
+- [x] 2026-12-15 重新设计底部“笔记 / 我的”Tab 图标方案：位于 `原型/2026-12-15/moblie/tabbar-icons/`，输出 6 组配对方案、共 24 个原创 SVG（每组含笔记/我的 × 未选中/选中四态），附离线交互原型 `index.html`、`preview.png`、需求说明和生成脚本；每组均在 56px 高白色底栏和 24px 图标尺寸下核对，当前尚未替换 Flutter 工程中的底栏图标
+- [x] 2026-12-15 生成底部 Tab 图标第二版极简方案并接入方案 D“手账”：`原型/2026-12-15/moblie/tabbar-icons-v2/` 输出 6 组共 24 个 SVG；已将 D 组 4 个状态 SVG 复制到 `static/icons/tabbar/` 并在 `pubspec.yaml` 声明，`NoteBottomBar` 改用 `flutter_svg` 加载图标、未选中态跟随主题 `subtext` 着色，底栏用 `StackFit.expand + Center` 将图标与文字整体垂直居中（顶部选中线独立贴顶）；保留 56px 高度、单击立即切换和双击回顶
+- [x] 2026-12-15 修复笔记搜索栏展开布局与焦点：将 `_buildSearchPanel` 从 `CustomScrollView` 的 sliver 移到 `NotePage` 顶部 `Stack` 的 `Positioned` 固定浮层，展开和滚动都不挤动下方周摘要/筛选/列表；移除 `toggleSearch` 展开时的 `requestFocus`，输入框显式 `autofocus: false`，仅在用户点击时聚焦；关闭时主动 `unfocus` 并清理去抖和关键词；新增 `note_search_overlay_test.dart`，静态分析无问题，笔记相关 18 项测试通过
+- [x] 2026-12-16 登录页表单改为 `Stack + Positioned.fill` 绝对定位浮层并设置 `resizeToAvoidBottomInset: false`，唤起键盘前后表单 Card 坐标保持不变，点击输入框可正常获得焦点；新增 `login_keyboard_layout_test.dart` 验证
+- [x] 2026-12-16 笔记列表操作托盘右滑关闭优化：横向手势提升到整行，托盘已打开时轻微右滑或直接松手即关闭，不再复用打开阈值；从右侧操作按钮区域右滑也能关闭；新增回归测试
+- [x] 2026-12-16 修复再次编辑富文本丢失换行：项目层将 `<p>` 纳入块级判断，并在 HTML→Delta 前把文本节点内的原始换行转为 `<br>`；相邻段落、空段落 `<p><br></p>` 和原始换行均可完整往返保留
+- [x] 2026-12-16 全屏富文本高度修复：全屏页设置 `resizeToAvoidBottomInset: false` 并通过 `MediaQuery.removeViewInsets(removeBottom: true)` 忽略底部键盘 inset，键盘弹出时编辑器保持全屏高度不被压缩
+- [x] 2026-12-16 详情页无图片/视频媒体时不再渲染媒体轮播占位；`NoteMediaCarousel` 空数据返回 `SizedBox.shrink()`，详情页只在 `note.media.isNotEmpty` 时创建轮播
+- [x] 2026-12-16 登录页表单在整页水平、垂直居中；验证码输入框与验证码图片所在行改为垂直居中，保留键盘唤起时表单坐标不变的行为，并补充布局回归断言
+- [x] 2026-12-16 富文本工具栏紧凑化：普通按钮采用 34×32 点击区、14 基础图标和 1.35 显示比例，分组及行间距收紧到 2；标题样式下拉按钮按文字自适应宽度、固定 32 高，避免中英文标题溢出
 - [x] 2026-12-15 已将最终“墨叠笺”图标替换进项目：Android `mipmap-*`、Adaptive Icon 前景/背景和 `mipmap-anydpi-v26` XML，以及 iOS `AppIcon.appiconset` 全套；旧图标备份在 `.trash/icon-replacement-20261215/`，Android `:app:processDebugResources` 验证通过
 - [x] 2026-12-15 应用展示名称由旧品牌改为“今日有进”：同步 Android label、iOS `CFBundleDisplayName/CFBundleName`、欢迎页、多语言 `app_name`、“关于今日有进”、Patrol 配置以及 Android/iOS 启动画面；包名和签名标识保持不变
+- [x] 2026-12-15 “我的”页面移除“震动反馈”设置项及该页面对应的状态监听，保留主题、语言、全屏详情、灰度和退出登录
 - [x] 原型移除 Tailwind CDN、在线字体、图标 CDN 和远程图片；筛选、搜索、详情轮播、图片全屏、视频播放演示、上传发布、“我的”和退出确认均可交互
 - [x] 原型通过 JavaScript 语法检查、CSS 解析、HTML 结构校验和 JSDOM 核心流程冒烟测试
 - [x] 配置 Linux 生产环境 HTTPS 域名：PC 前端使用同源 `/renren-admin`，生产 Release 后端地址为 `https://lucky-boy.xyz/renren-admin`
-- [x] 移动端按构建模式自动切换后端：Debug Web 使用 `127.0.0.1:8080`，Debug Android/iOS 使用局域网 `192.168.215.249:8080`，Release 使用 `https://lucky-boy.xyz`
+- [x] 移动端按构建模式与平台自动切换后端：Debug Web、Android 模拟器和 iOS 模拟器使用 `127.0.0.1:8080`，Android 模拟器同步自动配置 `adb reverse`，真机通过 `--dart-define=RENREN_API=...` 指定局域网地址，Release 使用 `https://lucky-boy.xyz`
 - [x] 生产后端数据库地址改为 `127.0.0.1:3306`，Linux 上传目录改为 `/var/lib/renren/files`，FFmpeg 路径改为 `/usr/bin/ffmpeg`
 - [x] 开发和生产后端统一接入腾讯云 COS：桶 `cenweijin-1303826632`、地域 `ap-guangzhou`、路径前缀 `note`
 - [x] 移除 OSSFactory 的本地存储回退，开发和生产配置均使用 `qcloud`
@@ -73,6 +118,7 @@
 
 ## 验证状态
 
+- 通用简历 Word 文件结构校验通过：1 个分页符、2 个均衡页面、页脚页码字段和全部章节均存在；本机无 LibreOffice/Word 渲染器，未执行 DOCX 页面截图校验
 - 后端接口文档：http://localhost:8080/renren-admin/doc.html（200）
 - 验证码接口：http://localhost:8080/renren-admin/captcha?uuid=xxx（200）
 - 前端页面：http://localhost:8001（200）
@@ -124,11 +170,11 @@
 - [x] 移除首页“趋势”Tab、中国用户趋势页面及仓库趋势/趋势用户相关接口、模型和本地缓存代码，首页底部仅保留“笔记”和“我的”
 - [x] 补全根目录 `AGENTS.md` 的移动端技术架构、模块目录和开发约束
 - [x] 安装 Codex 全局移动端设计 Skills：`flutter-dev`、`lark-apps`、`unslop`
-- [x] “我的”页面移除“个人信息”入口，保留主题、语言、震动、全屏详情、灰度和退出登录
+- [x] “我的”页面移除“个人信息”入口，保留主题、语言、全屏详情、灰度和退出登录
 - [x] 按最新 Sleek 高保真原型还原 Flutter 移动端笔记列表：深松墨顶栏、本周学习卡、双行吸顶筛选、纸面重点卡、14px 内容卡片和珊瑚红 FAB
 - [x] 笔记详情改为全屏 `NoteChromeBar`、线性媒体分页条、科目描边标签、日期前置和宋体阅读标题/长文排版
 - [x] 上传笔记改为独立全屏页面：空标题初始不报错，点击发布后才校验；保留图片/视频上传、草稿、发布和 100MB 限制
-- [x] “我的”页改为深松墨身份区、本周记录条、分组设置卡、主题开关、语言值、灰度/震动/全屏开关和退出二次确认
+- [x] “我的”页改为深松墨身份区、本周记录条、分组设置卡、主题开关、语言值、灰度/全屏开关和退出二次确认
 - [x] 首页搜索入口改为简洁线性图标，底部 Tab 改为白底、石墨选中态；`GSYTabBarWidget` 增加可选底栏与标签颜色参数
 - [x] 笔记页相关 Flutter 静态分析通过；笔记、主题、TabBar、自适应 Shell 相关 43 个测试全部通过
 - [x] 393×852 Flutter Web 调试回归通过，列表、详情、“我的”和上传页均完成视觉核对，运行日志无新增 error/warn
@@ -193,7 +239,14 @@
 - [x] 笔记模块验证通过：`fvm flutter analyze lib/app.dart lib/page/my_page.dart lib/page/note test/page/note` 无问题，笔记测试 17 项全部通过（含富文本键盘输入、全屏编辑往返、HTML/Delta 往返、短列表零滚动位移且下拉刷新、普通笔记左滑、草稿点击编辑/仅删除、编辑页回填）；`renren-admin` Maven 编译成功
 - [x] 2026-12-15 禁用主 Tab 左右滑动切换：顶部和底部 `GSYTabBarWidget` 的 `PageView` 改为 `NeverScrollableScrollPhysics`，只保留点击 Tab / 侧栏切换，不影响页面内部横向轮播
 - [x] Tab 禁滑调整通过 `fvm flutter analyze lib/widget/gsy_tabbar_widget.dart test/widget/gsy_tabbar_widget_test.dart` 和 `gsy_tabbar_widget_test.dart`（4 项全部通过）
+- [x] 2026-12-15 优化“笔记/我的”底栏切换卡顿：`NoteBottomBar` 单击立即触发并用手动计时器保留双击回顶，消除 Flutter `onTap + onDoubleTap` 约 340ms 判定等待；首页 `GSYTabBarWidget` 启用 `useIndexedStack` 预挂载两个页面，自定义底栏跳过不可见的 `TabController` 动画；“我的”页用户名/版本号改为 `ValueNotifier` 局部刷新。模拟器 Debug 时间线实测输入到首帧由约 339–368ms 降至中位 64.5ms（其中约 50ms 为模拟器 vsync 调度延迟），每次切换仅 2 帧、最大 UI 帧约 9.7–13.3ms；静态分析无问题，底栏/TabBar/自适应 Shell 42 项测试全部通过
 - [x] 新增 `GSYMediaQuery.sanitizeViewInsets` 单元测试，覆盖正常刘海区、小米异常整窗顶部安全区和横向/纵向边合计占满窗口
 - [x] 在小米 `24129PN74C`、Android 15、横屏游戏上方 `369dp × 554dp` 自由窗口中验证 Release 包：笔记列表正常显示，无崩溃、ANR 或 Flutter 渲染异常
 - [x] 最终 Release 包已重新安装到真机，保留原应用数据
 - [ ] 全量 `flutter test` 当前仍有 3 个与本次修复无关的既有失败：`search_user_ql_test` 语言解析、`search_page_route_topology_test` 弧形动画断言、模板遗留 `widget_test` 引用不存在的 `MyApp`
+- [x] 2026-12-25 后端生产部署交付：重新执行 `mvn -pl renren-admin -am -DskipTests clean package` 成功；最新 JAR 为 `renren-admin/target/renren-admin.jar`（114,594,349 字节，SHA-256 `2BC6B2B13214CDC704C8AA16BA0151D03D9F7B84AD8FBA5F0DEE6EC37DD9C573`），包内 `application.yml` / `application-prod.yml` 已确认包含 `renren.oss.qcloud.apk-domain=https://download.lucky-boy.xyz`
+- [x] 2026-12-25 部署交付目录已生成到 `releases/backend-20261225/`（已由 `.gitignore` 排除）：包含 JAR、`sql/00_mysql_base.sql`、`sql/01_note.sql`、`sql/02_app_version.sql`、可选 `sql/01_note_upgrade_optional.sql`、生产环境变量模板、systemd 模板、`DEPLOY.md` 和 `SHA256SUMS.txt`；压缩包 `releases/renren-backend-20261225.zip`（102,413,747 字节，SHA-256 `24BA1F1F2C2768C2A4C7D94EEBC4551ED4E1E8220A01117FFDFED4A11ECFFD0D`）
+- [x] 2026-12-25 部署包验证：`01_note.sql` 与 `02_app_version.sql` 在本机 MySQL 重复执行成功；用生产 profile 在独立 18080 端口启动交付 JAR 成功，`/renren-admin/captcha?uuid=deploy-check` 返回 `200 image/gif`，`/renren-admin/app/version/latest` 返回 `200`；直连 `https://download.lucky-boy.xyz/...apk` 返回 `200 application/vnd.android.package-archive`
+- [x] 2026-12-25 数据库执行顺序：已部署旧版后端执行 `sql/01_note.sql`（补笔记三张表、菜单权限、默认热词）再执行 `sql/02_app_version.sql`；全新数据库先执行 `sql/00_mysql_base.sql`，再依次执行 `01_note.sql`、`02_app_version.sql`。部署步骤、systemd、环境变量和回滚方式见 `releases/backend-20261225/DEPLOY.md`
+- [x] 2026-12-25 新增最新移动端原型 `原型/2026-12-25/moblie/v12/`（v2–v11 全部保留）：补齐“我的收藏”入口、收藏列表、全部/行测/申论筛选及实时计数、最近/最早收藏排序、点击收藏卡片打开笔记预览抽屉、取消收藏动画与 Toast、取消全部后的收藏空状态和“去笔记列表看看”引导；详情页书签改为已收藏态并增加“已收藏”标记；重新设计“纸页 × 成长书签”应用图标，交付 1024 SVG 母版及 1024/512/192/180/128 PNG；新增靛蓝紫渐变品牌启动页、图标浮动/光晕呼吸/流光加载动效；`index.html` 顶部直接展示 7 个主页面及 14 组交互状态，并导出 `preview.png`、`preview-splash.png`、`preview-favorites.png`、`preview-favorite-preview.png`、`preview-favorite-empty.png`、`preview-icon-system.png` 与 `原型说明.md`
+- [x] 2026-12-25 后端收藏接口再次更新并重新生成部署交付：`NoteDTO` 新增 `favoriteTime`，`GET /note/page?favorite=1` 支持 `favoriteSort=desc|asc` 按当前用户收藏时间排序，收藏切换接口同步返回 `favoriteTime`；新 JAR 为 `renren-admin/target/renren-admin.jar`（114,596,099 字节，SHA-256 `66CC2004752B1430C491EA27E2D4849806513B9367AAE85013A0F81C2DC7B178`），交付目录 `releases/backend-20261225/` 与压缩包 `releases/renren-backend-20261225.zip`（102,414,748 字节，SHA-256 `21BB46607905D3CAEC664937BF8272563BC0E9F7BCFCC71FBCA6770727DD2269`）已同步；数据库表结构无需新增迁移

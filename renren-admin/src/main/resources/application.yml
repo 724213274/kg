@@ -61,6 +61,8 @@ renren:
     type: qcloud
     qcloud:
       domain: https://cenweijin-1303826632.cos.ap-guangzhou.myqcloud.com
+      # APK/IPA 不能通过 COS 默认域名分发，版本控制下载地址统一使用自定义域名
+      apk-domain: https://download.lucky-boy.xyz
       prefix: note
       app-id: 1303826632
       # 可填写完整桶名，也可填写不含 AppID 的 BucketName

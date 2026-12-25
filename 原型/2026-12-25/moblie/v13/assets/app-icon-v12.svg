@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-label="今日有进新版应用图标">
+  <defs>
+    <linearGradient id="bg" x1="108" y1="54" x2="914" y2="966" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3344F2"/>
+      <stop offset=".52" stop-color="#6853F2"/>
+      <stop offset="1" stop-color="#A76BEF"/>
+    </linearGradient>
+    <radialGradient id="glowA" cx="0" cy="0" r="1" gradientTransform="translate(812 136) rotate(132) scale(418)">
+      <stop stop-color="#FFFFFF" stop-opacity=".34"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowB" cx="0" cy="0" r="1" gradientTransform="translate(154 930) rotate(-43) scale(390)">
+      <stop stop-color="#FFB06A" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#FF8E69" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="paperBack" x1="236" y1="256" x2="628" y2="746" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF" stop-opacity=".68"/>
+      <stop offset="1" stop-color="#DAD7FF" stop-opacity=".7"/>
+    </linearGradient>
+    <linearGradient id="paperFront" x1="356" y1="316" x2="692" y2="772" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFEF9"/>
+      <stop offset=".6" stop-color="#FFF9EE"/>
+      <stop offset="1" stop-color="#EDE9FF"/>
+    </linearGradient>
+    <linearGradient id="coral" x1="556" y1="248" x2="682" y2="590" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFB35B"/>
+      <stop offset=".52" stop-color="#FF8654"/>
+      <stop offset="1" stop-color="#FF5F5D"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="175%">
+      <feDropShadow dx="0" dy="26" stdDeviation="28" flood-color="#16164C" flood-opacity=".36"/>
+    </filter>
+    <filter id="softShadow" x="-30%" y="-30%" width="160%" height="175%">
+      <feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#171452" flood-opacity=".28"/>
+    </filter>
+    <filter id="coralShadow" x="-40%" y="-35%" width="180%" height="190%">
+      <feDropShadow dx="0" dy="16" stdDeviation="17" flood-color="#A12635" flood-opacity=".3"/>
+    </filter>
+  </defs>
+
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <rect width="1024" height="1024" fill="url(#glowA)"/>
+  <rect width="1024" height="1024" fill="url(#glowB)"/>
+
+  <g opacity=".18" fill="none" stroke="#FFFFFF" stroke-linecap="round">
+    <circle cx="512" cy="512" r="370" stroke-width="2"/>
+    <circle cx="512" cy="512" r="426" stroke-width="1.5" stroke-dasharray="5 18"/>
+  </g>
+
+  <g transform="translate(512 512)">
+    <!-- 后层纸页：向右上方抬升，形成进步阶梯 -->
+    <g transform="rotate(-8) translate(-24 -22)" filter="url(#shadow)">
+      <rect x="-198" y="-242" width="366" height="470" rx="74" fill="url(#paperBack)" stroke="#FFFFFF" stroke-opacity=".46" stroke-width="3"/>
+      <path d="M-122 -174H36" stroke="#6D68E8" stroke-opacity=".3" stroke-width="20" stroke-linecap="round"/>
+      <path d="M-122 -120H86" stroke="#6D68E8" stroke-opacity=".2" stroke-width="20" stroke-linecap="round"/>
+    </g>
+
+    <!-- 前层纸页 -->
+    <g transform="rotate(3) translate(12 18)" filter="url(#softShadow)">
+      <rect x="-174" y="-208" width="348" height="432" rx="72" fill="url(#paperFront)"/>
+      <path d="M-118 84H84" stroke="#7774D8" stroke-opacity=".38" stroke-width="19" stroke-linecap="round"/>
+      <path d="M-118 134H42" stroke="#7774D8" stroke-opacity=".28" stroke-width="19" stroke-linecap="round"/>
+      <path d="M-118 184H-8" stroke="#7774D8" stroke-opacity=".2" stroke-width="19" stroke-linecap="round"/>
+      <circle cx="-128" cy="-128" r="12" fill="#FF8A5A"/>
+      <path d="M-96 -128H-22" stroke="#8B87DE" stroke-opacity=".5" stroke-width="17" stroke-linecap="round"/>
+      <path d="M-128 -76H-58" stroke="#8B87DE" stroke-opacity=".34" stroke-width="17" stroke-linecap="round"/>
+    </g>
+
+    <!-- 珊瑚书签：检查符号表达“今天有进” -->
+    <g transform="rotate(3) translate(12 18)" filter="url(#coralShadow)">
+      <path d="M68 -274H164C178 -274 190 -262 190 -248V18C190 42 170 53 151 42L129 30L107 42C88 53 68 42 68 18V-248C68 -262 76 -274 68 -274Z" fill="url(#coral)"/>
+      <path d="M91 -141L120 -112L171 -164" fill="none" stroke="#FFFFFF" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M92 -260H164" stroke="#FFFFFF" stroke-opacity=".38" stroke-width="9" stroke-linecap="round"/>
+    </g>
+
+    <!-- 高光星芒 -->
+    <g transform="translate(250 -246)" fill="#FFFFFF">
+      <path d="M0 -32C5 -10 10 -5 32 0C10 5 5 10 0 32C-5 10 -10 5 -32 0C-10 -5 -5 -10 0 -32Z" opacity=".95"/>
+      <path d="M-74 44C-70 59 -66 63 -51 67C-66 71 -70 75 -74 90C-78 75 -82 71 -97 67C-82 63 -78 59 -74 44Z" opacity=".62"/>
+    </g>
+  </g>
+</svg>

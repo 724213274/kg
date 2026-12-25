@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>今日有进启动页资源导出</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{width:100vw;height:100vh;overflow:hidden;background:#2632d8}
+    body{
+      position:relative;
+      display:flex;align-items:center;justify-content:center;
+      color:#fff;text-align:center;overflow:hidden;
+      font-family:"Noto Sans SC","Microsoft YaHei",sans-serif;
+      background:
+        radial-gradient(60vw 60vw at 105% -6%,rgba(255,255,255,.27),transparent 68%),
+        radial-gradient(58vw 58vw at -8% 108%,rgba(255,144,91,.3),transparent 68%),
+        linear-gradient(155deg,#1b25b7 0%,#3440e6 34%,#654af0 67%,#b16eea 100%);
+    }
+    .orbit{
+      position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);
+      width:min(82vw,60vh);aspect-ratio:1;border-radius:50%;
+      border:1px solid rgba(255,255,255,.16);
+    }
+    .orbit::before{
+      content:"";position:absolute;inset:-10%;border-radius:50%;
+      border:1.5px dashed rgba(255,255,255,.15);
+    }
+    .orbit::after{
+      content:"";position:absolute;left:50%;top:-6px;width:14px;height:14px;
+      border-radius:50%;background:#ffd2a1;box-shadow:0 0 28px rgba(255,210,161,.9);
+      transform:translateX(-50%);
+    }
+    .glow{
+      position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);
+      width:min(54vw,40vh);aspect-ratio:1;border-radius:50%;
+      background:radial-gradient(circle,rgba(255,255,255,.23),transparent 68%);
+    }
+    .content{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;padding-bottom:3vh}
+    .icon{
+      width:min(32vw,27vh);aspect-ratio:1;border-radius:27%;
+      box-shadow:0 30px 68px rgba(9,12,54,.36),0 0 0 min(1.7vw,1.4vh) rgba(255,255,255,.13);
+      overflow:hidden;background:#3f4dff;
+    }
+    .icon img{display:block;width:100%;height:100%;object-fit:cover}
+    .kicker{
+      margin-top:min(7vw,5.8vh);height:min(7.2vw,6vh);padding:0 min(3vw,2.6vh);
+      display:inline-flex;align-items:center;gap:min(1.8vw,1.5vh);
+      border-radius:999px;background:rgba(255,255,255,.14);
+      border:1px solid rgba(255,255,255,.22);
+      font-size:min(2.7vw,2.25vh);font-weight:800;letter-spacing:.09em;
+      color:rgba(255,255,255,.92);backdrop-filter:blur(12px);
+    }
+    .kicker::before{content:"";width:min(1.2vw,1vh);height:min(1.2vw,1vh);border-radius:50%;background:#ffb36b;box-shadow:0 0 0 3px rgba(255,179,107,.2)}
+    h1{margin-top:min(3.5vw,3vh);font-size:min(9vw,7.4vh);line-height:1.22;font-weight:900;letter-spacing:.08em;text-shadow:0 8px 24px rgba(8,10,46,.22)}
+    p{margin-top:min(2vw,1.7vh);font-size:min(3.4vw,2.85vh);line-height:1.7;color:rgba(255,255,255,.77);letter-spacing:.03em}
+    .progress{margin-top:min(9vw,7.5vh);width:min(42vw,36vh);height:min(1.1vw,.9vh);border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}
+    .progress i{display:block;width:42%;height:100%;border-radius:99px;background:linear-gradient(90deg,#ffb56b,#fff3da,#fff);box-shadow:0 0 18px rgba(255,207,150,.8);transform:translateX(30%)}
+    .loading{margin-top:min(2.6vw,2.2vh);font-size:min(2.7vw,2.25vh);font-weight:600;color:rgba(255,255,255,.62);letter-spacing:.04em}
+    .foot{position:absolute;z-index:3;left:7vw;right:7vw;bottom:5vh;display:flex;align-items:center;justify-content:space-between;font-size:min(2.65vw,2.2vh);font-weight:600;color:rgba(255,255,255,.6);letter-spacing:.03em}
+    .version{padding:.6vh 2.3vw;border:1px solid rgba(255,255,255,.17);border-radius:999px;background:rgba(255,255,255,.08)}
+    @media (orientation:landscape){
+      .content{flex-direction:row;gap:5vw;padding-bottom:0}
+      .icon{width:min(28vh,22vw)}
+      .copy{text-align:left;display:flex;flex-direction:column;align-items:flex-start}
+      .kicker{margin-top:0}
+      h1{margin-top:2.4vh;font-size:min(9vh,7vw)}
+      p{margin-top:1.6vh;font-size:min(3.5vh,2.8vw)}
+      .progress{margin-top:4vh;width:min(38vh,30vw)}
+      .loading{margin-top:1.8vh;font-size:min(2.7vh,2.2vw)}
+      .orbit{width:min(70vh,54vw)}
+    }
+  </style>
+</head>
+<body>
+  <div class="orbit"></div>
+  <div class="glow"></div>
+  <main class="content">
+    <div class="icon"><img src="app-icon-1024.png" alt="" /></div>
+    <div class="copy">
+      <span class="kicker">今日有进 · 每天进步一点点</span>
+      <h1>进步笔记</h1>
+      <p>把每一次认真，都留在今天</p>
+      <div class="progress"><i></i></div>
+      <span class="loading">正在整理你的学习节奏…</span>
+    </div>
+  </main>
+  <footer class="foot"><span>记录 · 复盘 · 进步</span><span class="version">v1.0.0</span></footer>
+</body>
+</html>
