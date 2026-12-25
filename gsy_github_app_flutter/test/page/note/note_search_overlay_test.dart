@@ -11,7 +11,7 @@ void main() {
     });
   });
 
-  testWidgets('搜索展开不影响下方布局，且不会自动获取焦点', (tester) async {
+  testWidgets('搜索在头卡下方内联展开，不遮挡列表且不会自动获取焦点', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: MediaQuery(
@@ -37,8 +37,8 @@ void main() {
     expect(searchPanel, findsOneWidget);
     expect(
       find.ancestor(of: searchPanel, matching: find.byType(CustomScrollView)),
-      findsNothing,
-      reason: '搜索栏应固定悬浮在笔记页顶部，不能作为滚动内容挤压下方布局',
+      findsOneWidget,
+      reason: '搜索栏应内联位于头卡下方，跟随列表滚动而不是全屏遮罩',
     );
 
     final textField = tester.widget<TextField>(find.byType(TextField));

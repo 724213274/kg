@@ -11,6 +11,7 @@ import 'package:gsy_github_app_flutter/redux/gsy_state.dart';
 import 'package:gsy_github_app_flutter/common/style/gsy_style.dart';
 import 'package:gsy_github_app_flutter/common/utils/navigator_utils.dart';
 import 'package:gsy_github_app_flutter/model/user.dart';
+import 'package:gsy_github_app_flutter/page/app_version/app_update_service.dart';
 import 'package:gsy_github_app_flutter/redux/login_redux.dart';
 import 'package:gsy_github_app_flutter/redux/user_redux.dart';
 import 'package:gsy_github_app_flutter/widget/diff_scale_text.dart';
@@ -65,6 +66,8 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
       } catch (_) {
         // A missing GitHub profile must not block Renren login.
       }
+      if (!mounted) return;
+      await AppUpdateService.checkOnStartup(context);
       if (!mounted) return;
       final token = await RenrenApi.getToken();
       if (!mounted) return;

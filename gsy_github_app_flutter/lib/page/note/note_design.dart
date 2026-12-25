@@ -21,28 +21,21 @@ class NoteChromeBar extends StatelessWidget {
     final topInset = MediaQuery.paddingOf(context).top;
     return Container(
       height: NoteMetrics.headerHeight + topInset,
-      color: palette.header,
-      padding: EdgeInsets.only(
-        top: topInset,
-        left: onBack == null ? 16 : 4,
-        right: 8,
-      ),
+      color: palette.background,
+      padding: EdgeInsets.only(top: topInset, left: 8, right: 12),
       child: Row(
         children: [
           if (onBack != null)
             SizedBox(
-              width: 44,
-              height: 44,
+              width: 42,
+              height: 42,
               child: IconButton(
                 tooltip: '返回',
                 onPressed: onBack,
-                padding: EdgeInsets.zero,
-                splashColor: Colors.transparent,
-                highlightColor: Colors.transparent,
-                icon: const Icon(
-                  Icons.chevron_left_rounded,
-                  color: NoteColors.porcelain,
-                  size: 32,
+                icon: Icon(
+                  Icons.arrow_back_ios_new_rounded,
+                  color: palette.text,
+                  size: 19,
                 ),
               ),
             ),
@@ -51,7 +44,12 @@ class NoteChromeBar extends StatelessWidget {
               title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: NoteTextStyles.chromeTitle,
+              style: TextStyle(
+                color: palette.text,
+                fontSize: 17,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.1,
+              ),
             ),
           ),
           if (trailing != null) trailing!,
@@ -64,95 +62,263 @@ class NoteChromeBar extends StatelessWidget {
 class NoteWeeklySummary extends StatelessWidget {
   final int total;
   final int activeDays;
+  final VoidCallback? onSearch;
 
-  const new({super.key, required this.total, required this.activeDays});
+  const new({
+    super.key,
+    required this.total,
+    required this.activeDays,
+    this.onSearch,
+  });
 
   @override
   Widget build(BuildContext context) {
     final palette = context.noteTheme;
     final today = DateTime.now().weekday;
+    final days = activeDays.clamp(0, 7);
     const labels = <String>['一', '二', '三', '四', '五', '六', '日'];
     final active = <int>{
-      for (var index = 0; index < activeDays.clamp(0, 7); index += 1)
-        (today - index - 1) % 7 + 1,
+      for (var index = 0; index < days; index += 1) (today - index - 1) % 7 + 1,
+      today,
     };
 
     return Container(
-      margin: const EdgeInsets.fromLTRB(
-        NoteMetrics.pagePadding,
-        16,
-        NoteMetrics.pagePadding,
-        0,
-      ),
-      padding: const EdgeInsets.all(16),
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
       decoration: BoxDecoration(
-        color: palette.surface,
-        border: Border.all(color: palette.border),
-        borderRadius: BorderRadius.circular(NoteMetrics.cardRadius),
-        boxShadow: NoteMetrics.cardShadow,
-      ),
-      child: Column(
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Text(
-                '本周已学 ${activeDays.clamp(0, 7)} 天',
-                style: TextStyle(
-                  color: palette.text,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w700,
-                  fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
-                ),
-              ),
-              const Spacer(),
-              Text(
-                '累计 $total 篇',
-                style: NoteTextStyles.sectionLabel.copyWith(
-                  color: palette.subtext,
-                  fontFeatures: const <FontFeature>[
-                    FontFeature.tabularFigures(),
-                  ],
-                ),
-              ),
-            ],
+        gradient: NoteColors.heroGradient,
+        borderRadius: BorderRadius.circular(NoteMetrics.heroRadius),
+        boxShadow: const <BoxShadow>[
+          BoxShadow(
+            color: Color(0x474C5BFF),
+            blurRadius: 30,
+            offset: Offset(0, 16),
           ),
-          const SizedBox(height: 12),
-          Container(height: 1, color: palette.border),
-          const SizedBox(height: 12),
-          Row(
-            children: List<Widget>.generate(7, (index) {
-              final day = index + 1;
-              final isToday = day == today;
-              final isActive = active.contains(day) || isToday;
-              return Expanded(
-                child: Column(
+        ],
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
+        children: [
+          Positioned(
+            right: -70,
+            top: -82,
+            child: Container(
+              width: 210,
+              height: 210,
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: <Color>[Color(0x38FFFFFF), Color(0x00FFFFFF)],
+                  stops: <double>[0, 0.68],
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            left: -52,
+            bottom: -76,
+            child: Container(
+              width: 150,
+              height: 150,
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: <Color>[Color(0x26FFFFFF), Color(0x00FFFFFF)],
+                  stops: <double>[0, 0.7],
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 13, 14, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Container(
-                      width: 2,
-                      height: isActive ? 20 : 8,
-                      decoration: BoxDecoration(
-                        color: isToday
-                            ? palette.coral
-                            : isActive
-                            ? palette.text
-                            : palette.border,
-                        borderRadius: BorderRadius.circular(1),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            height: 24,
+                            padding: const EdgeInsets.symmetric(horizontal: 9),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withAlpha(41),
+                              borderRadius: BorderRadius.circular(999),
+                              border: Border.all(
+                                color: Colors.white.withAlpha(56),
+                              ),
+                            ),
+                            child: const Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.auto_awesome_rounded,
+                                  color: Colors.white,
+                                  size: 12,
+                                ),
+                                SizedBox(width: 5),
+                                Text(
+                                  '进步笔记',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 10.8,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 9),
+                          const Text(
+                            '今天也要进步一点点',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 20,
+                              height: 1.3,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -0.4,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            '已连续学习 $days 天 · 累计 $total 篇',
+                            style: TextStyle(
+                              color: Colors.white.withAlpha(210),
+                              fontSize: 11.4,
+                              height: 1.4,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 8),
-                    Text(
-                      labels[index],
-                      style: NoteTextStyles.meta.copyWith(
-                        color: isToday ? palette.text : palette.subtext,
-                        fontWeight: isToday ? FontWeight.w700 : FontWeight.w400,
+                    const SizedBox(width: 8),
+                    Semantics(
+                      button: true,
+                      label: '搜索笔记',
+                      child: InkWell(
+                        key: const ValueKey<String>('note-hero-search'),
+                        onTap: onSearch,
+                        borderRadius: BorderRadius.circular(999),
+                        child: Container(
+                          width: 34,
+                          height: 34,
+                          decoration: BoxDecoration(
+                            color: Colors.white.withAlpha(41),
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: Colors.white.withAlpha(64),
+                            ),
+                          ),
+                          child: const Icon(
+                            Icons.search_rounded,
+                            color: Colors.white,
+                            size: 18,
+                          ),
+                        ),
                       ),
                     ),
                   ],
                 ),
-              );
-            }),
+                const SizedBox(height: 10),
+                Container(
+                  padding: const EdgeInsets.fromLTRB(9, 7, 9, 6),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withAlpha(33),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: Colors.white.withAlpha(51)),
+                  ),
+                  child: Row(
+                    children: [
+                      Text.rich(
+                        TextSpan(
+                          style: TextStyle(
+                            color: Colors.white.withAlpha(245),
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                          ),
+                          children: [
+                            const TextSpan(text: '本周已学 '),
+                            TextSpan(
+                              text: '$days',
+                              style: const TextStyle(fontSize: 12),
+                            ),
+                            const TextSpan(text: ' 天'),
+                          ],
+                        ),
+                      ),
+                      const Spacer(),
+                      ...List<Widget>.generate(7, (index) {
+                        final day = index + 1;
+                        final isToday = day == today;
+                        final isActive = active.contains(day);
+                        return Padding(
+                          padding: const EdgeInsets.only(left: 4),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              AnimatedContainer(
+                                duration: const Duration(milliseconds: 180),
+                                width: 21,
+                                height: 21,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: isToday
+                                      ? null
+                                      : isActive
+                                      ? Colors.white.withAlpha(242)
+                                      : Colors.transparent,
+                                  gradient: isToday
+                                      ? NoteColors.warmGradient
+                                      : null,
+                                  border: isActive || isToday
+                                      ? null
+                                      : Border.all(
+                                          color: Colors.white.withAlpha(86),
+                                        ),
+                                  boxShadow: isToday
+                                      ? const <BoxShadow>[
+                                          BoxShadow(
+                                            color: Color(0x59FF6A56),
+                                            blurRadius: 12,
+                                            offset: Offset(0, 5),
+                                          ),
+                                        ]
+                                      : null,
+                                ),
+                                child: isActive || isToday
+                                    ? Icon(
+                                        Icons.check_rounded,
+                                        size: 12,
+                                        color: isToday
+                                            ? Colors.white
+                                            : palette.primary,
+                                      )
+                                    : null,
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                labels[index],
+                                style: TextStyle(
+                                  color: isToday
+                                      ? Colors.white
+                                      : Colors.white.withAlpha(175),
+                                  fontSize: 9,
+                                  fontWeight: isToday
+                                      ? FontWeight.w700
+                                      : FontWeight.w400,
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -167,7 +333,7 @@ class NoteFilterStack extends StatelessWidget {
   final ValueChanged<String> onStatusChanged;
 
   static const List<NoteFilterOption> subjectOptions = <NoteFilterOption>[
-    NoteFilterOption('全部', ''),
+    NoteFilterOption('全部科目', ''),
     NoteFilterOption('行测', '行测'),
     NoteFilterOption('申论', '申论'),
   ];
@@ -191,19 +357,69 @@ class NoteFilterStack extends StatelessWidget {
     final palette = context.noteTheme;
     return Container(
       color: palette.background,
-      padding: const EdgeInsets.symmetric(horizontal: NoteMetrics.pagePadding),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 2),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          _NoteFilterRow(
-            options: subjectOptions,
-            selected: subject,
-            onChanged: onSubjectChanged,
+          Row(
+            children: [
+              Expanded(
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  physics: const ClampingScrollPhysics(),
+                  clipBehavior: Clip.none,
+                  child: Row(
+                    children: [
+                      for (final option in subjectOptions) ...[
+                        _SubjectPill(
+                          option: option,
+                          active: option.value == subject,
+                          onTap: () => onSubjectChanged(option.value),
+                        ),
+                        if (option != subjectOptions.last)
+                          const SizedBox(width: 8),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  color: palette.surface,
+                  borderRadius: BorderRadius.circular(11),
+                  border: Border.all(color: const Color(0xFFE5E9F3)),
+                ),
+                child: Icon(
+                  Icons.tune_rounded,
+                  size: 17,
+                  color: palette.subtext,
+                ),
+              ),
+            ],
           ),
-          Container(height: 1, color: palette.border),
-          _NoteFilterRow(
-            options: statusOptions,
-            selected: status,
-            onChanged: onStatusChanged,
+          const SizedBox(height: 8),
+          Container(
+            height: 38,
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              color: palette.brightnessSoft,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Row(
+              children: [
+                for (final option in statusOptions)
+                  Expanded(
+                    child: _StatusSegment(
+                      label: option.label,
+                      active: option.value == status,
+                      onTap: () => onStatusChanged(option.value),
+                    ),
+                  ),
+              ],
+            ),
           ),
         ],
       ),
@@ -211,65 +427,123 @@ class NoteFilterStack extends StatelessWidget {
   }
 }
 
-class _NoteFilterRow extends StatelessWidget {
-  final List<NoteFilterOption> options;
-  final String selected;
-  final ValueChanged<String> onChanged;
+extension on NoteThemeData {
+  Color get brightnessSoft =>
+      ThemeData.estimateBrightnessForColor(background) == Brightness.dark
+      ? const Color(0xFF202541)
+      : const Color(0xFFE9ECF6);
+}
 
-  const new({
-    required this.options,
-    required this.selected,
-    required this.onChanged,
-  });
+class _SubjectPill extends StatelessWidget {
+  final NoteFilterOption option;
+  final bool active;
+  final VoidCallback onTap;
+
+  const new({required this.option, required this.active, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
     final palette = context.noteTheme;
-    return SizedBox(
-      height: 44,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        physics: const ClampingScrollPhysics(),
-        itemCount: options.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 20),
-        itemBuilder: (context, index) {
-          final option = options[index];
-          final active = option.value == selected;
-          return Semantics(
-            selected: active,
-            button: true,
-            child: InkWell(
-              onTap: () => onChanged(option.value),
-              splashColor: Colors.transparent,
-              highlightColor: Colors.transparent,
-              hoverColor: Colors.transparent,
-              focusColor: Colors.transparent,
-              overlayColor: const WidgetStatePropertyAll<Color>(
-                Colors.transparent,
-              ),
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  Text(
-                    option.label,
-                    style: TextStyle(
-                      color: active ? palette.text : palette.subtext,
-                      fontSize: 15,
-                      fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-                    ),
-                  ),
-                  if (active)
-                    Positioned(
-                      left: 0,
-                      right: 0,
-                      bottom: 0,
-                      child: Container(height: 2, color: palette.text),
-                    ),
-                ],
-              ),
+    final dotColor = option.value == '行测'
+        ? palette.primary
+        : option.value == '申论'
+        ? palette.accent
+        : null;
+    return Semantics(
+      selected: active,
+      button: true,
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeOut,
+          height: 32,
+          padding: const EdgeInsets.symmetric(horizontal: 13),
+          decoration: BoxDecoration(
+            color: active ? palette.text : palette.surface,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: active ? palette.text : const Color(0xFFE5E9F3),
             ),
-          );
-        },
+            boxShadow: active
+                ? const <BoxShadow>[
+                    BoxShadow(
+                      color: Color(0x2E131A2D),
+                      blurRadius: 16,
+                      offset: Offset(0, 8),
+                    ),
+                  ]
+                : null,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (dotColor != null) ...[
+                Container(
+                  width: 6,
+                  height: 6,
+                  decoration: BoxDecoration(
+                    color: active ? Colors.white : dotColor,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: 6),
+              ],
+              Text(
+                option.label,
+                style: TextStyle(
+                  color: active ? Colors.white : palette.subtext,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _StatusSegment extends StatelessWidget {
+  final String label;
+  final bool active;
+  final VoidCallback onTap;
+
+  const new({required this.label, required this.active, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.noteTheme;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 190),
+        curve: Curves.easeOut,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: active ? palette.surface : Colors.transparent,
+          borderRadius: BorderRadius.circular(10),
+          boxShadow: active
+              ? const <BoxShadow>[
+                  BoxShadow(
+                    color: Color(0x17273859),
+                    blurRadius: 7,
+                    offset: Offset(0, 2),
+                  ),
+                ]
+              : null,
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            color: active ? palette.text : const Color(0xFF7A839E),
+            fontSize: 12.5,
+            fontWeight: active ? FontWeight.w700 : FontWeight.w600,
+          ),
+        ),
       ),
     );
   }
@@ -283,24 +557,25 @@ class NoteSubjectBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.noteTheme;
+    final shenlun = subject == '申论';
+    final bg = shenlun ? palette.accentSoft : palette.primarySoft;
+    final fg = shenlun ? const Color(0xFFCE5F22) : const Color(0xFF4250E8);
     return Container(
-      height: 20,
-      padding: const EdgeInsets.symmetric(horizontal: 6),
+      height: 23,
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      alignment: Alignment.center,
       decoration: BoxDecoration(
-        border: Border.all(color: palette.text),
-        borderRadius: BorderRadius.circular(2),
+        color: bg,
+        borderRadius: BorderRadius.circular(8),
       ),
-      child: Center(
-        widthFactor: 1,
-        child: Text(
-          subject,
-          style: TextStyle(
-            color: palette.text,
-            fontSize: 12,
-            height: 1,
-            leadingDistribution: TextLeadingDistribution.even,
-            fontWeight: subject == '申论' ? FontWeight.w700 : FontWeight.w500,
-          ),
+      child: Text(
+        subject,
+        style: TextStyle(
+          color: fg,
+          fontSize: 11,
+          height: 1,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 0.2,
         ),
       ),
     );
@@ -316,124 +591,31 @@ class NoteStatusLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.noteTheme;
     final published = status == '已发布';
+    final color = published ? palette.green : palette.textMuted;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
-          width: 6,
-          height: 6,
+          width: 5,
+          height: 5,
           decoration: BoxDecoration(
-            color: published ? palette.olive : Colors.transparent,
-            border: published ? null : Border.all(color: palette.subtext),
+            color: published ? color : Colors.transparent,
+            border: published ? null : Border.all(color: color, width: 1.3),
             shape: BoxShape.circle,
           ),
         ),
-        const SizedBox(width: 6),
+        const SizedBox(width: 5),
         Text(
           status,
-          style: NoteTextStyles.meta.copyWith(
-            color: published ? palette.olive : palette.subtext,
-            fontWeight: published ? FontWeight.w700 : FontWeight.w400,
+          style: TextStyle(
+            color: color,
+            fontSize: 11,
+            fontWeight: published ? FontWeight.w700 : FontWeight.w500,
           ),
         ),
       ],
     );
   }
-}
-
-class NoteRuledPreview extends StatelessWidget {
-  final String content;
-
-  const new({super.key, required this.content});
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.noteTheme;
-    final lines = _previewLines(content);
-    return SizedBox(
-      height: 176,
-      width: double.infinity,
-      child: CustomPaint(
-        painter: _RuledPaperPainter(palette),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(52, 13, 16, 12),
-          child: Text(
-            lines.join('\n'),
-            maxLines: 5,
-            overflow: TextOverflow.clip,
-            style: TextStyle(
-              color: palette.inkHand,
-              fontSize: 13,
-              height: 24 / 13,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  List<String> _previewLines(String value) {
-    final normalized = value
-        .replaceAll(RegExp(r'[\r\n]+'), '\n')
-        .replaceAll(RegExp(r'[ \t]+'), ' ')
-        .trim();
-    if (normalized.isEmpty) {
-      return const <String>[
-        '一、总：记录今天最重要的学习判断',
-        '二、分：写下关键步骤和判断依据',
-        '三、易错：标记仍然容易混淆的地方',
-        '四、复盘：把下一次要练习的动作写清楚',
-      ];
-    }
-    final pieces = normalized
-        .split(RegExp(r'[。；\n]+'))
-        .map((item) => item.trim())
-        .where((item) => item.isNotEmpty)
-        .take(4)
-        .toList(growable: false);
-    final lines = <String>[
-      ...pieces,
-      if (pieces.length < 2) '二、分：梳理结构与关键步骤',
-      if (pieces.length < 3) '三、复盘：标出易错点和遗漏条件',
-      if (pieces.length < 4) '四、总：用一句话收束今天的收获',
-    ];
-    const prefixes = <String>['一、总：', '二、分：', '三、分：', '四、总：'];
-    return List<String>.generate(
-      lines.length,
-      (index) => RegExp(r'^[一二三四]、').hasMatch(lines[index])
-          ? lines[index]
-          : '${prefixes[index]}${lines[index]}',
-    );
-  }
-}
-
-class _RuledPaperPainter extends CustomPainter {
-  final NoteThemeData palette;
-
-  const new(this.palette);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.drawRect(Offset.zero & size, Paint()..color = palette.ruledPaper);
-    final linePaint = Paint()
-      ..color = palette.ruledLine
-      ..strokeWidth = 1;
-    for (double y = 23; y < size.height; y += 24) {
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), linePaint);
-    }
-    canvas.drawLine(
-      const Offset(40, 0),
-      Offset(40, size.height),
-      Paint()
-        ..color = palette.coral.withAlpha(150)
-        ..strokeWidth = 1,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _RuledPaperPainter oldDelegate) =>
-      oldDelegate.palette != palette;
 }
 
 class NoteEmptyState extends StatelessWidget {
@@ -455,60 +637,71 @@ class NoteEmptyState extends StatelessWidget {
     final palette = context.noteTheme;
     return Center(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(32, 80, 32, 120),
+        padding: const EdgeInsets.fromLTRB(32, 64, 32, 100),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 54,
-              height: 54,
+              width: 56,
+              height: 56,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                border: Border.all(color: palette.border),
+                color: palette.primarySoft,
                 shape: BoxShape.circle,
               ),
-              child: Text(
-                '记',
-                style: TextStyle(
-                  color: palette.text,
-                  fontFamily: NoteTextStyles.serifFamily,
-                  fontSize: 20,
-                  fontWeight: FontWeight.w700,
-                ),
+              child: Icon(
+                Icons.auto_awesome_rounded,
+                color: palette.primary,
+                size: 25,
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 14),
             Text(
               title,
               style: TextStyle(
                 color: palette.text,
                 fontSize: 18,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w800,
               ),
             ),
             const SizedBox(height: 8),
             Text(
               message,
               textAlign: TextAlign.center,
-              style: NoteTextStyles.summary.copyWith(
+              style: TextStyle(
                 color: palette.subtext,
-                fontSize: 14,
+                fontSize: 13.5,
+                height: 1.7,
               ),
             ),
             if (onRetry != null) ...[
               const SizedBox(height: 18),
-              OutlinedButton(
-                onPressed: onRetry,
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: palette.text,
-                  side: BorderSide(color: palette.text),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(
-                      NoteMetrics.controlRadius,
+              GestureDetector(
+                onTap: onRetry,
+                child: Container(
+                  height: 42,
+                  padding: const EdgeInsets.symmetric(horizontal: 22),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    gradient: NoteColors.primaryGradient,
+                    borderRadius: BorderRadius.circular(14),
+                    boxShadow: const <BoxShadow>[
+                      BoxShadow(
+                        color: Color(0x404C5BFF),
+                        blurRadius: 20,
+                        offset: Offset(0, 10),
+                      ),
+                    ],
+                  ),
+                  child: Text(
+                    retryLabel,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
-                child: Text(retryLabel),
               ),
             ],
           ],

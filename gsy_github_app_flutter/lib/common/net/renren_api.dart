@@ -10,49 +10,62 @@ class RenrenLoginResult {
   final String? token;
   final int? expire;
 
-  const RenrenLoginResult({
-    required this.code,
-    required this.msg,
-    this.token,
-    this.expire,
-  });
+  const new({required this.code, required this.msg, this.token, this.expire});
 
   bool get success => code == 0 && token != null && token!.isNotEmpty;
 }
 
 /// Client for the renren-admin backend used by the mobile build.
 ///
-/// Debug 和 Release 会自动使用不同的后端地址。仅在临时联调时覆盖：
+/// Debug 和 Release 会自动使用不同的后端地址。Debug 下 Web、Android
+/// 和 iOS 模拟器使用本机回环地址，Android Debug 由 Gradle 在构建前自动
+/// 配置 `adb reverse tcp:8080 tcp:8080`；真机或临时联调时通过下面参数覆盖：
 /// `--dart-define=RENREN_API=http://host/renren-admin`
 class RenrenApi {
   static const String _apiOverride = String.fromEnvironment('RENREN_API');
   static const String _developmentWebBaseUrl =
-      // 'http://192.168.215.249:8080/renren-admin';
-      // 'localhost:8080/renren-admin';
-      // 'https://lucky-boy.xyz/renren-admin';
-      'http://134.175.21.18:8080/renren-admin';
-  static const String _developmentDeviceBaseUrl =
-      // 'http://192.168.215.249:8080/renren-admin';
-      // 'localhost:8080/renren-admin';
-      // 'https://lucky-boy.xyz/renren-admin';
-      'http://134.175.21.18:8080/renren-admin';
+      'http://127.0.0.1:8080/renren-admin';
+  static const String _developmentAndroidBaseUrl =
+      'http://127.0.0.1:8080/renren-admin';
+  static const String _developmentIosSimulatorBaseUrl =
+      'http://127.0.0.1:8080/renren-admin';
   // static const String _productionBaseUrl = 'https://lucky-boy.xyz/renren-admin';
-  static const String _productionBaseUrl = 'http://134.175.21.18:8080/renren-admin';
+  static const String _productionBaseUrl =
+      'http://134.175.21.18:8080/renren-admin';
 
-  static String get baseUrl {
-    if (_apiOverride.trim().isNotEmpty) {
-      return _removeTrailingSlash(_apiOverride);
+  @visibleForTesting
+  static String resolveBaseUrl({
+    required String override,
+    required bool isRelease,
+    required bool isWeb,
+    required TargetPlatform platform,
+  }) {
+    if (override.trim().isNotEmpty) {
+      return _removeTrailingSlash(override);
     }
-    if (kReleaseMode) {
+    if (isRelease) {
       return _productionBaseUrl;
     }
-    if (kDebugMode) {
-      debugPrint(
-        '当前 renren-admin 后端地址：'
-        '${kIsWeb ? _developmentWebBaseUrl : _developmentDeviceBaseUrl}',
-      );
+    if (isWeb) {
+      return _developmentWebBaseUrl;
     }
-    return kIsWeb ? _developmentWebBaseUrl : _developmentDeviceBaseUrl;
+    if (platform == TargetPlatform.android) {
+      return _developmentAndroidBaseUrl;
+    }
+    return _developmentIosSimulatorBaseUrl;
+  }
+
+  static String get baseUrl {
+    final resolved = resolveBaseUrl(
+      override: _apiOverride,
+      isRelease: kReleaseMode,
+      isWeb: kIsWeb,
+      platform: defaultTargetPlatform,
+    );
+    if (kDebugMode) {
+      debugPrint('当前 renren-admin 后端地址：$resolved');
+    }
+    return resolved;
   }
 
   static const String tokenKey = 'renren_token';

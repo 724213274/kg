@@ -18,12 +18,16 @@ class RenrenNoteMedia {
   final String name;
   final String url;
   final int? size;
+  final String poster;
+  final double? duration;
 
   const new({
     required this.type,
     required this.name,
     required this.url,
     this.size,
+    this.poster = '',
+    this.duration,
   });
 
   // Primary-constructor lint has no valid replacement for a named factory.
@@ -34,6 +38,8 @@ class RenrenNoteMedia {
       name: json['name']?.toString() ?? '',
       url: json['url']?.toString() ?? '',
       size: int.tryParse(json['size']?.toString() ?? ''),
+      poster: json['poster']?.toString() ?? '',
+      duration: double.tryParse(json['duration']?.toString() ?? ''),
     );
   }
 }
@@ -52,6 +58,8 @@ class RenrenNote {
   final int? creatorNameID;
   final String? createDate;
   final String? updateDate;
+  final bool favorited;
+  final int favoriteCount;
 
   bool get isDraft => status == '草稿';
 
@@ -69,6 +77,8 @@ class RenrenNote {
     required this.creatorNameID,
     this.createDate,
     this.updateDate,
+    this.favorited = false,
+    this.favoriteCount = 0,
   });
 
   // Primary-constructor lint has no valid replacement for a named factory.
@@ -99,6 +109,9 @@ class RenrenNote {
       creatorNameID: int.tryParse(json['creatorNameID']?.toString() ?? ''),
       createDate: json['createDate']?.toString(),
       updateDate: json['updateDate']?.toString(),
+      favorited:
+          json['favorited'] == true || json['favorited']?.toString() == 'true',
+      favoriteCount: int.tryParse(json['favoriteCount']?.toString() ?? '') ?? 0,
     );
   }
 
@@ -118,6 +131,69 @@ class RenrenNote {
     if (parsed.year == now.year) return '${parsed.month}月${parsed.day}日';
     return '${parsed.year}年${parsed.month}月${parsed.day}日';
   }
+}
+
+class RenrenNoteProfile {
+  final int userId;
+  final String username;
+  final String nickname;
+  final String headUrl;
+  final int joinedDays;
+  final int total;
+  final int published;
+  final int draft;
+  final int favoriteCount;
+  final int streakDays;
+  final int weeklyActiveDays;
+  final List<bool> weeklyCheckins;
+
+  const new({
+    this.userId = 0,
+    this.username = '',
+    this.nickname = '',
+    this.headUrl = '',
+    this.joinedDays = 1,
+    this.total = 0,
+    this.published = 0,
+    this.draft = 0,
+    this.favoriteCount = 0,
+    this.streakDays = 0,
+    this.weeklyActiveDays = 0,
+    this.weeklyCheckins = const <bool>[],
+  });
+
+  // Primary-constructor lint has no valid replacement for a named factory.
+  // ignore: unnecessary_type_name_in_constructor
+  factory RenrenNoteProfile.fromJson(Map<String, dynamic> json) {
+    final rawCheckins = json['weeklyCheckins'];
+    final checkins = rawCheckins is List
+        ? rawCheckins
+              .map((item) => item == true || item?.toString() == 'true')
+              .toList()
+        : const <bool>[];
+    int intValue(String key) => int.tryParse(json[key]?.toString() ?? '') ?? 0;
+    return RenrenNoteProfile(
+      userId: intValue('userId'),
+      username: json['username']?.toString() ?? '',
+      nickname: json['nickname']?.toString() ?? '',
+      headUrl: json['headUrl']?.toString() ?? '',
+      joinedDays: intValue('joinedDays'),
+      total: intValue('total'),
+      published: intValue('published'),
+      draft: intValue('draft'),
+      favoriteCount: intValue('favoriteCount'),
+      streakDays: intValue('streakDays'),
+      weeklyActiveDays: intValue('weeklyActiveDays'),
+      weeklyCheckins: checkins,
+    );
+  }
+}
+
+class RenrenNoteSearchSuggestions {
+  final List<String> recent;
+  final List<String> hot;
+
+  const new({this.recent = const <String>[], this.hot = const <String>[]});
 }
 
 class RenrenNotePage {
@@ -162,6 +238,7 @@ class RenrenNoteApi {
     String? subject,
     String? status,
     String? id,
+    String? favorite,
   }) async {
     final token = await RenrenApi.getToken();
     if (token == null) {
@@ -179,6 +256,7 @@ class RenrenNoteApi {
           if (subject != null && subject.isNotEmpty) 'subject': subject,
           if (status != null && status.isNotEmpty) 'status': status,
           if (id != null && id.isNotEmpty) 'id': id,
+          if (favorite != null && favorite.isNotEmpty) 'favorite': favorite,
         },
         options: Options(headers: {'token': token}),
       );
@@ -221,6 +299,7 @@ class RenrenNoteApi {
     required String name,
     required String type,
     required Uint8List bytes,
+    void Function(int sent, int total)? onSendProgress,
   }) async {
     final token = await RenrenApi.getToken();
     if (token == null) {
@@ -234,6 +313,7 @@ class RenrenNoteApi {
           'file': MultipartFile.fromBytes(bytes, filename: name),
         }),
         options: Options(headers: {'token': token}),
+        onSendProgress: onSendProgress,
       );
       final data = _responseData(response.data, fallback: '文件上传失败');
       final payload = data['data'];
@@ -245,18 +325,23 @@ class RenrenNoteApi {
       if (source.isEmpty) {
         throw const RenrenApiException(-1, '上传成功但未返回文件地址');
       }
+      final map = Map<String, dynamic>.from(payload);
+      final poster = map['poster']?.toString() ?? '';
+      final duration = double.tryParse(map['duration']?.toString() ?? '');
       return RenrenNoteMedia(
         type: type,
         name: name,
         url: source,
         size: bytes.length,
+        poster: poster,
+        duration: duration,
       );
     } on DioException catch (e) {
       throw _dioException(e, fallback: '文件上传失败');
     }
   }
 
-  static Future<void> create(RenrenNoteDraft draft) async {
+  static Future<String> create(RenrenNoteDraft draft) async {
     final token = await RenrenApi.getToken();
     if (token == null) {
       throw const RenrenApiException(-1, '登录已失效，请重新登录');
@@ -268,7 +353,12 @@ class RenrenNoteApi {
         data: _draftPayload(draft),
         options: Options(headers: {'token': token}),
       );
-      _responseData(response.data, fallback: '笔记保存失败');
+      final data = _responseData(response.data, fallback: '笔记保存失败');
+      final payload = data['data'];
+      if (payload is Map) {
+        return Map<String, dynamic>.from(payload)['id']?.toString() ?? '';
+      }
+      return '';
     } on DioException catch (e) {
       throw _dioException(e, fallback: '笔记保存失败');
     }
@@ -318,6 +408,131 @@ class RenrenNoteApi {
     }
   }
 
+  static Future<RenrenNoteProfile> profile() async {
+    final token = await RenrenApi.getToken();
+    if (token == null) {
+      throw const RenrenApiException(-1, '登录已失效，请重新登录');
+    }
+    try {
+      final response = await _dio.get<dynamic>(
+        '/note/profile',
+        options: Options(headers: {'token': token}),
+      );
+      final data = _responseData(response.data, fallback: '个人数据加载失败');
+      final payload = data['data'];
+      if (payload is! Map) {
+        return const RenrenNoteProfile();
+      }
+      return RenrenNoteProfile.fromJson(Map<String, dynamic>.from(payload));
+    } on DioException catch (e) {
+      throw _dioException(e, fallback: '个人数据加载失败');
+    }
+  }
+
+  static Future<RenrenNoteProfile> updateProfile({
+    required String nickname,
+    String? headUrl,
+  }) async {
+    final token = await RenrenApi.getToken();
+    if (token == null) {
+      throw const RenrenApiException(-1, '登录已失效，请重新登录');
+    }
+    try {
+      final response = await _dio.put<dynamic>(
+        '/note/profile',
+        data: <String, dynamic>{
+          'nickname': nickname.trim(),
+          'headUrl': (headUrl ?? '').trim(),
+        },
+        options: Options(headers: {'token': token}),
+      );
+      final data = _responseData(response.data, fallback: '个人资料保存失败');
+      final payload = data['data'];
+      if (payload is Map) {
+        return RenrenNoteProfile.fromJson(Map<String, dynamic>.from(payload));
+      }
+      return await profile();
+    } on DioException catch (e) {
+      throw _dioException(e, fallback: '个人资料保存失败');
+    }
+  }
+
+  static Future<Map<String, dynamic>> toggleFavorite(String id) async {
+    final token = await RenrenApi.getToken();
+    if (token == null) {
+      throw const RenrenApiException(-1, '登录已失效，请重新登录');
+    }
+    final normalizedId = id.trim();
+    if (normalizedId.isEmpty) {
+      throw const RenrenApiException(-1, '缺少笔记 ID');
+    }
+    try {
+      final response = await _dio.post<dynamic>(
+        '/note/$normalizedId/favorite',
+        options: Options(headers: {'token': token}),
+      );
+      final data = _responseData(response.data, fallback: '收藏操作失败');
+      final payload = data['data'];
+      if (payload is Map) {
+        return Map<String, dynamic>.from(payload);
+      }
+      return const <String, dynamic>{};
+    } on DioException catch (e) {
+      throw _dioException(e, fallback: '收藏操作失败');
+    }
+  }
+
+  static Future<RenrenNoteSearchSuggestions> searchSuggestions() async {
+    final token = await RenrenApi.getToken();
+    if (token == null) {
+      throw const RenrenApiException(-1, '登录已失效，请重新登录');
+    }
+    try {
+      final response = await _dio.get<dynamic>(
+        '/note/search/suggestions',
+        options: Options(headers: {'token': token}),
+      );
+      final data = _responseData(response.data, fallback: '搜索建议加载失败');
+      final payload = data['data'];
+      if (payload is! Map) {
+        return const RenrenNoteSearchSuggestions();
+      }
+      final map = Map<String, dynamic>.from(payload);
+      List<String> readList(String key) {
+        final raw = map[key];
+        if (raw is! List) return const <String>[];
+        return raw
+            .map((item) => item?.toString().trim() ?? '')
+            .where((item) => item.isNotEmpty)
+            .toList(growable: false);
+      }
+
+      return RenrenNoteSearchSuggestions(
+        recent: readList('recent'),
+        hot: readList('hot'),
+      );
+    } on DioException catch (e) {
+      throw _dioException(e, fallback: '搜索建议加载失败');
+    }
+  }
+
+  static Future<void> recordSearchHistory(String keyword) async {
+    final token = await RenrenApi.getToken();
+    if (token == null) return;
+    final normalized = keyword.trim();
+    if (normalized.isEmpty) return;
+    try {
+      final response = await _dio.post<dynamic>(
+        '/note/search/history',
+        data: <String, dynamic>{'keyword': normalized},
+        options: Options(headers: {'token': token}),
+      );
+      _responseData(response.data, fallback: '搜索历史保存失败');
+    } on DioException catch (e) {
+      throw _dioException(e, fallback: '搜索历史保存失败');
+    }
+  }
+
   static Map<String, dynamic> _draftPayload(RenrenNoteDraft draft) {
     return <String, dynamic>{
       'title': draft.title,
@@ -331,6 +546,8 @@ class RenrenNoteApi {
               'name': item.name,
               'url': item.url,
               'size': item.size,
+              if (item.poster.isNotEmpty) 'poster': item.poster,
+              if (item.duration != null) 'duration': item.duration,
             },
           )
           .toList(growable: false),

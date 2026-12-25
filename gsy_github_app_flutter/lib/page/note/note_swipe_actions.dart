@@ -36,7 +36,7 @@ class NoteSwipeActionTile extends StatefulWidget {
 
 class _NoteSwipeActionTileState extends State<NoteSwipeActionTile>
     with TickerProviderStateMixin {
-  static const double _actionWidth = 72;
+  static const double _actionWidth = 70;
 
   late final AnimationController _swipeController;
   late final AnimationController _removeController;
@@ -218,14 +218,16 @@ class _NoteSwipeActionTileState extends State<NoteSwipeActionTile>
                                     _buildAction(
                                       label: '编辑',
                                       icon: Icons.edit_outlined,
-                                      color: palette.olive,
+                                      background: palette.primarySoft,
+                                      foreground: palette.primary,
                                       progress: editProgress,
                                       onTap: _handleEdit,
                                     ),
                                   _buildAction(
                                     label: '删除',
                                     icon: Icons.delete_outline_rounded,
-                                    color: palette.coral,
+                                    background: const Color(0xFFFFE8E8),
+                                    foreground: palette.danger,
                                     progress: deleteProgress,
                                     onTap: _handleDelete,
                                     busy: _deleting,
@@ -281,7 +283,8 @@ class _NoteSwipeActionTileState extends State<NoteSwipeActionTile>
   Widget _buildAction({
     required String label,
     required IconData icon,
-    required Color color,
+    required Color background,
+    required Color foreground,
     required double progress,
     required VoidCallback onTap,
     bool busy = false,
@@ -296,7 +299,7 @@ class _NoteSwipeActionTileState extends State<NoteSwipeActionTile>
         child: SizedBox(
           width: _actionWidth,
           child: Material(
-            color: color,
+            color: background,
             child: InkWell(
               onTap: !busy && curved >= 0.85 ? onTap : null,
               child: Column(
@@ -308,17 +311,17 @@ class _NoteSwipeActionTileState extends State<NoteSwipeActionTile>
                       height: 19,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: Colors.white,
+                        color: NoteColors.danger,
                       ),
                     )
                   else
-                    Icon(icon, color: Colors.white, size: 21),
+                    Icon(icon, color: foreground, size: 18),
                   const SizedBox(height: 5),
                   Text(
                     label,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 13,
+                    style: TextStyle(
+                      color: foreground,
+                      fontSize: 11.5,
                       fontWeight: FontWeight.w700,
                     ),
                   ),

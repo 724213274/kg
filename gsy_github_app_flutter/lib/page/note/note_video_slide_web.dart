@@ -4,11 +4,19 @@ import 'dart:ui_web' as ui_web;
 
 import 'package:flutter/material.dart';
 import 'package:web/web.dart' as web;
+import 'package:gsy_github_app_flutter/common/style/note_style.dart';
 
 class NoteVideoSlide extends StatefulWidget {
   final String url;
+  final VoidCallback? onToggleFullscreen;
+  final bool isFullscreen;
 
-  const new({super.key, required this.url});
+  const new({
+    super.key,
+    required this.url,
+    this.onToggleFullscreen,
+    this.isFullscreen = false,
+  });
 
   @override
   State<NoteVideoSlide> createState() => _NoteVideoSlideState();
@@ -154,11 +162,13 @@ class _NoteVideoSlideState extends State<NoteVideoSlide> {
             ignoring: !_controlsVisible,
             child: Center(
               child: SizedBox(
-                width: 64,
-                height: 64,
+                width: 66,
+                height: 66,
                 child: Material(
-                  color: const Color(0x99000000),
+                  color: Colors.white.withAlpha(246),
                   shape: const CircleBorder(),
+                  elevation: 12,
+                  shadowColor: const Color(0x470F143C),
                   child: InkWell(
                     customBorder: const CircleBorder(),
                     onTap: _togglePlayback,
@@ -167,8 +177,8 @@ class _NoteVideoSlideState extends State<NoteVideoSlide> {
                         _playing
                             ? Icons.pause_rounded
                             : Icons.play_arrow_rounded,
-                        color: Colors.white,
-                        size: 38,
+                        color: NoteColors.primary,
+                        size: 32,
                       ),
                     ),
                   ),
@@ -186,32 +196,34 @@ class _NoteVideoSlideState extends State<NoteVideoSlide> {
             duration: const Duration(milliseconds: 180),
             child: IgnorePointer(
               ignoring: !_controlsVisible,
-              child: Container(
-                height: 48,
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Colors.transparent, Color(0xCC000000)],
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                child: Container(
+                  padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withAlpha(24),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: Colors.white.withAlpha(33)),
+                    boxShadow: const <BoxShadow>[
+                      BoxShadow(
+                        color: Color(0x47000000),
+                        blurRadius: 24,
+                        offset: Offset(0, 10),
+                      ),
+                    ],
                   ),
-                ),
-                child: Row(
-                  children: [
-                    Text(
-                      _timeText(_position),
-                      style: const TextStyle(color: Colors.white, fontSize: 11),
-                    ),
-                    Expanded(
-                      child: SliderTheme(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SliderTheme(
                         data: SliderTheme.of(context).copyWith(
-                          trackHeight: 2,
+                          trackHeight: 4,
                           thumbShape: const RoundSliderThumbShape(
-                            enabledThumbRadius: 5,
+                            enabledThumbRadius: 4,
                           ),
                           overlayShape: SliderComponentShape.noOverlay,
-                          activeTrackColor: Colors.white,
-                          inactiveTrackColor: Colors.white38,
+                          activeTrackColor: const Color(0xFF8C78FF),
+                          inactiveTrackColor: Colors.white.withAlpha(46),
                           thumbColor: Colors.white,
                         ),
                         child: Slider(
@@ -224,47 +236,150 @@ class _NoteVideoSlideState extends State<NoteVideoSlide> {
                           onChanged: _duration <= 0 ? null : _seek,
                         ),
                       ),
-                    ),
-                    Text(
-                      _timeText(_duration),
-                      style: const TextStyle(color: Colors.white, fontSize: 11),
-                    ),
-                    PopupMenuButton<double>(
-                      tooltip: '倍速',
-                      initialValue: _speed,
-                      onSelected: _changeSpeed,
-                      itemBuilder: (context) => const [
-                        PopupMenuItem(value: 0.5, child: Text('0.5x')),
-                        PopupMenuItem(value: 0.75, child: Text('0.75x')),
-                        PopupMenuItem(value: 1.0, child: Text('1.0x')),
-                        PopupMenuItem(value: 1.25, child: Text('1.25x')),
-                        PopupMenuItem(value: 1.5, child: Text('1.5x')),
-                        PopupMenuItem(value: 2.0, child: Text('2.0x')),
-                      ],
-                      child: SizedBox(
-                        width: 42,
-                        height: 40,
-                        child: Center(
-                          child: Text(
-                            '${_speed}x',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 12,
+                      Row(
+                        children: [
+                          GestureDetector(
+                            onTap: _togglePlayback,
+                            child: Container(
+                              width: 32,
+                              height: 32,
+                              decoration: BoxDecoration(
+                                color: Colors.white.withAlpha(26),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Icon(
+                                _playing
+                                    ? Icons.pause_rounded
+                                    : Icons.play_arrow_rounded,
+                                color: Colors.white,
+                                size: 16,
+                              ),
                             ),
                           ),
-                        ),
+                          const SizedBox(width: 10),
+                          Text(
+                            '${_timeText(_position)} / ${_timeText(_duration)}',
+                            style: const TextStyle(
+                              color: Color(0xC7FFFFFF),
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                              fontFeatures: <FontFeature>[
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                          const Spacer(),
+                          PopupMenuButton<double>(
+                            tooltip: '倍速',
+                            initialValue: _speed,
+                            onSelected: _changeSpeed,
+                            color: const Color(0xFF121734),
+                            surfaceTintColor: Colors.transparent,
+                            elevation: 12,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                              side: BorderSide(
+                                color: Colors.white.withAlpha(41),
+                              ),
+                            ),
+                            itemBuilder: (context) => <PopupMenuEntry<double>>[
+                              const PopupMenuItem<double>(
+                                enabled: false,
+                                height: 28,
+                                padding: EdgeInsets.symmetric(horizontal: 9),
+                                child: Text(
+                                  '播放速度',
+                                  style: TextStyle(
+                                    color: Color(0x8CFFFFFF),
+                                    fontSize: 10.2,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ),
+                              for (final speed in const <double>[
+                                0.75,
+                                1.0,
+                                1.25,
+                                1.5,
+                                2.0,
+                              ])
+                                PopupMenuItem<double>(
+                                  value: speed,
+                                  height: 34,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 9,
+                                  ),
+                                  child: SizedBox(
+                                    width: 92,
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text(
+                                          '${speed}x',
+                                          style: TextStyle(
+                                            color: (speed - _speed).abs() < 0.01
+                                                ? Colors.white
+                                                : Colors.white.withAlpha(210),
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                        if ((speed - _speed).abs() < 0.01)
+                                          const Icon(
+                                            Icons.check_rounded,
+                                            color: Color(0xFFFFB56B),
+                                            size: 14,
+                                          ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                            ],
+                            child: Container(
+                              height: 28,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 9,
+                              ),
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: Colors.white.withAlpha(20),
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(
+                                  color: Colors.white.withAlpha(46),
+                                ),
+                              ),
+                              child: Text(
+                                '${_speed}x',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 11.4,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          GestureDetector(
+                            onTap: _toggleFullscreen,
+                            child: Container(
+                              width: 32,
+                              height: 32,
+                              decoration: BoxDecoration(
+                                color: Colors.white.withAlpha(20),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: const Icon(
+                                Icons.fullscreen_rounded,
+                                color: Colors.white,
+                                size: 17,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
-                    IconButton(
-                      tooltip: '全屏',
-                      onPressed: _toggleFullscreen,
-                      icon: const Icon(
-                        Icons.fullscreen_rounded,
-                        color: Colors.white,
-                        size: 24,
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

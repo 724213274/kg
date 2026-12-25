@@ -1,7 +1,6 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:gsy_github_app_flutter/page/home/widget/note_bottom_bar.dart';
 
 void main() {
@@ -57,14 +56,15 @@ void main() {
     expect(doubleTaps, isEmpty);
   });
 
-  testWidgets('手账 SVG 图标与文字在 56px 底栏内垂直居中', (tester) async {
+  testWidgets('悬浮双项 Dock 使用新图标且内容垂直居中', (tester) async {
     final taps = <int>[];
     final doubleTaps = <int>[];
 
     await tester.pumpWidget(buildBar(taps: taps, doubleTaps: doubleTaps));
     await tester.pumpAndSettle();
 
-    expect(find.byType(SvgPicture), findsNWidgets(2));
+    expect(find.byIcon(Icons.description_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.person_outline_rounded), findsOneWidget);
 
     final barRect = tester.getRect(find.byType(NoteBottomBar));
     final noteContentRect = tester.getRect(
@@ -74,14 +74,11 @@ void main() {
       find.byKey(const ValueKey<String>('my-tab-content')),
     );
 
-    expect(barRect.height, 56);
+    expect(barRect.height, 80);
     expect(
-      (noteContentRect.center.dy - barRect.center.dy).abs(),
+      (noteContentRect.center.dy - myContentRect.center.dy).abs(),
       lessThanOrEqualTo(0.5),
     );
-    expect(
-      (myContentRect.center.dy - barRect.center.dy).abs(),
-      lessThanOrEqualTo(0.5),
-    );
+    expect(noteContentRect.center.dy, lessThan(barRect.bottom));
   });
 }

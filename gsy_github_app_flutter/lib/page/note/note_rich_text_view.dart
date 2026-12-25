@@ -11,7 +11,17 @@ class NoteRichTextView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.noteTheme;
-    final content = html.trim();
+    var content = html.trim();
+    if (content.isNotEmpty) {
+      final singleParagraph = RegExp(
+        r'^<p(?:\s[^>]*)?>(.*)</p>$',
+        dotAll: true,
+      ).firstMatch(content);
+      if (singleParagraph != null &&
+          !singleParagraph.group(1)!.contains('<p')) {
+        content = singleParagraph.group(1)!;
+      }
+    }
     if (content.isEmpty) {
       return Text(
         '暂无正文内容',
@@ -35,7 +45,7 @@ class NoteRichTextView extends StatelessWidget {
       customStylesBuilder: (element) {
         switch (element.localName) {
           case 'p':
-            return const {'margin': '0 0 18px 0', 'line-height': '1.75'};
+            return const {'margin': '0 0 14px 0', 'line-height': '1.75'};
           case 'h1':
             return const {
               'font-size': '28px',

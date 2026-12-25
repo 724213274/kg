@@ -26,8 +26,8 @@ class NotePage extends StatefulWidget {
 
 class NotePageState extends State<NotePage> with AutomaticKeepAliveClientMixin {
   static const int _limit = 10;
-  static const String _addNoteFabAsset =
-      'static/images/note_add_pine_stack.png';
+  static const List<String> _defaultRecent = <String>['城乡基层治理', '资料分析', '增长率'];
+  static const List<String> _defaultHot = <String>['申论', '行测', '语句衔接'];
 
   final ScrollController scrollController = ScrollController();
   final TextEditingController _searchController = TextEditingController();
@@ -44,14 +44,21 @@ class NotePageState extends State<NotePage> with AutomaticKeepAliveClientMixin {
   bool _searchOpen = false;
   int _page = 1;
   int _total = 0;
+  int _overviewTotal = 0;
+  int _overviewWeeklyActiveDays = 0;
+  List<String> _recentKeywords = List<String>.of(_defaultRecent);
+  List<String> _hotKeywords = List<String>.of(_defaultHot);
   String? _openSwipeNoteId;
   Timer? _searchDebounce;
 
   bool get _hasMore => _notes.length < _total;
-  bool get _lockListScroll => _notes.length <= 2;
 
   int get _weeklyActiveDays {
-    if (_notes.isEmpty) return 0;
+    return _countWeeklyActiveDays(_notes);
+  }
+
+  int _countWeeklyActiveDays(List<RenrenNote> notes) {
+    if (notes.isEmpty) return 0;
     final now = DateTime.now();
     final start = DateTime(
       now.year,
@@ -59,7 +66,7 @@ class NotePageState extends State<NotePage> with AutomaticKeepAliveClientMixin {
       now.day,
     ).subtract(Duration(days: now.weekday - 1));
     final end = start.add(const Duration(days: 7));
-    final dates = _notes
+    final dates = notes
         .map((note) => DateTime.tryParse(note.displayDate))
         .whereType<DateTime>()
         .where((date) => !date.isBefore(start) && date.isBefore(end))
@@ -87,10 +94,10 @@ class NotePageState extends State<NotePage> with AutomaticKeepAliveClientMixin {
   }
 
   void toggleSearch() {
-    final open = !_searchOpen;
-    if (open) {
-      // 只展开搜索栏，不主动抢焦点；用户点击输入框后再弹出键盘。
+    if (!_searchOpen) {
+      // 与原型一致：只展开内联搜索区，不自动聚焦弹键盘。
       setState(() => _searchOpen = true);
+      unawaited(_loadSearchSuggestions());
       return;
     }
     final hadKeyword = _keyword.isNotEmpty;
@@ -107,6 +114,7 @@ class NotePageState extends State<NotePage> with AutomaticKeepAliveClientMixin {
   }
 
   void _onSearchChanged(String value) {
+    setState(() {});
     _searchDebounce?.cancel();
     _searchDebounce = Timer(const Duration(milliseconds: 300), () {
       final keyword = value.trim();
@@ -114,6 +122,64 @@ class NotePageState extends State<NotePage> with AutomaticKeepAliveClientMixin {
       setState(() => _keyword = keyword);
       _load(refresh: true);
     });
+  }
+
+  void _applyKeyword(String value) {
+    final keyword = value.trim();
+    _searchFocusNode.unfocus();
+    _searchController.value = TextEditingValue(
+      text: value,
+      selection: TextSelection.collapsed(offset: value.length),
+    );
+    _searchDebounce?.cancel();
+    if (!mounted) return;
+    setState(() => _keyword = keyword);
+    _load(refresh: true);
+    unawaited(_recordSearchKeyword(keyword));
+  }
+
+  Future<void> _loadSearchSuggestions() async {
+    try {
+      final result = await RenrenNoteApi.searchSuggestions();
+      if (!mounted) return;
+      setState(() {
+        _recentKeywords = result.recent.isEmpty
+            ? _recentKeywords
+            : List<String>.of(result.recent);
+        _hotKeywords = result.hot.isEmpty
+            ? List<String>.of(_defaultHot)
+            : List<String>.of(result.hot);
+      });
+    } catch (_) {
+      // Keep local fallback words when suggestions are unavailable.
+    }
+  }
+
+  Future<void> _recordSearchKeyword(String value) async {
+    final keyword = value.trim();
+    if (keyword.isEmpty) return;
+    if (mounted) {
+      setState(() {
+        _recentKeywords = <String>[
+          keyword,
+          ..._recentKeywords.where((item) => item != keyword),
+        ].take(6).toList(growable: false);
+      });
+    }
+    try {
+      await RenrenNoteApi.recordSearchHistory(keyword);
+    } catch (_) {
+      // Search still works when history cannot be persisted.
+    }
+  }
+
+  void _clearKeyword() {
+    _searchController.clear();
+    _searchDebounce?.cancel();
+    if (!mounted) return;
+    setState(() => _keyword = '');
+    _load(refresh: true);
+    _searchFocusNode.requestFocus();
   }
 
   void scrollToTop() {
@@ -172,6 +238,13 @@ class NotePageState extends State<NotePage> with AutomaticKeepAliveClientMixin {
         if (refresh) _notes.clear();
         _notes.addAll(result.list);
         _total = result.total;
+        if (refresh &&
+            _subject.isEmpty &&
+            _status.isEmpty &&
+            _keyword.isEmpty) {
+          _overviewTotal = result.total;
+          _overviewWeeklyActiveDays = _weeklyActiveDays;
+        }
         _page = (refresh ? 1 : _page) + 1;
         _error = null;
       });
@@ -268,11 +341,17 @@ class NotePageState extends State<NotePage> with AutomaticKeepAliveClientMixin {
     }
   }
 
+  Future<void> _deleteFromMenu(RenrenNote note) async {
+    final removed = await _deleteNote(note);
+    if (removed && mounted) _removeDeletedNote(note);
+  }
+
   void _removeDeletedNote(RenrenNote note) {
     if (!mounted) return;
     setState(() {
       _notes.removeWhere((item) => item.id == note.id);
       if (_total > 0) _total -= 1;
+      if (_overviewTotal > 0) _overviewTotal -= 1;
       if (_openSwipeNoteId == note.id) _openSwipeNoteId = null;
     });
     _showNoteMessage('笔记已删除');
@@ -286,13 +365,23 @@ class NotePageState extends State<NotePage> with AutomaticKeepAliveClientMixin {
           content: Text(message),
           behavior: SnackBarBehavior.floating,
           duration: const Duration(seconds: 2),
+          backgroundColor: const Color(0xE6131A2D),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
         ),
       );
   }
 
   void _openNoteDetail(RenrenNote note) {
     final detail = NoteDetailPage(noteId: note.id);
-    unawaited(_openNotePage<void>(detail, 'note/${note.id}'));
+    unawaited(
+      _openNotePage<bool>(detail, 'note/${note.id}').then((changed) {
+        if (changed == true && mounted) {
+          _load(refresh: true);
+        }
+      }),
+    );
   }
 
   Future<T?> _openNotePage<T extends Object?>(Widget page, String routeName) {
@@ -306,8 +395,8 @@ class NotePageState extends State<NotePage> with AutomaticKeepAliveClientMixin {
     return Navigator.of(context, rootNavigator: true).push<T>(
       PageRouteBuilder<T>(
         settings: RouteSettings(name: routeName),
-        transitionDuration: const Duration(milliseconds: 280),
-        reverseTransitionDuration: const Duration(milliseconds: 210),
+        transitionDuration: const Duration(milliseconds: 300),
+        reverseTransitionDuration: const Duration(milliseconds: 220),
         pageBuilder: (routeContext, animation, secondaryAnimation) =>
             NavigatorUtils.pageContainer(page, routeContext),
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
@@ -351,33 +440,42 @@ class NotePageState extends State<NotePage> with AutomaticKeepAliveClientMixin {
     final summary = note.summary.isNotEmpty
         ? note.summary
         : plainNoteText(note.content);
-    return NoteSwipeActionTile(
-      key: ValueKey<String>('note-swipe-${note.id}'),
-      open: _openSwipeNoteId == note.id,
-      showEdit: !note.isDraft,
-      onOpenRequested: () {
-        if (_openSwipeNoteId == note.id) return;
-        setState(() => _openSwipeNoteId = note.id);
-      },
-      onTap: () => _handleNoteTap(note),
-      onEdit: () => unawaited(_editNote(note)),
-      onDelete: () => _deleteNote(note),
-      onDeleted: () => _removeDeletedNote(note),
-      child: NoteCard(note: note, summary: summary, featured: featured),
+    return _NoteEntryReveal(
+      key: ValueKey<String>('note-entry-${note.id}'),
+      child: NoteSwipeActionTile(
+        key: ValueKey<String>('note-swipe-${note.id}'),
+        open: _openSwipeNoteId == note.id,
+        showEdit: !note.isDraft,
+        onOpenRequested: () {
+          if (_openSwipeNoteId == note.id) return;
+          setState(() => _openSwipeNoteId = note.id);
+        },
+        onTap: () => _handleNoteTap(note),
+        onEdit: () => unawaited(_editNote(note)),
+        onDelete: () => _deleteNote(note),
+        onDeleted: () => _removeDeletedNote(note),
+        child: NoteCard(
+          note: note,
+          summary: summary,
+          featured: featured,
+          onEdit: () => unawaited(_editNote(note)),
+          onDelete: () => unawaited(_deleteFromMenu(note)),
+        ),
+      ),
     );
   }
 
   Widget _buildState(BuildContext context) {
     if (_loading) {
       return Padding(
-        padding: const EdgeInsets.only(top: 96),
+        padding: const EdgeInsets.only(top: 80),
         child: Center(
           child: SizedBox(
             width: 24,
             height: 24,
             child: CircularProgressIndicator(
               strokeWidth: 2,
-              color: context.noteTheme.coral,
+              color: context.noteTheme.primary,
             ),
           ),
         ),
@@ -386,7 +484,6 @@ class NotePageState extends State<NotePage> with AutomaticKeepAliveClientMixin {
     if (_error != null) {
       return NoteEmptyState(
         title: '笔记加载失败',
-        // message: _error!,
         message: '请稍后重试',
         onRetry: () => _load(refresh: true),
       );
@@ -405,7 +502,7 @@ class NotePageState extends State<NotePage> with AutomaticKeepAliveClientMixin {
       child: Center(
         child: TextButton(
           onPressed: _load,
-          style: TextButton.styleFrom(foregroundColor: palette.text),
+          style: TextButton.styleFrom(foregroundColor: palette.primary),
           child: const Text('加载失败，点击重试'),
         ),
       ),
@@ -414,101 +511,214 @@ class NotePageState extends State<NotePage> with AutomaticKeepAliveClientMixin {
 
   Widget _buildSearchPanel() {
     final palette = context.noteTheme;
-    return IgnorePointer(
-      ignoring: !_searchOpen,
-      child: ExcludeSemantics(
-        excluding: !_searchOpen,
-        child: ExcludeFocus(
-          excluding: !_searchOpen,
-          child: AnimatedSlide(
-            duration: const Duration(milliseconds: 180),
-            curve: Curves.easeOutCubic,
-            offset: _searchOpen ? Offset.zero : const Offset(0, -1),
-            child: AnimatedOpacity(
-              duration: const Duration(milliseconds: 140),
-              opacity: _searchOpen ? 1 : 0,
-              child: Container(
-                key: const ValueKey<String>('note-search-panel'),
-                height: 58,
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                decoration: BoxDecoration(
-                  color: palette.header,
-                  boxShadow: <BoxShadow>[
-                    BoxShadow(
-                      color: Colors.black.withAlpha(24),
-                      blurRadius: 10,
-                      offset: const Offset(0, 3),
+    final hasText = _searchController.text.trim().isNotEmpty;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+      child: Container(
+        key: const ValueKey<String>('note-search-panel'),
+        padding: const EdgeInsets.fromLTRB(11, 10, 11, 10),
+        decoration: BoxDecoration(
+          color: palette.surface,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: palette.primary.withAlpha(36)),
+          boxShadow: const <BoxShadow>[
+            BoxShadow(
+              color: Color(0x12273859),
+              blurRadius: 20,
+              offset: Offset(0, 8),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Container(
+                    height: 40,
+                    padding: const EdgeInsets.symmetric(horizontal: 11),
+                    decoration: BoxDecoration(
+                      color: palette.background,
+                      borderRadius: BorderRadius.circular(13),
                     ),
-                  ],
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: SizedBox(
-                        height: 42,
-                        child: TextField(
-                          controller: _searchController,
-                          focusNode: _searchFocusNode,
-                          autofocus: false,
-                          onChanged: _onSearchChanged,
-                          textInputAction: TextInputAction.search,
-                          style: TextStyle(color: palette.text, fontSize: 15),
-                          decoration: InputDecoration(
-                            hintText: '搜索标题或正文',
-                            hintStyle: NoteTextStyles.summary.copyWith(
-                              color: palette.subtext,
-                              fontSize: 15,
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.search_rounded,
+                          size: 17,
+                          color: palette.textMuted,
+                        ),
+                        const SizedBox(width: 7),
+                        Expanded(
+                          child: TextField(
+                            controller: _searchController,
+                            focusNode: _searchFocusNode,
+                            autofocus: false,
+                            onChanged: _onSearchChanged,
+                            onSubmitted: (value) {
+                              final keyword = value.trim();
+                              if (keyword.isEmpty) return;
+                              _searchDebounce?.cancel();
+                              if (mounted) {
+                                setState(() => _keyword = keyword);
+                                _load(refresh: true);
+                              }
+                              unawaited(_recordSearchKeyword(keyword));
+                            },
+                            textInputAction: TextInputAction.search,
+                            style: TextStyle(
+                              color: palette.text,
+                              fontSize: 13.6,
+                              fontWeight: FontWeight.w500,
                             ),
-                            prefixIcon: Icon(
-                              Icons.search_rounded,
-                              size: 19,
-                              color: palette.subtext,
-                            ),
-                            prefixIconConstraints: const BoxConstraints(
-                              minWidth: 38,
-                              minHeight: 38,
-                            ),
-                            filled: true,
-                            fillColor: palette.surface,
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 10,
-                            ),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(
-                                NoteMetrics.controlRadius,
+                            decoration: InputDecoration(
+                              isCollapsed: true,
+                              border: InputBorder.none,
+                              hintText: '搜索笔记标题、正文或科目',
+                              hintStyle: TextStyle(
+                                color: palette.textMuted,
+                                fontSize: 13.6,
+                                fontWeight: FontWeight.w400,
                               ),
-                              borderSide: BorderSide.none,
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(
-                                NoteMetrics.controlRadius,
-                              ),
-                              borderSide: BorderSide.none,
-                            ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(
-                                NoteMetrics.controlRadius,
-                              ),
-                              borderSide: BorderSide.none,
                             ),
                           ),
                         ),
-                      ),
+                        if (hasText)
+                          GestureDetector(
+                            onTap: _clearKeyword,
+                            child: Container(
+                              width: 24,
+                              height: 24,
+                              decoration: const BoxDecoration(
+                                color: Color(0xFFE4E8F3),
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(
+                                Icons.close_rounded,
+                                size: 13,
+                                color: palette.subtext,
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
-                    const SizedBox(width: 10),
-                    TextButton(
-                      onPressed: toggleSearch,
-                      style: TextButton.styleFrom(
-                        foregroundColor: NoteColors.porcelain,
-                        minimumSize: const Size(42, 42),
-                        padding: EdgeInsets.zero,
-                      ),
-                      child: const Text('取消'),
-                    ),
-                  ],
+                  ),
                 ),
+                const SizedBox(width: 6),
+                GestureDetector(
+                  onTap: toggleSearch,
+                  behavior: HitTestBehavior.opaque,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 4,
+                      vertical: 8,
+                    ),
+                    child: Text(
+                      '取消',
+                      style: TextStyle(
+                        color: palette.primary,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 160),
+              child: hasText
+                  ? _buildSearchMeta(palette)
+                  : _buildQuickKeywords(palette),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSearchMeta(NoteThemeData palette) {
+    final count = _total;
+    return Container(
+      key: const ValueKey<String>('note-search-meta'),
+      padding: const EdgeInsets.only(top: 8),
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: palette.border.withAlpha(180))),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text.rich(
+              TextSpan(
+                style: TextStyle(color: palette.subtext, fontSize: 11.4),
+                children: [
+                  const TextSpan(text: '找到 '),
+                  TextSpan(
+                    text: count > 0 ? '$count' : '0',
+                    style: TextStyle(
+                      color: palette.primary,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const TextSpan(text: ' 篇相关笔记'),
+                ],
               ),
+            ),
+          ),
+          Text(
+            '结果已在下方筛出',
+            style: TextStyle(color: palette.textMuted, fontSize: 11.2),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildQuickKeywords(NoteThemeData palette) {
+    return Wrap(
+      key: const ValueKey<String>('note-search-quick'),
+      spacing: 6,
+      runSpacing: 6,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text('最近', style: TextStyle(color: palette.textMuted, fontSize: 10.8)),
+        for (final word in _recentKeywords) _quickChip(palette, word, false),
+        Padding(
+          padding: const EdgeInsets.only(left: 2),
+          child: Text(
+            '热门',
+            style: TextStyle(color: palette.textMuted, fontSize: 10.8),
+          ),
+        ),
+        for (final word in _hotKeywords) _quickChip(palette, word, true),
+      ],
+    );
+  }
+
+  Widget _quickChip(NoteThemeData palette, String word, bool hot) {
+    return GestureDetector(
+      onTap: () => _applyKeyword(word),
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        height: 26,
+        padding: const EdgeInsets.symmetric(horizontal: 9),
+        decoration: BoxDecoration(
+          color: hot ? palette.accentSoft : palette.surface,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: hot ? palette.accent.withAlpha(56) : palette.border,
+          ),
+        ),
+        child: Center(
+          widthFactor: 1,
+          child: Text(
+            word,
+            style: TextStyle(
+              color: hot ? const Color(0xFFCE5F22) : const Color(0xFF4E5873),
+              fontSize: 11.2,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ),
@@ -522,86 +732,151 @@ class NotePageState extends State<NotePage> with AutomaticKeepAliveClientMixin {
     final palette = context.noteTheme;
     return Scaffold(
       backgroundColor: palette.background,
-      body: Stack(
-        clipBehavior: Clip.hardEdge,
-        children: [
-          NoteRefreshSurface(
-            lockScroll: _lockListScroll,
-            controller: scrollController,
-            color: palette.coral,
-            backgroundColor: palette.surface,
-            onRefresh: () => _load(refresh: true),
-            onNotification: _onScrollNotification,
-            slivers: <Widget>[
-              SliverToBoxAdapter(
-                child: NoteWeeklySummary(
-                  total: _total,
-                  activeDays: _weeklyActiveDays,
-                ),
+      body: SafeArea(
+        bottom: false,
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: NoteMetrics.contentMaxWidth,
+            ),
+            child: ColoredBox(
+              color: palette.background,
+              child: NoteRefreshSurface(
+                lockScroll: false,
+                controller: scrollController,
+                color: palette.primary,
+                backgroundColor: palette.background,
+                onRefresh: () => _load(refresh: true),
+                onNotification: _onScrollNotification,
+                slivers: <Widget>[
+                  SliverToBoxAdapter(
+                    child: Column(
+                      children: [
+                        NoteWeeklySummary(
+                          total: _overviewTotal,
+                          activeDays: _overviewWeeklyActiveDays,
+                          onSearch: toggleSearch,
+                        ),
+                        AnimatedSize(
+                          duration: const Duration(milliseconds: 220),
+                          curve: Curves.easeOutCubic,
+                          alignment: Alignment.topCenter,
+                          child: _searchOpen
+                              ? _buildSearchPanel()
+                              : const SizedBox(
+                                  width: double.infinity,
+                                  height: 0,
+                                ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  SliverPersistentHeader(
+                    pinned: true,
+                    delegate: _NoteFilterHeaderDelegate(
+                      backgroundColor: palette.background,
+                      shadowColor: palette.border.withAlpha(120),
+                      child: NoteFilterStack(
+                        subject: _subject,
+                        status: _status,
+                        onSubjectChanged: _selectSubject,
+                        onStatusChanged: _selectStatus,
+                      ),
+                    ),
+                  ),
+                  if (_notes.isEmpty)
+                    SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: _buildState(context),
+                    )
+                  else
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
+                      sliver: SliverList.builder(
+                        itemCount: _notes.length + (_error == null ? 0 : 1),
+                        itemBuilder: (context, index) {
+                          if (index >= _notes.length) {
+                            return _buildLoadMoreError();
+                          }
+                          return _renderNoteItem(
+                            context,
+                            _notes[index],
+                            featured: _notes.length != 2 && index == 0,
+                          );
+                        },
+                      ),
+                    ),
+                ],
               ),
-              SliverPersistentHeader(
-                pinned: true,
-                delegate: _NoteFilterHeaderDelegate(
-                  backgroundColor: palette.background,
-                  shadowColor: palette.border.withAlpha(80),
-                  child: NoteFilterStack(
-                    subject: _subject,
-                    status: _status,
-                    onSubjectChanged: _selectSubject,
-                    onStatusChanged: _selectStatus,
-                  ),
-                ),
-              ),
-              if (_notes.isEmpty)
-                SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: _buildState(context),
-                )
-              else
-                SliverPadding(
-                  padding: EdgeInsets.fromLTRB(
-                    16,
-                    16,
-                    16,
-                    // _lockListScroll ? 72 : 96,
-                    0,
-                  ),
-                  sliver: SliverList.builder(
-                    itemCount: _notes.length + (_error == null ? 0 : 1),
-                    itemBuilder: (context, index) {
-                      if (index >= _notes.length) {
-                        return _buildLoadMoreError();
-                      }
-                      return _renderNoteItem(
-                        context,
-                        _notes[index],
-                        featured: _notes.length != 2 && index == 0,
-                      );
-                    },
-                  ),
-                ),
-            ],
+            ),
           ),
-          Positioned(top: 0, left: 0, right: 0, child: _buildSearchPanel()),
-        ],
+        ),
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _loading ? null : _showUploadPage,
-        backgroundColor: Colors.transparent,
-        foregroundColor: Colors.transparent,
-        splashColor: Colors.transparent,
-        hoverColor: Colors.transparent,
-        focusColor: Colors.transparent,
-        elevation: 6,
-        highlightElevation: 10,
-        disabledElevation: 6,
-        shape: const CircleBorder(),
-        clipBehavior: Clip.antiAlias,
-        child: Image.asset(
-          _addNoteFabAsset,
-          width: 70,
-          height: 70,
-          fit: BoxFit.cover,
+      floatingActionButton: _NoteGradientFab(
+        onTap: _loading ? null : _showUploadPage,
+      ),
+    );
+  }
+}
+
+class _NoteEntryReveal extends StatelessWidget {
+  final Widget child;
+
+  const new({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 260),
+      curve: Curves.easeOutCubic,
+      builder: (context, value, child) {
+        return Opacity(
+          opacity: value,
+          child: Transform.translate(
+            offset: Offset(0, 10 * (1 - value)),
+            child: child,
+          ),
+        );
+      },
+      child: child,
+    );
+  }
+}
+
+class _NoteGradientFab extends StatelessWidget {
+  final VoidCallback? onTap;
+
+  const new({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(right: 2, bottom: 4),
+      child: GestureDetector(
+        key: const ValueKey<String>('note-add-fab'),
+        onTap: onTap,
+        child: Container(
+          width: 62,
+          height: 62,
+          padding: const EdgeInsets.all(4),
+          decoration: BoxDecoration(
+            color: Colors.white.withAlpha(232),
+            shape: BoxShape.circle,
+            boxShadow: NoteMetrics.floatingShadow,
+          ),
+          child: DecoratedBox(
+            decoration: const BoxDecoration(
+              gradient: NoteColors.warmGradient,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              Icons.add_rounded,
+              color: Colors.white.withAlpha(onTap == null ? 150 : 255),
+              size: 27,
+            ),
+          ),
         ),
       ),
     );
@@ -620,10 +895,10 @@ class _NoteFilterHeaderDelegate extends SliverPersistentHeaderDelegate {
   });
 
   @override
-  double get minExtent => 89;
+  double get minExtent => 92;
 
   @override
-  double get maxExtent => 89;
+  double get maxExtent => 92;
 
   @override
   Widget build(

@@ -20,6 +20,56 @@ void main() {
     expect(noteParagraphs('第一段<br>第二段'), <String>['第一段', '第二段']);
   });
 
+  test('note model parses favorite state and video metadata', () {
+    final note = RenrenNote.fromJson(<String, dynamic>{
+      'id': '1',
+      'title': '视频笔记',
+      'subject': '申论',
+      'status': '已发布',
+      'type': '图文',
+      'cover': '',
+      'summary': '',
+      'content': '',
+      'creatorName': 'admin',
+      'creatorNameID': 1,
+      'favorited': true,
+      'favoriteCount': 3,
+      'media': <Map<String, dynamic>>[
+        <String, dynamic>{
+          'type': 'video',
+          'name': 'demo.mp4',
+          'url': 'https://example.com/demo.mp4',
+          'poster': 'https://example.com/demo.jpg',
+          'duration': 42.5,
+        },
+      ],
+    });
+    expect(note.favorited, isTrue);
+    expect(note.favoriteCount, 3);
+    expect(note.media.single.poster, 'https://example.com/demo.jpg');
+    expect(note.media.single.duration, 42.5);
+  });
+
+  test('profile model parses study stats and weekly checkins', () {
+    final profile = RenrenNoteProfile.fromJson(<String, dynamic>{
+      'userId': '1',
+      'username': 'admin',
+      'nickname': '管理员',
+      'headUrl': '',
+      'joinedDays': '16',
+      'total': '9',
+      'published': '8',
+      'draft': '1',
+      'favoriteCount': '2',
+      'streakDays': '3',
+      'weeklyActiveDays': '2',
+      'weeklyCheckins': <bool>[true, false, true, false, false, false, false],
+    });
+    expect(profile.total, 9);
+    expect(profile.streakDays, 3);
+    expect(profile.weeklyCheckins.where((item) => item).length, 2);
+  });
+
   test('note display date uses prototype-friendly relative labels', () {
     final now = DateTime.now();
     final today = RenrenNote(
@@ -130,7 +180,7 @@ void main() {
     );
     expect(
       tester.widget<AnimatedPositioned>(find.byType(AnimatedPositioned)).left,
-      2,
+      2.5,
     );
 
     await tester.pumpWidget(
@@ -145,11 +195,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       tester.widget<AnimatedPositioned>(find.byType(AnimatedPositioned)).left,
-      22,
+      21.5,
     );
   });
 
-  testWidgets('NoteDetailPage removes avatar, author, status and comment bar', (
+  testWidgets('NoteDetailPage uses the new v11 light detail layout', (
     tester,
   ) async {
     await tester.binding.setSurfaceSize(const Size(600, 1600));
@@ -175,20 +225,17 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byTooltip('返回'), findsOneWidget);
-    expect(find.byIcon(Icons.chevron_left_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.arrow_back_ios_new_rounded), findsOneWidget);
     expect(find.byIcon(Icons.ios_share_rounded), findsNothing);
-    expect(find.text('你今天又进步了一点点'), findsOneWidget);
+    expect(find.text('笔记详情'), findsOneWidget);
     final backCenter = tester.getCenter(
-      find.byIcon(Icons.chevron_left_rounded),
+      find.byIcon(Icons.arrow_back_ios_new_rounded),
     );
-    final titleCenter = tester.getCenter(find.text('你今天又进步了一点点'));
+    final titleCenter = tester.getCenter(find.text('笔记详情'));
     expect((backCenter.dy - titleCenter.dy).abs(), lessThan(0.5));
-    expect(
-      tester.widget<Text>(find.text('你今天又进步了一点点')).style?.color,
-      NoteColors.porcelain,
-    );
+    expect(tester.widget<Text>(find.text('笔记详情')).style?.color, NoteColors.ink);
     expect(find.text('行测'), findsOneWidget);
-    expect(find.text('已发布'), findsNothing);
+    expect(find.text('已发布'), findsOneWidget);
     expect(find.text('说点什么...'), findsNothing);
     expect(find.byType(CircleAvatar), findsNothing);
     expect(find.byType(NoteMediaCarousel), findsNothing);
@@ -215,7 +262,7 @@ void main() {
       ),
     );
 
-    expect(find.text('上传笔记'), findsOneWidget);
+    expect(find.text('新建笔记'), findsOneWidget);
     expect(find.text('请填写标题后再发布'), findsNothing);
     expect(find.text('申论'), findsOneWidget);
 
@@ -329,7 +376,7 @@ void main() {
     );
   });
 
-  testWidgets('富文本工具栏图标和按钮尺寸更紧凑', (tester) async {
+  testWidgets('正文紧凑模式隐藏工具栏，全屏编辑时工具栏尺寸紧凑', (tester) async {
     await tester.binding.setSurfaceSize(const Size(393, 852));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
@@ -340,6 +387,13 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+
+    expect(find.byType(QuillSimpleToolbar), findsNothing);
+
+    await tester.tap(find.byTooltip('全屏编辑'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(QuillSimpleToolbar), findsOneWidget);
 
     final boldIcon = tester.widget<Icon>(find.byIcon(Icons.format_bold));
     expect(boldIcon.size, closeTo(14 * 1.35, 0.01));

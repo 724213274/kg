@@ -69,28 +69,8 @@ class _HomePageState extends State<HomePage> {
     ];
 
     PreferredSizeWidget? appBarBuilder(BuildContext context, int index) {
-      if (index == 1) return null;
-      final palette = context.noteTheme;
-      return AppBar(
-        backgroundColor: palette.header,
-        elevation: 0,
-        title: GSYTitleBar(
-          '你今天又进步了一点点',
-          titleStyle: NoteTextStyles.chromeTitle,
-          rightWidget: InkWell(
-            onTap: () => noteKey.currentState?.toggleSearch(),
-            child: const SizedBox(
-              width: 44,
-              height: 44,
-              child: Icon(
-                Icons.search_rounded,
-                color: NoteColors.porcelain,
-                size: 28,
-              ),
-            ),
-          ),
-        ),
-      );
+      // 笔记页和我的页都在页面内部绘制自定义头卡 / 状态栏安全区。
+      return null;
     }
 
     ///增加返回按键监听
@@ -134,14 +114,19 @@ class _HomePageState extends State<HomePage> {
           }
         },
         backgroundColor: GSYColors.primarySwatch,
-        indicatorColor: NoteColors.graphite,
-        bottomBarBackgroundColor: NoteColors.paper,
-        tabBarLabelColor: NoteColors.graphite,
-        tabBarUnselectedLabelColor: NoteColors.slate,
+        indicatorColor: NoteColors.primary,
+        bottomBarBackgroundColor: NoteColors.background,
+        tabBarLabelColor: NoteColors.ink,
+        tabBarUnselectedLabelColor: NoteColors.ink2,
         appBarBuilder: appBarBuilder,
         bottomBarBuilder: (context, index, onTap, onDoubleTap) => NoteBottomBar(
           selectedIndex: index,
-          onTap: onTap,
+          onTap: (nextIndex) {
+            onTap(nextIndex);
+            if (nextIndex == 1) {
+              myKey.currentState?.refreshProfile();
+            }
+          },
           onDoubleTap: onDoubleTap,
         ),
         title: GSYTitleBar(

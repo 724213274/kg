@@ -2,39 +2,64 @@ import 'package:flutter/material.dart';
 import 'package:gsy_github_app_flutter/common/style/note_style.dart';
 
 class ProfileWeekStrip extends StatelessWidget {
-  const new({super.key});
+  final List<bool>? checkins;
+
+  const new({super.key, this.checkins});
 
   @override
   Widget build(BuildContext context) {
     final today = DateTime.now().weekday;
     const labels = <String>['一', '二', '三', '四', '五', '六', '日'];
-    const activeDays = <int>{1, 2, 4, 5, 7};
+    const activeDays = <int>{1, 2, 4, 5};
     return Row(
       children: List<Widget>.generate(7, (index) {
         final day = index + 1;
-        final active = activeDays.contains(day);
+        final active = checkins != null && index < checkins!.length
+            ? checkins![index]
+            : (activeDays.contains(day) || day == today);
         final current = day == today;
         return Expanded(
           child: Column(
             children: [
-              Container(
-                width: 2,
-                height: active ? 20 : 8,
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                width: 26,
+                height: 26,
                 decoration: BoxDecoration(
+                  shape: BoxShape.circle,
                   color: current
-                      ? NoteColors.coral
+                      ? null
                       : active
-                      ? NoteColors.porcelain
-                      : NoteColors.porcelain.withAlpha(74),
-                  borderRadius: BorderRadius.circular(1),
+                      ? Colors.white.withAlpha(242)
+                      : Colors.transparent,
+                  gradient: current ? NoteColors.warmGradient : null,
+                  border: active || current
+                      ? null
+                      : Border.all(color: Colors.white.withAlpha(86)),
+                  boxShadow: current
+                      ? const <BoxShadow>[
+                          BoxShadow(
+                            color: Color(0x4DFF6A56),
+                            blurRadius: 12,
+                            offset: Offset(0, 5),
+                          ),
+                        ]
+                      : null,
                 ),
+                child: active
+                    ? Icon(
+                        Icons.check_rounded,
+                        size: 14,
+                        color: current ? Colors.white : NoteColors.primary,
+                      )
+                    : null,
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 4),
               Text(
                 labels[index],
                 style: TextStyle(
-                  color: NoteColors.porcelain.withAlpha(180),
-                  fontSize: 12,
+                  color: Colors.white.withAlpha(current ? 255 : 180),
+                  fontSize: 10,
                   fontWeight: current ? FontWeight.w700 : FontWeight.w400,
                 ),
               ),
@@ -59,18 +84,19 @@ class SettingsSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.only(left: 4, bottom: 8),
+          padding: const EdgeInsets.only(left: 4, bottom: 6),
           child: Text(
             label,
-            style: NoteTextStyles.sectionLabel.copyWith(color: palette.subtext),
+            style: NoteTextStyles.sectionLabel.copyWith(
+              color: palette.textMuted,
+            ),
           ),
         ),
         Container(
           decoration: BoxDecoration(
             color: palette.surface,
-            border: Border.all(color: palette.border),
-            borderRadius: BorderRadius.circular(NoteMetrics.cardRadius),
-            boxShadow: NoteMetrics.cardShadow,
+            borderRadius: BorderRadius.circular(22),
+            boxShadow: NoteMetrics.softShadow,
           ),
           clipBehavior: Clip.antiAlias,
           child: Column(
@@ -78,7 +104,13 @@ class SettingsSection extends StatelessWidget {
               for (var index = 0; index < children.length; index += 1) ...[
                 children[index],
                 if (index != children.length - 1)
-                  Container(height: 1, color: palette.border),
+                  Padding(
+                    padding: const EdgeInsets.only(left: 55, right: 13),
+                    child: Container(
+                      height: 1,
+                      color: palette.border.withAlpha(210),
+                    ),
+                  ),
               ],
             ],
           ),
@@ -91,6 +123,9 @@ class SettingsSection extends StatelessWidget {
 class SettingsRow extends StatelessWidget {
   final String label;
   final String? subtitle;
+  final IconData? icon;
+  final Color? iconBackground;
+  final Color? iconColor;
   final Widget trailing;
   final VoidCallback onTap;
   final VoidCallback? onLongPress;
@@ -102,6 +137,9 @@ class SettingsRow extends StatelessWidget {
     required this.trailing,
     required this.onTap,
     this.subtitle,
+    this.icon,
+    this.iconBackground,
+    this.iconColor,
     this.onLongPress,
     this.delegateTrailingTap = false,
   });
@@ -109,69 +147,78 @@ class SettingsRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.noteTheme;
-    return InkWell(
-      onTap: onTap,
-      onLongPress: onLongPress,
-      splashColor: Colors.transparent,
-      highlightColor: palette.subtext.withAlpha(16),
-      hoverColor: Colors.transparent,
-      focusColor: Colors.transparent,
-      overlayColor: const WidgetStatePropertyAll<Color>(Colors.transparent),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 50),
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(16, subtitle == null ? 0 : 10, 12, 0),
-          child: _content(palette),
-        ),
-      ),
-    );
-  }
-
-  Widget _content(NoteThemeData palette) {
-    if (subtitle == null) {
-      return SizedBox(
-        height: 50,
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                label,
-                style: TextStyle(color: palette.text, fontSize: 16),
-              ),
-            ),
-            IgnorePointer(ignoring: delegateTrailingTap, child: trailing),
-          ],
-        ),
-      );
-    }
-    return SizedBox(
-      height: 58,
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        onLongPress: onLongPress,
+        splashColor: Colors.transparent,
+        highlightColor: palette.primary.withAlpha(10),
+        hoverColor: Colors.transparent,
+        focusColor: Colors.transparent,
+        overlayColor: const WidgetStatePropertyAll<Color>(Colors.transparent),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: subtitle == null ? 49 : 56),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
+            child: Row(
               children: [
-                Text(
-                  label,
-                  style: TextStyle(color: palette.text, fontSize: 16),
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  subtitle!,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: NoteTextStyles.meta.copyWith(
-                    color: palette.subtext,
-                    fontSize: 11,
+                if (icon != null) ...[
+                  Container(
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(
+                      color: iconBackground ?? palette.primarySoft,
+                      borderRadius: BorderRadius.circular(11),
+                    ),
+                    child: Icon(
+                      icon,
+                      size: 16,
+                      color: iconColor ?? palette.primary,
+                    ),
                   ),
+                  const SizedBox(width: 10),
+                ],
+                Expanded(
+                  child: subtitle == null
+                      ? Text(
+                          label,
+                          style: TextStyle(
+                            color: palette.text,
+                            fontSize: 13.8,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        )
+                      : Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              label,
+                              style: TextStyle(
+                                color: palette.text,
+                                fontSize: 13.8,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              subtitle!,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: palette.textMuted,
+                                fontSize: 10.6,
+                              ),
+                            ),
+                          ],
+                        ),
                 ),
+                IgnorePointer(ignoring: delegateTrailingTap, child: trailing),
               ],
             ),
           ),
-          IgnorePointer(ignoring: delegateTrailingTap, child: trailing),
-        ],
+        ),
       ),
     );
   }
@@ -190,13 +237,18 @@ class ValueChevron extends StatelessWidget {
       children: [
         Text(
           value,
-          style: NoteTextStyles.summary.copyWith(
-            color: palette.subtext,
-            fontSize: 15,
+          style: TextStyle(
+            color: palette.textMuted,
+            fontSize: 12.3,
+            fontWeight: FontWeight.w500,
           ),
         ),
-        const SizedBox(width: 4),
-        Icon(Icons.chevron_right_rounded, color: palette.subtext, size: 22),
+        const SizedBox(width: 3),
+        const Icon(
+          Icons.chevron_right_rounded,
+          color: Color(0xFFB3B9CB),
+          size: 16,
+        ),
       ],
     );
   }
@@ -211,44 +263,49 @@ class NotePreferenceSwitch extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.noteTheme;
-    return SizedBox(
-      width: 44,
-      height: 24,
-      child: Stack(
-        children: [
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 180),
-            decoration: BoxDecoration(
-              color: value ? palette.header : palette.border,
-              border: Border.all(
-                color: value ? palette.header : palette.border,
-              ),
-              borderRadius: BorderRadius.circular(999),
-            ),
-          ),
-          AnimatedPositioned(
-            duration: const Duration(milliseconds: 180),
-            curve: Curves.easeOut,
-            left: value ? 22 : 2,
-            top: 2,
-            child: Container(
-              width: 18,
-              height: 18,
+    return GestureDetector(
+      onTap: () => onChanged(!value),
+      behavior: HitTestBehavior.opaque,
+      child: SizedBox(
+        width: 46,
+        height: 27,
+        child: Stack(
+          children: [
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              curve: Curves.easeOut,
               decoration: BoxDecoration(
-                color: value ? const Color(0xFFF4F7F8) : palette.surface,
-                border: value ? null : Border.all(color: palette.border),
-                shape: BoxShape.circle,
-                boxShadow: const <BoxShadow>[
-                  BoxShadow(
-                    color: Color(0x1A1E2B27),
-                    blurRadius: 2,
-                    offset: Offset(0, 1),
-                  ),
-                ],
+                color: value ? null : const Color(0xFFDCE1EE),
+                gradient: value ? NoteColors.primaryGradient : null,
+                borderRadius: BorderRadius.circular(999),
               ),
             ),
-          ),
-        ],
+            AnimatedPositioned(
+              duration: const Duration(milliseconds: 180),
+              curve: Curves.easeOut,
+              left: value ? 21.5 : 2.5,
+              top: 2.5,
+              child: Container(
+                width: 22,
+                height: 22,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                  boxShadow: const <BoxShadow>[
+                    BoxShadow(
+                      color: Color(0x38273859),
+                      blurRadius: 5,
+                      offset: Offset(0, 2),
+                    ),
+                  ],
+                  border: value
+                      ? null
+                      : Border.all(color: palette.border.withAlpha(180)),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

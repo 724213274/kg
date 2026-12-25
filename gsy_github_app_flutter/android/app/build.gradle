@@ -45,9 +45,9 @@ android {
         applicationId "com.shuyu.gsygithub.gsygithubappflutter"
         minSdkVersion flutter.minSdkVersion
         targetSdkVersion 35
-        // 2026-08-04 / #943：发布私有仓库访问修复，tag 8.1.1。
-        versionCode 72
-        versionName "8.1.1"
+        // 2026-12-25：版本号统一重置为 1.0.0，versionCode 递增以支持覆盖升级。
+        versionCode 73
+        versionName "1.0.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         ndk {
             abiFilters 'arm64-v8a'
@@ -123,6 +123,75 @@ android {
 
 flutter {
     source '../..'
+}
+
+def configureFlutterDebugReverseTask = 'configureFlutterDebugReverse'
+
+tasks.register(configureFlutterDebugReverseTask) {
+    group = 'flutter'
+    description = 'Forward Android device port 8080 to the host for local debug backend access.'
+
+    doLast {
+        def isWindows = System.getProperty('os.name').toLowerCase(Locale.ROOT).contains('windows')
+        def adbFile = new File(android.sdkDirectory, "platform-tools/${isWindows ? 'adb.exe' : 'adb'}")
+        if (!adbFile.isFile()) {
+            logger.lifecycle("跳过 adb reverse：未找到 ${adbFile.absolutePath}")
+            return
+        }
+
+        def runProcess = { List<String> command ->
+            def process = new ProcessBuilder(command).redirectErrorStream(true).start()
+            def output = process.inputStream.withReader('UTF-8') { it.text }
+            def exitCode = process.waitFor()
+            return [exitCode, output]
+        }
+
+        def devicesResult = runProcess([adbFile.absolutePath, 'devices'])
+        if (devicesResult[0] != 0) {
+            logger.lifecycle("跳过 adb reverse：adb devices 执行失败：${devicesResult[1].trim()}")
+            return
+        }
+
+        def serials = devicesResult[1].readLines()
+                .findAll { it ==~ /^\S+\s+device(\s|$)/ }
+                .collect { it.split(/\s+/)[0] }
+        if (serials.isEmpty()) {
+            logger.lifecycle('跳过 adb reverse：当前没有已连接的 Android 设备')
+            return
+        }
+
+        def preferredSerial = System.getenv('ANDROID_SERIAL')
+        if (!preferredSerial) {
+            preferredSerial = project.findProperty('android.injected.device.serial')?.toString()
+        }
+        def targetSerial = preferredSerial && serials.contains(preferredSerial)
+                ? preferredSerial
+                : (serials.size() == 1 ? serials[0] : null)
+        if (!targetSerial) {
+            logger.lifecycle("跳过 adb reverse：检测到多个设备 ${serials}，请通过 ANDROID_SERIAL 或 -d 指定目标设备")
+            return
+        }
+
+        def reverseResult = runProcess([
+                adbFile.absolutePath,
+                '-s',
+                targetSerial,
+                'reverse',
+                'tcp:8080',
+                'tcp:8080',
+        ])
+        if (reverseResult[0] == 0) {
+            logger.lifecycle("已为设备 ${targetSerial} 配置 adb reverse：tcp:8080 -> tcp:8080")
+        } else {
+            logger.warn("配置 adb reverse 失败：${reverseResult[1].trim()}")
+        }
+    }
+}
+
+tasks.configureEach { task ->
+    if (task.name == 'preDebugBuild') {
+        task.dependsOn(configureFlutterDebugReverseTask)
+    }
 }
 
 dependencies {}

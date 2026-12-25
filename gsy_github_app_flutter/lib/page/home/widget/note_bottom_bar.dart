@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/gestures.dart' show kDoubleTapTimeout;
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:gsy_github_app_flutter/common/style/note_style.dart';
 
 class NoteBottomBar extends StatefulWidget {
@@ -22,26 +21,8 @@ class NoteBottomBar extends StatefulWidget {
 }
 
 class _NoteBottomBarState extends State<NoteBottomBar> {
-  static const List<String> _iconAssets = <String>[
-    'static/icons/tabbar/d-journal-note-inactive.svg',
-    'static/icons/tabbar/d-journal-note-active.svg',
-    'static/icons/tabbar/d-journal-my-inactive.svg',
-    'static/icons/tabbar/d-journal-my-active.svg',
-  ];
-
   Timer? _doubleTapResetTimer;
   int? _lastTapIndex;
-  bool _iconsPreloaded = false;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (_iconsPreloaded) return;
-    _iconsPreloaded = true;
-    for (final asset in _iconAssets) {
-      SvgAssetLoader(asset).loadBytes(context).ignore();
-    }
-  }
 
   @override
   void dispose() {
@@ -65,42 +46,47 @@ class _NoteBottomBarState extends State<NoteBottomBar> {
       _lastTapIndex = null;
     });
 
-    // 单击立即切换；双击识别由轻量计时器完成，不再阻塞第一次点击。
+    // 单击立即切换；双击识别由轻量计时器完成，不阻塞第一次点击。
     widget.onTap(index);
   }
 
   @override
   Widget build(BuildContext context) {
     final palette = context.noteTheme;
-    return Material(
-      color: palette.surface,
+    return ColoredBox(
+      color: palette.background,
       child: SafeArea(
         top: false,
-        child: Container(
-          height: 56,
-          decoration: BoxDecoration(
-            border: Border(top: BorderSide(color: palette.border)),
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _NoteBottomBarItem(
-                label: '笔记',
-                selected: widget.selectedIndex == 0,
-                iconAsset: _iconAssets[0],
-                selectedIconAsset: _iconAssets[1],
-                contentKey: const ValueKey<String>('note-tab-content'),
-                onTap: () => _handleTap(0),
-              ),
-              _NoteBottomBarItem(
-                label: '我的',
-                selected: widget.selectedIndex == 1,
-                iconAsset: _iconAssets[2],
-                selectedIconAsset: _iconAssets[3],
-                contentKey: const ValueKey<String>('my-tab-content'),
-                onTap: () => _handleTap(1),
-              ),
-            ],
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+          child: Container(
+            height: 66,
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: palette.surface.withAlpha(242),
+              borderRadius: BorderRadius.circular(NoteMetrics.dockRadius),
+              border: Border.all(color: palette.surface.withAlpha(230)),
+              boxShadow: NoteMetrics.dockShadow,
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _NoteBottomBarItem(
+                  label: '笔记',
+                  icon: Icons.description_outlined,
+                  selected: widget.selectedIndex == 0,
+                  contentKey: const ValueKey<String>('note-tab-content'),
+                  onTap: () => _handleTap(0),
+                ),
+                _NoteBottomBarItem(
+                  label: '我的',
+                  icon: Icons.person_outline_rounded,
+                  selected: widget.selectedIndex == 1,
+                  contentKey: const ValueKey<String>('my-tab-content'),
+                  onTap: () => _handleTap(1),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -110,17 +96,15 @@ class _NoteBottomBarState extends State<NoteBottomBar> {
 
 class _NoteBottomBarItem extends StatelessWidget {
   final String label;
+  final IconData icon;
   final bool selected;
-  final String iconAsset;
-  final String selectedIconAsset;
   final Key? contentKey;
   final VoidCallback onTap;
 
   const new({
     required this.label,
+    required this.icon,
     required this.selected,
-    required this.iconAsset,
-    required this.selectedIconAsset,
     this.contentKey,
     required this.onTap,
   });
@@ -128,7 +112,7 @@ class _NoteBottomBarItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.noteTheme;
-    final color = selected ? palette.text : palette.subtext;
+    final color = selected ? palette.primary : const Color(0xFF8F97B0);
     return Expanded(
       child: Semantics(
         selected: selected,
@@ -137,47 +121,33 @@ class _NoteBottomBarItem extends StatelessWidget {
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: onTap,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              if (selected)
-                Align(
-                  alignment: Alignment.topCenter,
-                  child: Container(width: 24, height: 2, color: palette.text),
-                ),
-              Center(
-                child: Column(
-                  key: contentKey,
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    SvgPicture.asset(
-                      selected ? selectedIconAsset : iconAsset,
-                      width: 24,
-                      height: 24,
-                      fit: BoxFit.contain,
-                      // 未选中态是单色线框，跟随主题 subtext，深色模式也清晰；
-                      // 选中态保留手账方案的象牙纸页、鼠尾草与珊瑚色。
-                      colorFilter: selected
-                          ? null
-                          : ColorFilter.mode(color, BlendMode.srcIn),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOutCubic,
+            decoration: BoxDecoration(
+              color: selected ? palette.primarySoft : Colors.transparent,
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: Center(
+              child: Column(
+                key: contentKey,
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(icon, size: 22, color: color),
+                  const SizedBox(height: 2),
+                  Text(
+                    label,
+                    style: TextStyle(
+                      color: color,
+                      fontSize: 11,
+                      height: 1.2,
+                      fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      label,
-                      style: TextStyle(
-                        color: color,
-                        fontSize: 13,
-                        height: 1.2,
-                        fontWeight: selected
-                            ? FontWeight.w700
-                            : FontWeight.w500,
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),

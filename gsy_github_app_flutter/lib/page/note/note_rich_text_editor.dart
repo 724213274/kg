@@ -2,25 +2,27 @@ import 'package:flutter/material.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:gsy_github_app_flutter/common/style/note_style.dart';
 
-import 'note_design.dart';
-
 class NoteRichTextEditor extends StatefulWidget {
   final QuillController controller;
   final bool enabled;
   final bool fullscreen;
+  final bool showHeader;
+  final int maxLength;
 
   const new({
     super.key,
     required this.controller,
     this.enabled = true,
     this.fullscreen = false,
+    this.showHeader = true,
+    this.maxLength = 5000,
   });
 
   @override
-  State<NoteRichTextEditor> createState() => _NoteRichTextEditorState();
+  State<NoteRichTextEditor> createState() => NoteRichTextEditorState();
 }
 
-class _NoteRichTextEditorState extends State<NoteRichTextEditor> {
+class NoteRichTextEditorState extends State<NoteRichTextEditor> {
   late final FocusNode _focusNode;
   late final ScrollController _scrollController;
 
@@ -59,6 +61,7 @@ class _NoteRichTextEditorState extends State<NoteRichTextEditor> {
           return _NoteRichTextFullscreenPage(
             sourceController: widget.controller,
             enabled: widget.enabled,
+            maxLength: widget.maxLength,
           );
         },
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
@@ -82,6 +85,8 @@ class _NoteRichTextEditorState extends State<NoteRichTextEditor> {
       if (mounted && widget.enabled) _focusNode.requestFocus();
     });
   }
+
+  Future<void> openFullscreen() => _openFullscreen();
 
   @override
   Widget build(BuildContext context) {
@@ -138,14 +143,19 @@ class _NoteRichTextEditorState extends State<NoteRichTextEditor> {
         child: Container(
           constraints: widget.fullscreen ? const BoxConstraints.expand() : null,
           decoration: BoxDecoration(
-            color: palette.surface,
-            border: Border.all(color: palette.border),
-            borderRadius: BorderRadius.circular(NoteMetrics.controlRadius),
+            color: widget.fullscreen ? palette.surface : palette.background,
+            border: Border.all(
+              color: widget.fullscreen ? palette.border : Colors.transparent,
+            ),
+            borderRadius: BorderRadius.circular(widget.fullscreen ? 22 : 13),
+            boxShadow: widget.fullscreen
+                ? NoteMetrics.softShadow
+                : const <BoxShadow>[],
           ),
           clipBehavior: Clip.antiAlias,
           child: Column(
             children: [
-              if (!widget.fullscreen)
+              if (!widget.fullscreen && widget.showHeader)
                 Container(
                   height: 42,
                   padding: const EdgeInsets.only(left: 12, right: 4),
@@ -158,7 +168,7 @@ class _NoteRichTextEditorState extends State<NoteRichTextEditor> {
                       ),
                       const SizedBox(width: 7),
                       Text(
-                        '富文本正文',
+                        '正文编辑',
                         style: NoteTextStyles.meta.copyWith(
                           color: palette.subtext,
                           fontWeight: FontWeight.w600,
@@ -173,63 +183,64 @@ class _NoteRichTextEditorState extends State<NoteRichTextEditor> {
                     ],
                   ),
                 ),
-              IgnorePointer(
-                ignoring: !widget.enabled,
-                child: QuillSimpleToolbar(
-                  controller: widget.controller,
-                  config: QuillSimpleToolbarConfig(
-                    multiRowsDisplay: true,
-                    showDividers: true,
-                    color: palette.background,
-                    sectionDividerColor: palette.border,
-                    sectionDividerSpace: 8,
-                    toolbarSectionSpacing: 2,
-                    toolbarRunSpacing: 2,
-                    buttonOptions: QuillSimpleToolbarButtonOptions(
-                      base: QuillToolbarBaseButtonOptions(
-                        iconSize: 14,
-                        iconButtonFactor: 1.35,
-                        iconTheme: compactToolbarIconTheme,
+              if (widget.fullscreen)
+                IgnorePointer(
+                  ignoring: !widget.enabled,
+                  child: QuillSimpleToolbar(
+                    controller: widget.controller,
+                    config: QuillSimpleToolbarConfig(
+                      multiRowsDisplay: true,
+                      showDividers: true,
+                      color: palette.background,
+                      sectionDividerColor: palette.border,
+                      sectionDividerSpace: 8,
+                      toolbarSectionSpacing: 2,
+                      toolbarRunSpacing: 2,
+                      buttonOptions: QuillSimpleToolbarButtonOptions(
+                        base: QuillToolbarBaseButtonOptions(
+                          iconSize: 14,
+                          iconButtonFactor: 1.35,
+                          iconTheme: compactToolbarIconTheme,
+                        ),
+                        selectHeaderStyleDropdownButton:
+                            QuillToolbarSelectHeaderStyleDropdownButtonOptions(
+                              iconTheme: compactHeaderStyleDropdownTheme,
+                            ),
                       ),
-                      selectHeaderStyleDropdownButton:
-                          QuillToolbarSelectHeaderStyleDropdownButtonOptions(
-                            iconTheme: compactHeaderStyleDropdownTheme,
-                          ),
+                      showFontFamily: false,
+                      showFontSize: false,
+                      showBoldButton: true,
+                      showItalicButton: true,
+                      showUnderLineButton: true,
+                      showStrikeThrough: true,
+                      showInlineCode: false,
+                      showColorButton: false,
+                      showBackgroundColorButton: false,
+                      showClearFormat: true,
+                      showAlignmentButtons: false,
+                      showHeaderStyle: true,
+                      showListNumbers: true,
+                      showListBullets: true,
+                      showListCheck: false,
+                      showCodeBlock: false,
+                      showQuote: true,
+                      showIndent: false,
+                      showLink: false,
+                      showUndo: true,
+                      showRedo: true,
+                      showDirection: false,
+                      showSearchButton: false,
+                      showSubscript: false,
+                      showSuperscript: false,
                     ),
-                    showFontFamily: false,
-                    showFontSize: false,
-                    showBoldButton: true,
-                    showItalicButton: true,
-                    showUnderLineButton: true,
-                    showStrikeThrough: true,
-                    showInlineCode: false,
-                    showColorButton: false,
-                    showBackgroundColorButton: false,
-                    showClearFormat: true,
-                    showAlignmentButtons: false,
-                    showHeaderStyle: true,
-                    showListNumbers: true,
-                    showListBullets: true,
-                    showListCheck: false,
-                    showCodeBlock: false,
-                    showQuote: true,
-                    showIndent: false,
-                    showLink: false,
-                    showUndo: true,
-                    showRedo: true,
-                    showDirection: false,
-                    showSearchButton: false,
-                    showSubscript: false,
-                    showSuperscript: false,
                   ),
                 ),
-              ),
               Container(height: 1, color: palette.border),
               if (widget.fullscreen)
                 Expanded(child: _buildQuillEditor())
               else
                 ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 260),
+                  constraints: const BoxConstraints(minHeight: 150),
                   child: _buildQuillEditor(),
                 ),
             ],
@@ -249,7 +260,7 @@ class _NoteRichTextEditorState extends State<NoteRichTextEditor> {
         expands: widget.fullscreen,
         autoFocus: widget.fullscreen,
         placeholder: '记录要点、结构和易错点……',
-        minHeight: widget.fullscreen ? null : 260,
+        minHeight: widget.fullscreen ? null : 150,
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 30),
         enableInteractiveSelection: widget.enabled,
         enableSelectionToolbar: true,
@@ -273,8 +284,13 @@ class _NoteRichTextEditorState extends State<NoteRichTextEditor> {
 class _NoteRichTextFullscreenPage extends StatefulWidget {
   final QuillController sourceController;
   final bool enabled;
+  final int maxLength;
 
-  const new({required this.sourceController, required this.enabled});
+  const new({
+    required this.sourceController,
+    required this.enabled,
+    this.maxLength = 5000,
+  });
 
   @override
   State<_NoteRichTextFullscreenPage> createState() =>
@@ -352,32 +368,143 @@ class _NoteRichTextFullscreenPageState
         body: MediaQuery.removeViewInsets(
           context: context,
           removeBottom: true,
-          child: Column(
-            children: [
-              NoteChromeBar(
-                title: '全屏编辑',
-                onBack: _requestClose,
-                trailing: IconButton(
-                  tooltip: '恢复原大小',
-                  onPressed: _requestClose,
-                  icon: const Icon(
-                    Icons.close_fullscreen_rounded,
-                    color: NoteColors.porcelain,
-                    size: 24,
+          child: SafeArea(
+            bottom: false,
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                  child: Row(
+                    children: [
+                      Tooltip(
+                        message: '恢复原大小',
+                        child: GestureDetector(
+                          onTap: _requestClose,
+                          child: Container(
+                            width: 38,
+                            height: 38,
+                            decoration: BoxDecoration(
+                              color: palette.surface,
+                              borderRadius: BorderRadius.circular(13),
+                              border: Border.all(
+                                color: palette.surface.withAlpha(230),
+                              ),
+                              boxShadow: NoteMetrics.softShadow,
+                            ),
+                            child: Icon(
+                              Icons.close_fullscreen_rounded,
+                              color: palette.text,
+                              size: 18,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 11),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '正文',
+                              style: TextStyle(
+                                color: palette.text,
+                                fontSize: 17,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            const SizedBox(height: 1),
+                            Row(
+                              children: [
+                                Text(
+                                  '全屏编辑',
+                                  style: TextStyle(
+                                    color: palette.subtext,
+                                    fontSize: 11,
+                                  ),
+                                ),
+                                Flexible(
+                                  child: Text(
+                                    ' · 点击左上角缩小返回',
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: palette.subtext,
+                                      fontSize: 11,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                      AnimatedBuilder(
+                        animation: _controller,
+                        builder: (context, _) => Text(
+                          '${_controller.document.toPlainText().trim().length}/${widget.maxLength}',
+                          style: TextStyle(
+                            color: palette.textMuted,
+                            fontSize: 11.2,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-                  child: NoteRichTextEditor(
-                    controller: _controller,
-                    enabled: widget.enabled,
-                    fullscreen: true,
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+                    child: NoteRichTextEditor(
+                      controller: _controller,
+                      enabled: widget.enabled,
+                      fullscreen: true,
+                      maxLength: widget.maxLength,
+                    ),
                   ),
                 ),
-              ),
-            ],
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+                  child: Row(
+                    children: [
+                      Text(
+                        '内容草稿自动保存',
+                        style: TextStyle(
+                          color: palette.textMuted,
+                          fontSize: 11.4,
+                        ),
+                      ),
+                      const Spacer(),
+                      GestureDetector(
+                        onTap: _requestClose,
+                        child: Container(
+                          height: 44,
+                          padding: const EdgeInsets.symmetric(horizontal: 22),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            gradient: NoteColors.primaryGradient,
+                            borderRadius: BorderRadius.circular(14),
+                            boxShadow: const <BoxShadow>[
+                              BoxShadow(
+                                color: Color(0x474C5BFF),
+                                blurRadius: 20,
+                                offset: Offset(0, 10),
+                              ),
+                            ],
+                          ),
+                          child: const Text(
+                            '完成并缩小',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 13.8,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
