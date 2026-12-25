@@ -555,8 +555,6 @@ class _LoginPageState extends State<LoginPage> {
                                           width: 42,
                                           height: 42,
                                           decoration: BoxDecoration(
-                                            gradient:
-                                                NoteColors.primaryGradient,
                                             borderRadius: BorderRadius.circular(
                                               14,
                                             ),
@@ -568,10 +566,18 @@ class _LoginPageState extends State<LoginPage> {
                                               ),
                                             ],
                                           ),
-                                          child: const Icon(
-                                            Icons.auto_awesome_rounded,
-                                            color: Colors.white,
-                                            size: 22,
+                                          clipBehavior: Clip.antiAlias,
+                                          child: Image.asset(
+                                            'static/images/app_icon_v14.png',
+                                            width: 42,
+                                            height: 42,
+                                            fit: BoxFit.cover,
+                                            errorBuilder: (_, _, _) =>
+                                                const Icon(
+                                                  Icons.auto_awesome_rounded,
+                                                  color: Colors.white,
+                                                  size: 22,
+                                                ),
                                           ),
                                         ),
                                         const SizedBox(height: 12),

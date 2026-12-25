@@ -129,10 +129,10 @@ class GSYTabBarWidget extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<GSYTabBarWidget> createState() => _GSYTabBarState();
+  ConsumerState<GSYTabBarWidget> createState() => GSYTabBarWidgetState();
 }
 
-class _GSYTabBarState extends ConsumerState<GSYTabBarWidget>
+class GSYTabBarWidgetState extends ConsumerState<GSYTabBarWidget>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   final PageController _pageController = PageController();
 
@@ -178,6 +178,13 @@ class _GSYTabBarState extends ConsumerState<GSYTabBarWidget>
       vsync: this,
       length: widget.tabItems!.length,
     );
+  }
+
+  /// 供宿主页面或子页面请求切换主 Tab，例如收藏空态返回“笔记”页。
+  void selectTab(int index) {
+    final count = widget.tabItems?.length ?? 0;
+    if (index < 0 || index >= count) return;
+    _navigationTapClick(index);
   }
 
   ///整个页面dispose时，记得把控制器也dispose掉，释放内存
@@ -493,8 +500,10 @@ class _GSYTabBarState extends ConsumerState<GSYTabBarWidget>
       );
     }
 
+    final hasCustomBottomBar = widget.bottomBarBuilder != null;
     return Scaffold(
       drawer: widget.drawer,
+      extendBody: hasCustomBottomBar,
       appBar: widget.appBarBuilder != null
           ? widget.appBarBuilder!(context, _index)
           : AppBar(
@@ -502,7 +511,7 @@ class _GSYTabBarState extends ConsumerState<GSYTabBarWidget>
               title: widget.title,
             ),
       body: pageBody,
-      bottomNavigationBar: widget.bottomBarBuilder != null
+      bottomNavigationBar: hasCustomBottomBar
           ? widget.bottomBarBuilder!(
               context,
               _index,

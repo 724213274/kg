@@ -53,40 +53,37 @@ class _NoteBottomBarState extends State<NoteBottomBar> {
   @override
   Widget build(BuildContext context) {
     final palette = context.noteTheme;
-    return ColoredBox(
-      color: palette.background,
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
-          child: Container(
-            height: 66,
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: palette.surface.withAlpha(242),
-              borderRadius: BorderRadius.circular(NoteMetrics.dockRadius),
-              border: Border.all(color: palette.surface.withAlpha(230)),
-              boxShadow: NoteMetrics.dockShadow,
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _NoteBottomBarItem(
-                  label: '笔记',
-                  icon: Icons.description_outlined,
-                  selected: widget.selectedIndex == 0,
-                  contentKey: const ValueKey<String>('note-tab-content'),
-                  onTap: () => _handleTap(0),
-                ),
-                _NoteBottomBarItem(
-                  label: '我的',
-                  icon: Icons.person_outline_rounded,
-                  selected: widget.selectedIndex == 1,
-                  contentKey: const ValueKey<String>('my-tab-content'),
-                  onTap: () => _handleTap(1),
-                ),
-              ],
-            ),
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+        child: Container(
+          height: 66,
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: palette.surface.withAlpha(242),
+            borderRadius: BorderRadius.circular(NoteMetrics.dockRadius),
+            border: Border.all(color: palette.surface.withAlpha(230)),
+            boxShadow: NoteMetrics.dockShadow,
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _NoteBottomBarItem(
+                label: '笔记',
+                icon: Icons.description_outlined,
+                selected: widget.selectedIndex == 0,
+                contentKey: const ValueKey<String>('note-tab-content'),
+                onTap: () => _handleTap(0),
+              ),
+              _NoteBottomBarItem(
+                label: '我的',
+                icon: Icons.person_outline_rounded,
+                selected: widget.selectedIndex == 1,
+                contentKey: const ValueKey<String>('my-tab-content'),
+                onTap: () => _handleTap(1),
+              ),
+            ],
           ),
         ),
       ),

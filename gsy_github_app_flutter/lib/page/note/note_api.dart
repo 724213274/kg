@@ -60,6 +60,7 @@ class RenrenNote {
   final String? updateDate;
   final bool favorited;
   final int favoriteCount;
+  final String? favoriteTime;
 
   bool get isDraft => status == '草稿';
 
@@ -79,6 +80,7 @@ class RenrenNote {
     this.updateDate,
     this.favorited = false,
     this.favoriteCount = 0,
+    this.favoriteTime,
   });
 
   // Primary-constructor lint has no valid replacement for a named factory.
@@ -112,6 +114,7 @@ class RenrenNote {
       favorited:
           json['favorited'] == true || json['favorited']?.toString() == 'true',
       favoriteCount: int.tryParse(json['favoriteCount']?.toString() ?? '') ?? 0,
+      favoriteTime: json['favoriteTime']?.toString(),
     );
   }
 
@@ -130,6 +133,25 @@ class RenrenNote {
     if (difference == 1) return '昨天';
     if (parsed.year == now.year) return '${parsed.month}月${parsed.day}日';
     return '${parsed.year}年${parsed.month}月${parsed.day}日';
+  }
+
+  String get favoriteDisplayDate {
+    final value = favoriteTime ?? '';
+    if (value.isEmpty) return '刚刚收藏';
+    final parsed = DateTime.tryParse(value);
+    if (parsed == null) return value.replaceFirst('T', ' ').split('.').first;
+
+    final local = parsed.toLocal();
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final date = DateTime(local.year, local.month, local.day);
+    final difference = today.difference(date).inDays;
+    final hour = local.hour.toString().padLeft(2, '0');
+    final minute = local.minute.toString().padLeft(2, '0');
+    if (difference == 0) return '今天 $hour:$minute';
+    if (difference == 1) return '昨天 $hour:$minute';
+    if (local.year == now.year) return '${local.month}月${local.day}日';
+    return '${local.year}年${local.month}月${local.day}日';
   }
 }
 
@@ -239,6 +261,7 @@ class RenrenNoteApi {
     String? status,
     String? id,
     String? favorite,
+    String? favoriteSort,
   }) async {
     final token = await RenrenApi.getToken();
     if (token == null) {
@@ -257,6 +280,8 @@ class RenrenNoteApi {
           if (status != null && status.isNotEmpty) 'status': status,
           if (id != null && id.isNotEmpty) 'id': id,
           if (favorite != null && favorite.isNotEmpty) 'favorite': favorite,
+          if (favoriteSort != null && favoriteSort.isNotEmpty)
+            'favoriteSort': favoriteSort,
         },
         options: Options(headers: {'token': token}),
       );
@@ -479,6 +504,31 @@ class RenrenNoteApi {
       return const <String, dynamic>{};
     } on DioException catch (e) {
       throw _dioException(e, fallback: '收藏操作失败');
+    }
+  }
+
+  static Future<Map<String, dynamic>> removeFavorite(String id) async {
+    final token = await RenrenApi.getToken();
+    if (token == null) {
+      throw const RenrenApiException(-1, '登录已失效，请重新登录');
+    }
+    final normalizedId = id.trim();
+    if (normalizedId.isEmpty) {
+      throw const RenrenApiException(-1, '缺少笔记 ID');
+    }
+    try {
+      final response = await _dio.delete<dynamic>(
+        '/note/$normalizedId/favorite',
+        options: Options(headers: {'token': token}),
+      );
+      final data = _responseData(response.data, fallback: '取消收藏失败');
+      final payload = data['data'];
+      if (payload is Map) {
+        return Map<String, dynamic>.from(payload);
+      }
+      return const <String, dynamic>{};
+    } on DioException catch (e) {
+      throw _dioException(e, fallback: '取消收藏失败');
     }
   }
 

@@ -254,6 +254,110 @@ class ValueChevron extends StatelessWidget {
   }
 }
 
+class FavoritesEntryCard extends StatelessWidget {
+  final int count;
+  final VoidCallback onTap;
+
+  const new({super.key, required this.count, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.noteTheme;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        key: const ValueKey<String>('my-favorites-entry'),
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(19),
+        splashColor: Colors.transparent,
+        highlightColor: palette.primary.withAlpha(8),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: <Color>[
+                Color.alphaBlend(palette.accentSoft.withAlpha(210), palette.surface),
+                Color.alphaBlend(palette.primarySoft.withAlpha(190), palette.surface),
+              ],
+            ),
+            borderRadius: BorderRadius.circular(19),
+            boxShadow: NoteMetrics.softShadow,
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  gradient: NoteColors.warmGradient,
+                  borderRadius: BorderRadius.circular(12),
+                  boxShadow: NoteMetrics.floatingShadow,
+                ),
+                child: const Icon(
+                  Icons.bookmark_rounded,
+                  color: Colors.white,
+                  size: 18,
+                ),
+              ),
+              const SizedBox(width: 11),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '我的收藏',
+                      style: TextStyle(
+                        color: palette.text,
+                        fontSize: 13.4,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      count > 0 ? '$count 篇收藏 · 随时回来复习' : '把重点内容留在手边',
+                      style: TextStyle(
+                        color: palette.textMuted,
+                        fontSize: 10.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                height: 25,
+                padding: const EdgeInsets.symmetric(horizontal: 9),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: palette.surface,
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(color: palette.accent.withAlpha(42)),
+                ),
+                child: Text(
+                  '$count 篇',
+                  style: const TextStyle(
+                    color: Color(0xFFCE5F22),
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 4),
+              Icon(
+                Icons.chevron_right_rounded,
+                color: palette.textMuted,
+                size: 17,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class NotePreferenceSwitch extends StatelessWidget {
   final bool value;
   final ValueChanged<bool> onChanged;

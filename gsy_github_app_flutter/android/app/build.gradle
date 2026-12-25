@@ -45,9 +45,9 @@ android {
         applicationId "com.shuyu.gsygithub.gsygithubappflutter"
         minSdkVersion flutter.minSdkVersion
         targetSdkVersion 35
-        // 2026-12-25：版本号统一重置为 1.0.0，versionCode 递增以支持覆盖升级。
-        versionCode 73
-        versionName "1.0.0"
+        // 2026-12-25：版本号统一升级为 1.0.2，versionCode 递增以支持覆盖升级。
+        versionCode 75
+        versionName "1.0.2"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         ndk {
             abiFilters 'arm64-v8a'

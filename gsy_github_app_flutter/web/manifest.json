@@ -1,11 +1,11 @@
 {
-    "name": "gsy_github_app_flutter",
-    "short_name": "gsy_github_app_flutter",
+    "name": "今日有进",
+    "short_name": "今日有进",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#2632D8",
+    "theme_color": "#4C5BFF",
+    "description": "记录、复盘、每天进步一点点。",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

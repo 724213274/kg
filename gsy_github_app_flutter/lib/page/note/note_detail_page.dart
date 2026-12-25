@@ -9,6 +9,7 @@ import 'note_content_utils.dart';
 import 'note_delete_dialog.dart';
 import 'note_design.dart';
 import 'note_media_carousel.dart';
+import 'note_read_aloud_bar.dart';
 import 'note_rich_text_view.dart';
 import 'note_upload_dialog.dart';
 
@@ -458,6 +459,11 @@ class _NoteDetailContentState extends State<NoteDetailContent> {
                         style: NoteTextStyles.detailTitle.copyWith(
                           color: palette.text,
                         ),
+                      ),
+                      const SizedBox(height: 12),
+                      NoteReadAloudBar(
+                        title: displayTitle,
+                        plainText: plainNoteText(_note.content),
                       ),
                       const SizedBox(height: 16),
                       Container(

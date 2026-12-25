@@ -20,11 +20,14 @@ import 'my_page_widgets.dart';
 import 'my_profile_edit_sheet.dart';
 import 'app_version/app_update_service.dart';
 import 'note/note_api.dart';
+import 'note/note_favorites_page.dart';
 import 'profile_avatar_cache.dart';
 
 /// “我的”页：渐变个人卡、偏好设置和退出登录。
 class MyPage extends StatefulWidget {
-  const new({super.key});
+  final VoidCallback? onOpenNotes;
+
+  const new({super.key, this.onOpenNotes});
 
   @override
   MyPageState createState() => MyPageState();
@@ -33,7 +36,7 @@ class MyPage extends StatefulWidget {
 class MyPageState extends State<MyPage> with AutomaticKeepAliveClientMixin {
   final ScrollController scrollController = ScrollController();
   final ValueNotifier<String?> _renrenUsername = ValueNotifier<String?>(null);
-  final ValueNotifier<String> _versionName = ValueNotifier<String>('v1.0.0');
+  final ValueNotifier<String> _versionName = ValueNotifier<String>('v1.0.2');
   RenrenNoteProfile? _profile;
   String? _avatarLocalPath;
 
@@ -80,6 +83,46 @@ class MyPageState extends State<MyPage> with AutomaticKeepAliveClientMixin {
     user.name = updated.nickname;
     store.dispatch(UpdateUserAction(user));
     _showMessage(context, '个人资料已更新');
+  }
+
+  Future<void> _openFavorites() async {
+    final result = await Navigator.of(context, rootNavigator: true)
+        .push<NoteFavoritesResult>(
+          PageRouteBuilder<NoteFavoritesResult>(
+            settings: const RouteSettings(name: 'note/favorites'),
+            transitionDuration: const Duration(milliseconds: 300),
+            reverseTransitionDuration: const Duration(milliseconds: 220),
+            pageBuilder: (routeContext, animation, secondaryAnimation) =>
+                NavigatorUtils.pageContainer(
+                  const NoteFavoritesPage(),
+                  routeContext,
+                ),
+            transitionsBuilder:
+                (context, animation, secondaryAnimation, child) {
+                  final curved = CurvedAnimation(
+                    parent: animation,
+                    curve: Curves.easeOutCubic,
+                    reverseCurve: Curves.easeInCubic,
+                  );
+                  return FadeTransition(
+                    opacity: curved,
+                    child: SlideTransition(
+                      position: Tween<Offset>(
+                        begin: const Offset(0, 0.045),
+                        end: Offset.zero,
+                      ).animate(curved),
+                      child: child,
+                    ),
+                  );
+                },
+          ),
+        );
+    if (!mounted) return;
+    await _loadProfile();
+    if (!mounted) return;
+    if (result == NoteFavoritesResult.goNotes) {
+      widget.onOpenNotes?.call();
+    }
   }
 
   Future<void> _loadLocalData() async {
@@ -139,50 +182,76 @@ class MyPageState extends State<MyPage> with AutomaticKeepAliveClientMixin {
     String displayName, {
     String headUrl = '',
     String? localPath,
+    double size = 56,
+    double radius = 19,
+    double fontSize = 24,
   }) {
     final url = headUrl.trim().isNotEmpty ? headUrl : user.avatar_url;
     if (url != null && url.isNotEmpty && localPath != null) {
       final provider = ProfileAvatarCache.providerFor(localPath);
       if (provider != null) {
         return ClipRRect(
-          borderRadius: BorderRadius.circular(19),
+          borderRadius: BorderRadius.circular(radius),
           child: Image(
             image: provider,
-            width: 56,
-            height: 56,
+            width: size,
+            height: size,
             fit: BoxFit.cover,
-            errorBuilder: (_, _, _) => _avatarLetter(displayName),
+            errorBuilder: (_, _, _) => _avatarLetter(
+              displayName,
+              size: size,
+              radius: radius,
+              fontSize: fontSize,
+            ),
           ),
         );
       }
     }
     if (url != null && url.isNotEmpty) {
       return ClipRRect(
-        borderRadius: BorderRadius.circular(19),
+        borderRadius: BorderRadius.circular(radius),
         child: Image.network(
           url,
-          width: 56,
-          height: 56,
+          width: size,
+          height: size,
           fit: BoxFit.cover,
-          errorBuilder: (_, _, _) => _avatarLetter(displayName),
+          errorBuilder: (_, _, _) => _avatarLetter(
+            displayName,
+            size: size,
+            radius: radius,
+            fontSize: fontSize,
+          ),
         ),
       );
     }
-    return _avatarLetter(displayName);
+    return _avatarLetter(
+      displayName,
+      size: size,
+      radius: radius,
+      fontSize: fontSize,
+    );
   }
 
-  Widget _avatarLetter(String displayName) {
+  Widget _avatarLetter(
+    String displayName, {
+    double size = 56,
+    double radius = 19,
+    double fontSize = 24,
+  }) {
     final letter = displayName.trim().isEmpty
         ? 'A'
         : displayName.trim().characters.first.toUpperCase();
     return Container(
-      width: 56,
-      height: 56,
+      width: size,
+      height: size,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         gradient: NoteColors.warmGradient,
-        borderRadius: BorderRadius.circular(19),
-        border: Border.all(color: Colors.white.withAlpha(97), width: 2),
+        borderRadius: BorderRadius.circular(radius),
+        border: Border.all(
+          color: Colors.white.withAlpha(210),
+          width: size >= 120 ? 4 : 2,
+        ),
         boxShadow: const <BoxShadow>[
           BoxShadow(
             color: Color(0x331A163C),
@@ -195,10 +264,133 @@ class MyPageState extends State<MyPage> with AutomaticKeepAliveClientMixin {
         letter,
         style: const TextStyle(
           color: Colors.white,
-          fontSize: 24,
           fontWeight: FontWeight.w900,
-        ),
+        ).copyWith(fontSize: fontSize),
       ),
+    );
+  }
+
+  Future<void> _openAvatarPreview(
+    BuildContext context,
+    User user,
+    String displayName, {
+    String headUrl = '',
+    String? localPath,
+  }) {
+    final enlarged = _avatar(
+      user,
+      displayName,
+      headUrl: headUrl,
+      localPath: localPath,
+      size: 184,
+      radius: 56,
+      fontSize: 78,
+    );
+    return showGeneralDialog<void>(
+      context: context,
+      barrierDismissible: true,
+      barrierLabel: '关闭头像大图',
+      barrierColor: const Color(0x9E0C1026),
+      transitionDuration: const Duration(milliseconds: 240),
+      pageBuilder: (dialogContext, animation, secondaryAnimation) {
+        final topInset = MediaQuery.paddingOf(dialogContext).top;
+        return GestureDetector(
+          key: const ValueKey<String>('avatar-preview-overlay'),
+          behavior: HitTestBehavior.opaque,
+          onTap: () => Navigator.of(dialogContext).pop(),
+          child: Material(
+            color: Colors.transparent,
+            child: Stack(
+              children: [
+                Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(60),
+                          boxShadow: const <BoxShadow>[
+                            BoxShadow(
+                              color: Color(0x66000000),
+                              blurRadius: 72,
+                              offset: Offset(0, 34),
+                            ),
+                          ],
+                        ),
+                        child: enlarged,
+                      ),
+                      const SizedBox(height: 19),
+                      Text(
+                        displayName,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        '点击大图或蒙层任意位置关闭',
+                        style: TextStyle(
+                          color: Colors.white.withAlpha(174),
+                          fontSize: 11.5,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Positioned(
+                  top: topInset + 18,
+                  right: 18,
+                  child: IconButton(
+                    tooltip: '关闭头像大图',
+                    onPressed: () => Navigator.of(dialogContext).pop(),
+                    style: IconButton.styleFrom(
+                      backgroundColor: Colors.white.withAlpha(33),
+                      side: BorderSide(color: Colors.white.withAlpha(51)),
+                      minimumSize: const Size(40, 40),
+                    ),
+                    icon: const Icon(
+                      Icons.close_rounded,
+                      color: Colors.white,
+                      size: 19,
+                    ),
+                  ),
+                ),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 30,
+                  child: Text(
+                    '点击任意位置关闭',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: Colors.white.withAlpha(148),
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 0.4,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+      transitionBuilder: (context, animation, secondaryAnimation, child) {
+        final curved = CurvedAnimation(
+          parent: animation,
+          curve: Curves.easeOutCubic,
+          reverseCurve: Curves.easeInCubic,
+        );
+        return FadeTransition(
+          opacity: curved,
+          child: ScaleTransition(
+            scale: Tween<double>(begin: 0.88, end: 1).animate(curved),
+            child: child,
+          ),
+        );
+      },
     );
   }
 
@@ -286,17 +478,29 @@ class MyPageState extends State<MyPage> with AutomaticKeepAliveClientMixin {
                                                   ? user.login!
                                                   : (renrenUsername ??
                                                         'admin'))));
+                            final headUrl = profile?.headUrl ?? '';
+                            final localPath =
+                                headUrl.trim().isNotEmpty && _avatarLocalPath != null
+                                ? _avatarLocalPath
+                                : null;
                             return Row(
                               children: [
-                                _avatar(
-                                  user,
-                                  name,
-                                  headUrl: profile?.headUrl ?? '',
-                                  localPath:
-                                      (profile?.headUrl.trim().isNotEmpty ??
-                                          false)
-                                      ? _avatarLocalPath
-                                      : null,
+                                GestureDetector(
+                                  key: const ValueKey<String>('my-avatar'),
+                                  behavior: HitTestBehavior.opaque,
+                                  onTap: () => _openAvatarPreview(
+                                    context,
+                                    user,
+                                    name,
+                                    headUrl: headUrl,
+                                    localPath: localPath,
+                                  ),
+                                  child: _avatar(
+                                    user,
+                                    name,
+                                    headUrl: headUrl,
+                                    localPath: localPath,
+                                  ),
                                 ),
                                 const SizedBox(width: 13),
                                 Expanded(
@@ -421,10 +625,15 @@ class MyPageState extends State<MyPage> with AutomaticKeepAliveClientMixin {
                     children: [
                       _buildHeader(context, user),
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 14, 16, 32),
+                        padding: const EdgeInsets.fromLTRB(16, 14, 16, 104),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            FavoritesEntryCard(
+                              count: _profile?.favoriteCount ?? 0,
+                              onTap: _openFavorites,
+                            ),
+                            const SizedBox(height: 14),
                             SettingsSection(
                               label: '偏好设置',
                               children: [

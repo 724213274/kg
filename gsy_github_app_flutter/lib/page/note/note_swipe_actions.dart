@@ -37,6 +37,8 @@ class NoteSwipeActionTile extends StatefulWidget {
 class _NoteSwipeActionTileState extends State<NoteSwipeActionTile>
     with TickerProviderStateMixin {
   static const double _actionWidth = 70;
+  static const double _openThreshold = 0.46;
+  static const double _actionRevealStart = 0.18;
 
   late final AnimationController _swipeController;
   late final AnimationController _removeController;
@@ -124,7 +126,8 @@ class _NoteSwipeActionTileState extends State<NoteSwipeActionTile>
       _dragStartedOpen = false;
       return;
     }
-    if (velocity < -650 || _swipeController.value > 0.34) {
+    // 不响应短距离快速甩动，必须实际向左滑出足够距离才展开，避免误触。
+    if (_swipeController.value >= _openThreshold) {
       unawaited(_open());
     } else {
       unawaited(_close());
@@ -289,9 +292,11 @@ class _NoteSwipeActionTileState extends State<NoteSwipeActionTile>
     required VoidCallback onTap,
     bool busy = false,
   }) {
-    final curved = Curves.easeOutCubic.transform(
-      progress.clamp(0.0, 1.0).toDouble(),
-    );
+    final visibleProgress =
+        ((progress - _actionRevealStart) / (1 - _actionRevealStart))
+            .clamp(0.0, 1.0)
+            .toDouble();
+    final curved = Curves.easeOutCubic.transform(visibleProgress);
     return Opacity(
       opacity: curved,
       child: Transform.translate(

@@ -12,16 +12,28 @@ void main() {
   });
 
   testWidgets('搜索在头卡下方内联展开，不遮挡列表且不会自动获取焦点', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(393, 852));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
       const MaterialApp(
         home: MediaQuery(
-          data: MediaQueryData(size: Size(393, 852)),
+          data: MediaQueryData(
+            size: Size(393, 852),
+            padding: EdgeInsets.only(bottom: 24),
+            viewPadding: EdgeInsets.only(bottom: 24),
+          ),
           child: NotePage(),
         ),
       ),
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
+
+    final fabRect = tester.getRect(
+      find.byKey(const ValueKey<String>('note-add-fab')),
+    );
+    expect(fabRect.right, closeTo(393 - 18, 1));
+    expect(fabRect.bottom, closeTo(852 - 24 - 92, 1));
 
     final state = tester.state<NotePageState>(find.byType(NotePage));
     final summaryFinder = find.byType(NoteWeeklySummary);

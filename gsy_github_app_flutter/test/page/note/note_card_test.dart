@@ -34,6 +34,7 @@ void main() {
       'creatorNameID': 1,
       'favorited': true,
       'favoriteCount': 3,
+      'favoriteTime': '2025-05-10T21:36:00',
       'media': <Map<String, dynamic>>[
         <String, dynamic>{
           'type': 'video',
@@ -46,6 +47,8 @@ void main() {
     });
     expect(note.favorited, isTrue);
     expect(note.favoriteCount, 3);
+    expect(note.favoriteTime, '2025-05-10T21:36:00');
+    expect(note.favoriteDisplayDate, '2025年5月10日');
     expect(note.media.single.poster, 'https://example.com/demo.jpg');
     expect(note.media.single.duration, 42.5);
   });

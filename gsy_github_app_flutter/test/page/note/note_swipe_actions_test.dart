@@ -110,6 +110,24 @@ void main() {
     expect(deletedCount, 1);
   });
 
+  testWidgets('小幅左滑不会展开操作托盘，避免列表误触', (tester) async {
+    await pumpTile(
+      tester,
+      showEdit: true,
+      onTap: () {},
+      onEdit: () {},
+      onDelete: () async => false,
+      onDeleted: () {},
+    );
+
+    final cardFinder = find.byKey(const ValueKey('note-card-body'));
+    final closedLeft = tester.getTopLeft(cardFinder).dx;
+    await tester.drag(cardFinder, const Offset(-48, 0));
+    await tester.pumpAndSettle();
+
+    expect(tester.getTopLeft(cardFinder).dx, closeTo(closedLeft, 0.5));
+  });
+
   testWidgets('操作托盘展开后轻微右滑即可关闭', (tester) async {
     await pumpTile(
       tester,

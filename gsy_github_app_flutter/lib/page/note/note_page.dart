@@ -730,91 +730,105 @@ class NotePageState extends State<NotePage> with AutomaticKeepAliveClientMixin {
   Widget build(BuildContext context) {
     super.build(context);
     final palette = context.noteTheme;
+    // Scaffold 会把底部导航高度叠进 padding，定位 FAB 时只能取系统 viewPadding。
+    final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
     return Scaffold(
       backgroundColor: palette.background,
-      body: SafeArea(
-        bottom: false,
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: NoteMetrics.contentMaxWidth,
-            ),
-            child: ColoredBox(
-              color: palette.background,
-              child: NoteRefreshSurface(
-                lockScroll: false,
-                controller: scrollController,
-                color: palette.primary,
-                backgroundColor: palette.background,
-                onRefresh: () => _load(refresh: true),
-                onNotification: _onScrollNotification,
-                slivers: <Widget>[
-                  SliverToBoxAdapter(
-                    child: Column(
-                      children: [
-                        NoteWeeklySummary(
-                          total: _overviewTotal,
-                          activeDays: _overviewWeeklyActiveDays,
-                          onSearch: toggleSearch,
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: SafeArea(
+              bottom: false,
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    maxWidth: NoteMetrics.contentMaxWidth,
+                  ),
+                  child: ColoredBox(
+                    color: palette.background,
+                    child: NoteRefreshSurface(
+                      lockScroll: false,
+                      controller: scrollController,
+                      color: palette.primary,
+                      backgroundColor: palette.background,
+                      onRefresh: () => _load(refresh: true),
+                      onNotification: _onScrollNotification,
+                      slivers: <Widget>[
+                        SliverToBoxAdapter(
+                          child: Column(
+                            children: [
+                              NoteWeeklySummary(
+                                total: _overviewTotal,
+                                activeDays: _overviewWeeklyActiveDays,
+                                onSearch: toggleSearch,
+                              ),
+                              AnimatedSize(
+                                duration: const Duration(milliseconds: 220),
+                                curve: Curves.easeOutCubic,
+                                alignment: Alignment.topCenter,
+                                child: _searchOpen
+                                    ? _buildSearchPanel()
+                                    : const SizedBox(
+                                        width: double.infinity,
+                                        height: 0,
+                                      ),
+                              ),
+                            ],
+                          ),
                         ),
-                        AnimatedSize(
-                          duration: const Duration(milliseconds: 220),
-                          curve: Curves.easeOutCubic,
-                          alignment: Alignment.topCenter,
-                          child: _searchOpen
-                              ? _buildSearchPanel()
-                              : const SizedBox(
-                                  width: double.infinity,
-                                  height: 0,
-                                ),
+                        SliverPersistentHeader(
+                          pinned: true,
+                          delegate: _NoteFilterHeaderDelegate(
+                            backgroundColor: palette.background,
+                            shadowColor: palette.border.withAlpha(120),
+                            child: NoteFilterStack(
+                              subject: _subject,
+                              status: _status,
+                              onSubjectChanged: _selectSubject,
+                              onStatusChanged: _selectStatus,
+                            ),
+                          ),
                         ),
+                        if (_notes.isEmpty)
+                          SliverFillRemaining(
+                            hasScrollBody: false,
+                            child: _buildState(context),
+                          )
+                        else
+                          SliverPadding(
+                            padding: const EdgeInsets.fromLTRB(16, 8, 16, 104),
+                            sliver: SliverList.builder(
+                              itemCount:
+                                  _notes.length + (_error == null ? 0 : 1),
+                              itemBuilder: (context, index) {
+                                if (index >= _notes.length) {
+                                  return _buildLoadMoreError();
+                                }
+                                return _renderNoteItem(
+                                  context,
+                                  _notes[index],
+                                  featured:
+                                      _notes.length != 2 && index == 0,
+                                );
+                              },
+                            ),
+                          ),
                       ],
                     ),
                   ),
-                  SliverPersistentHeader(
-                    pinned: true,
-                    delegate: _NoteFilterHeaderDelegate(
-                      backgroundColor: palette.background,
-                      shadowColor: palette.border.withAlpha(120),
-                      child: NoteFilterStack(
-                        subject: _subject,
-                        status: _status,
-                        onSubjectChanged: _selectSubject,
-                        onStatusChanged: _selectStatus,
-                      ),
-                    ),
-                  ),
-                  if (_notes.isEmpty)
-                    SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: _buildState(context),
-                    )
-                  else
-                    SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
-                      sliver: SliverList.builder(
-                        itemCount: _notes.length + (_error == null ? 0 : 1),
-                        itemBuilder: (context, index) {
-                          if (index >= _notes.length) {
-                            return _buildLoadMoreError();
-                          }
-                          return _renderNoteItem(
-                            context,
-                            _notes[index],
-                            featured: _notes.length != 2 && index == 0,
-                          );
-                        },
-                      ),
-                    ),
-                ],
+                ),
               ),
             ),
           ),
-        ),
-      ),
-      floatingActionButton: _NoteGradientFab(
-        onTap: _loading ? null : _showUploadPage,
+          Positioned(
+            right: 18,
+            bottom: 128 + bottomInset,
+            child: _NoteGradientFab(
+              onTap: _loading ? null : _showUploadPage,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -852,30 +866,27 @@ class _NoteGradientFab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(right: 2, bottom: 4),
-      child: GestureDetector(
-        key: const ValueKey<String>('note-add-fab'),
-        onTap: onTap,
-        child: Container(
-          width: 62,
-          height: 62,
-          padding: const EdgeInsets.all(4),
-          decoration: BoxDecoration(
-            color: Colors.white.withAlpha(232),
+    return GestureDetector(
+      key: const ValueKey<String>('note-add-fab'),
+      onTap: onTap,
+      child: Container(
+        width: 62,
+        height: 62,
+        padding: const EdgeInsets.all(4),
+        decoration: BoxDecoration(
+          color: Colors.white.withAlpha(232),
+          shape: BoxShape.circle,
+          boxShadow: NoteMetrics.floatingShadow,
+        ),
+        child: DecoratedBox(
+          decoration: const BoxDecoration(
+            gradient: NoteColors.warmGradient,
             shape: BoxShape.circle,
-            boxShadow: NoteMetrics.floatingShadow,
           ),
-          child: DecoratedBox(
-            decoration: const BoxDecoration(
-              gradient: NoteColors.warmGradient,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              Icons.add_rounded,
-              color: Colors.white.withAlpha(onTap == null ? 150 : 255),
-              size: 27,
-            ),
+          child: Icon(
+            Icons.add_rounded,
+            color: Colors.white.withAlpha(onTap == null ? 150 : 255),
+            size: 27,
           ),
         ),
       ),

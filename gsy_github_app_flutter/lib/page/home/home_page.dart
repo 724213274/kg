@@ -27,6 +27,8 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   final GlobalKey<NotePageState> noteKey = GlobalKey();
   final GlobalKey<MyPageState> myKey = GlobalKey();
+  final GlobalKey<GSYTabBarWidgetState> tabBarKey =
+      GlobalKey<GSYTabBarWidgetState>();
 
   /// 不退出
   _dialogExitApp(BuildContext context) async {
@@ -91,6 +93,7 @@ class _HomePageState extends State<HomePage> {
         _dialogExitApp(context);
       },
       child: GSYTabBarWidget(
+        key: tabBarKey,
         type: TabType.bottom,
         useIndexedStack: true,
         // shell 顶层 host：dispose 时清 detail 栈，防御 logout / relogin
@@ -100,7 +103,10 @@ class _HomePageState extends State<HomePage> {
         tabItems: tabs,
         tabViews: [
           NotePage(key: noteKey),
-          MyPage(key: myKey),
+          MyPage(
+            key: myKey,
+            onOpenNotes: () => tabBarKey.currentState?.selectTab(0),
+          ),
         ],
         railDestinations: railDestinations,
         onDoublePress: (index) {
